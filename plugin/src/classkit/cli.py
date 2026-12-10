@@ -9,7 +9,7 @@ from pathlib import Path
 
 import yaml
 
-from . import approve, doctor, ingest, log, status
+from . import approve, doctor, ingest, log, quiz_export, status
 from .frontmatter import FrontMatterError
 from .ingest import links as linkfile
 from .ingest.manifest import AUDIENCES, KINDS, ROLES, SOURCE_DIR, ManifestError
@@ -281,6 +281,25 @@ def build_parser() -> argparse.ArgumentParser:
              "map, any homework, the materials (read-only)",
     )
     status_cmd.add_argument("--course", help="course directory (default: search upward)")
+
+    # The entry quiz, exported (D-056): its forms script and its slides, one per version.
+    export_quiz = subcommands.add_parser(
+        "export-quiz",
+        help="a unit's entry quiz: the Apps Script that creates one Google Form per version, and "
+             "per version the slides — the form's QR code, then its items (never the key)",
+    )
+    export_quiz.add_argument("unit", type=int, help="the unit's number")
+    export_quiz.add_argument("--script", action="store_true",
+                             help="write the Apps Script the teacher runs once to create the forms")
+    export_quiz.add_argument("--slides", choices=quiz_export.SLIDE_FORMATS,
+                             help="write each version's slides in this format (needs --link per version)")
+    export_quiz.add_argument("--link", action="append", default=[], metavar="V=URL",
+                             help="version V's form link, for its QR code — once per version")
+    export_quiz.add_argument("--out", help="the folder to write into (default: exports/quizzes/ "
+                                           "in the repository, beside course/)")
+    export_quiz.add_argument("--overwrite", action="store_true",
+                             help="replace files already there — only if the teacher agrees")
+    export_quiz.add_argument("--course", help="course directory (default: search upward)")
 
     return parser
 
@@ -625,6 +644,29 @@ def run_status(args) -> int:
     return 0
 
 
+def run_export_quiz(args) -> int:
+    course_root = find_course_root(Path(args.course) if args.course else None)
+    framework_root = find_framework_root(course_root)
+    course = load_course(course_root, framework_root)
+    out = Path(args.out) if args.out else course_root.parent / "exports" / "quizzes"
+    try:
+        outcomes = quiz_export.export(course, args.unit, out, script=args.script, slides=args.slides,
+                                      links=args.link, overwrite=args.overwrite)
+    except quiz_export.ExportError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    refused = [o for o in outcomes if o.refused]
+    for outcome in outcomes:
+        if outcome.refused:
+            print(f"refused: {outcome.path}\n  {outcome.message}", file=sys.stderr)
+        else:
+            print(f"{outcome.status}  {outcome.path}")
+    if args.script and not any(o.refused for o in outcomes if o.path.suffix == ".gs"):
+        print("\nThe script holds the answer key: share the forms, never the script. Run it once at "
+              "https://script.google.com (instructions at its top); it prints each version's link.")
+    return 3 if refused else 0
+
+
 def use_utf8() -> None:
     """Read and write UTF-8 whatever the console's code page. On Windows a piped stream — the way
     Claude Code runs `classkit` — is otherwise in the code page (cp1252, cp1256, …): printing `→`
@@ -659,6 +701,8 @@ def main(argv: list[str] | None = None) -> int:
             return run_approve(args)
         if args.command == "status":
             return run_status(args)
+        if args.command == "export-quiz":
+            return run_export_quiz(args)
         framework_root = find_framework_root()
         if args.command == "validate":
             return run_validate(args, framework_root)
