@@ -129,7 +129,9 @@ activity must address — **diagnosis, not a grade**.
 methodology's `in_class.quiz`: how many **versions** (one per group that meets separately — the same
 hour taught several times — so a question cannot be passed on to the next group), **items per
 version** (of different difficulty), its **minutes**, the items' **format** and number of **choices**,
-whether the export adds an **"I don't know"** choice, and the export's defaults (`script`, `slides`).
+whether the export adds an **"I don't know"** choice, and the export's defaults — `script` (a script
+the teacher runs once in Google to make the forms, or none: they make the forms themselves and give
+their links) and `slides` (PowerPoint, PDF or a web page).
 If the methodology has no `quiz` block, there are no settings: skip this and build the quiz as the
 agent proposes.
 

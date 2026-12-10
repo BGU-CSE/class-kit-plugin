@@ -27,9 +27,18 @@ classkit validate
 ```
 
 Read `course/course.yaml` and the methodology for the quiz settings. Show the teacher, in one
-message: the unit's quiz by version (item ids, each item's stem in a line), `script` and `slides`
-with where each value comes from, and the folder — `exports/quizzes/` in the repository, beside
-`course/`, unless they want another.
+message: the unit's quiz by version (item ids, each item's stem in a line), and the folder —
+`exports/quizzes/` in the repository, beside `course/`, unless they want another.
+
+Then **ask** — unless `$ARGUMENTS` already says — how to export, with the two choices spelled out
+and the current value of each marked as the default:
+
+- **The forms:** a script Claude writes, which they run once in Google to make one form per
+  version (`script=true`) — **or no script**: they make the forms themselves, or already have
+  them, and give their links (`script=false`).
+- **The slides:** PowerPoint, PDF or a web page (`pptx`, `pdf`, `html`).
+
+**Wait for the answer.** Nothing is written in this turn.
 
 **A quiz that is not ready is fixed first, not exported.** A finding about the unit's quiz items —
 no correct choice (`item_no_correct_choice`), two in a multiple-choice item
