@@ -125,19 +125,38 @@ classkit log "/class-kit:build-unit 3, step 1 approved — study sessions writte
 The quiz opens the class hour: a few items that show who studied and which misconception the next
 activity must address — **diagnosis, not a grade**.
 
+**The quiz settings** (D-056) are the course's `in_class.quiz` in `course.yaml`, key by key over the
+methodology's `in_class.quiz`: how many **versions** (one per group that meets separately — the same
+hour taught several times — so a question cannot be passed on to the next group), **items per
+version** (of different difficulty), its **minutes**, the items' **format** and number of **choices**,
+whether the export adds an **"I don't know"** choice, and the export's defaults (`script`, `slides`).
+If the methodology has no `quiz` block, there are no settings: skip this and build the quiz as the
+agent proposes.
+
+- **The course's first quiz** — `course.yaml` has no `in_class.quiz`: show the teacher the settings,
+  each with its value, and ask in one message whether to keep them or change any. Then add the block
+  to `course.yaml` with **every** key — so the course records what the teacher chose, and later
+  methodology updates do not change it silently: show `classkit write course/course.yaml --diff`,
+  write it with `--overwrite` on the teacher's OK, and log it (`--changed "in_class.quiz: 3 versions
+  × 2 items, 5 min, …"`). If the teacher's group setup is in the syllabus's *teaching methods*, say
+  whether the versions match it.
+- **Later quizzes**: show the settings in one line, and go on unless the teacher wants a change.
+
 Run the **class-kit:assessment-writer** agent with task **`draft`** (or **`rework`**, for `quiz` with
-something to change), naming the unit. Tell it which private materials are index-only here, how long
-the teacher wants the quiz (or that the hour's quiz activity sets it), and what the teacher has said
-about their students' misconceptions — **in their own words**.
+something to change), naming the unit. Tell it which private materials are index-only here, the quiz
+settings, and what the teacher has said about their students' misconceptions — **in their own
+words**.
 
-Show the teacher, item by item:
+Show the teacher, **version by version**:
 
-1. the stem and its choices — which is correct, and **what each wrong choice reveals** (the
+1. each item's stem and its choices — which is correct, and **what each wrong choice reveals** (the
    rationales are where the quality is, and what the teacher checks against the misconceptions they
    see) — or, for an open item, its rubric;
-2. the guiding question it tests, and the locator its answer key rests on;
-3. the total minutes, against the quiz's slot in the hour;
-4. what the quiz leaves untested, the agent's **questions**, and what it **guessed**.
+2. the guiding question it tests, the locator its answer key rests on, and its **difficulty**;
+3. that the versions are **parallel**: the same mix of difficulty in each, no guiding question twice,
+   a version's items from different study sessions;
+4. the minutes of a version, against the settings' minutes;
+5. what the quiz leaves untested, the agent's **questions**, and what it **guessed**.
 
 **Wait.** Apply the teacher's corrections yourself — to the agent's own standard for distractors
 and rubrics (its sections *Multiple-choice: the distractors are the item* and *Open questions: the
@@ -170,15 +189,18 @@ ITEM
 
 Then run `classkit validate` and **fix what the items caused** — a schema error, a guiding question
 that does not exist (`item_reference`), a choice item with no correct choice
-(`item_no_correct_choice`), an open item with no rubric (`open_item_without_rubric`) — and say what you
-fixed. Report every alert and error, and count the warnings. **Expected at this stage**: the class
+(`item_no_correct_choice`) or several in a multiple-choice item (`multiple_choice_one_correct`), an
+open item with no rubric (`open_item_without_rubric`), a quiz that does not match its settings
+(`quiz_groups`, `quiz_item_shape`, `quiz_group_balance`, `quiz_topic_overlap`) — and say what you
+fixed. A departure the teacher wants (two items on one topic, a version left short) is theirs to
+accept; never add `accepted:` or change the settings yourself. Report every alert and error, and count the warnings. **Expected at this stage**: the class
 hour's quiz activity does not list the items yet — step 3 does.
 
 Show the teacher where the items are — `course/assessments/items/` — and **wait**. Then log:
 
 ```bash
 classkit log "/class-kit:build-unit 3, step 2 approved — entry quiz written" \
-  --changed "U03-I05…I08: 4 items, 7 min — U03-S01-G2, U03-S02-G1, U03-S03-G3, U03-S04-G1" \
+  --changed "U03-I05…I10: 3 versions × 2 items, 5 min — v1 U03-S01-G2, U03-S03-G3; v2 …; v3 …" \
   --why "<which misconceptions the quiz is aimed at, and the teacher's main decisions>" \
   --file assessments/items/U03-I05.md --file assessments/items/U03-I06.md …
 ```
@@ -201,8 +223,8 @@ they want from the hour — **in their own words**.
 
 Show the teacher:
 
-1. **the hour** — each activity, its minutes, the guiding questions it builds on, the quiz's item ids;
-   the total against the methodology's minutes;
+1. **the hour** — each activity, its minutes, the guiding questions it builds on, the quiz's item ids
+   (every version's) and which group gets which version; the total against the methodology's minutes;
 2. which **deferred** questions each activity resolves, and which **difficulties** it repairs;
 3. the activities that build on **no guiding question**, their reasons, and their total against the
    cap — the cap is the teacher's to raise, never yours or the agent's (invariant 4);
@@ -232,7 +254,8 @@ HOUR
 Then run `classkit validate` and **fix what the hour caused** — an item id that does not exist
 (`activity_item_reference`), a guiding question that does not exist
 (`activity_references_guiding_question`), activities that do not sum to the hour
-(`in_class_duration_match`), a deferred question no activity picks up
+(`in_class_duration_match`), a quiz of other minutes than its settings (`quiz_minutes`), a deferred
+question no activity picks up
 (`deferred_question_resolved_in_class`), unmapped time over the cap (`in_class_unmapped_time_cap` — by
 building the activity on the week's questions or cutting it, **never by raising the cap**) — and say
 what you fixed. Report every alert and error, and count the warnings. Never add `accepted:` or change
@@ -266,7 +289,8 @@ Tell the teacher:
 
 - **Edits after approval are normal.** Nothing un-approves; editing any part of the unit makes
   `status` say "built — edited since", and approving again records the new version.
-- **Next:** `/class-kit:review-unit N` for an independent review (optional); homework on the unit,
+- **Next:** `/class-kit:export-quiz N` for the quiz's Google Forms and slides; `/class-kit:review-unit N`
+  for an independent review (optional); homework on the unit,
   `/class-kit:plan-homework`; the next unit, `/class-kit:plan-unit N` when its material is in.
 
 ## Revision — as many rounds as the teacher wants.

@@ -77,11 +77,17 @@ def _methodology_values(methodology: dict) -> dict:
     in_class = methodology.get("in_class", {})
     objectives = (methodology.get("unit") or {}).get("objectives", {})
     goals = home.get("goals_per_session", {})
+    quiz = in_class.get("quiz") if isinstance(in_class.get("quiz"), dict) else {}
+    quiz_minutes = quiz.get("minutes") if isinstance(quiz.get("minutes"), int) else 8
     return {
         "sessions_per_unit": home.get("sessions_per_unit", 4),
         "session_minutes": home.get("session_minutes", 25),
         "home_minutes": home.get("total_minutes", 100),
         "in_class_minutes": in_class.get("minutes", 50),
+        # The template's quiz takes the quiz settings' minutes, and the debrief after it the rest of
+        # the twenty minutes the two share, so the placeholder hour still sums to its length (D-056).
+        "quiz_minutes": quiz_minutes,
+        "debrief_minutes": max(20 - quiz_minutes, 1),
         "objectives_min": objectives.get("min", 2),
         "objectives_max": objectives.get("max", 4),
         "goals_min": goals.get("min", 3),
@@ -390,6 +396,7 @@ def scaffold_item(
         text = re.sub(r"^format: .*$", lambda m: f"{m.group(0)}\nitem_class: {json.dumps(item_class)}", text,
                       count=1, flags=re.M)
         text = re.sub(r"^usage: .*$", "usage: [homework]", text, count=1, flags=re.M)
+        text = re.sub(r"^quiz_group: .*\n", "", text, count=1, flags=re.M)  # a quiz's version only
         text = _fit_class(text, _item_class(course_root, item_class))
         text, answers = split_answers(text, item_id)
         write_new(course_root / ANSWERS_DIR / f"{item_id}.md", answers, result)
@@ -575,6 +582,16 @@ def scaffold_homework(
 def _course_methodology(course_root: Path, framework_root: Path) -> dict:
     config_path = course_root / "course.yaml"
     name = "question-driven-25"
+    config: dict = {}
     if config_path.is_file():
-        name = load_yaml(config_path).get("methodology", name)
-    return load_methodology(framework_root, name, course_root)
+        config = load_yaml(config_path) or {}
+        name = config.get("methodology", name)
+    methodology = load_methodology(framework_root, name, course_root)
+    # The course's own quiz settings (D-056) over the methodology's, so a new unit's placeholder
+    # hour gives the quiz the minutes the teacher chose.
+    own = (config.get("in_class") or {}).get("quiz") if isinstance(config.get("in_class"), dict) else None
+    if isinstance(own, dict) and isinstance(methodology.get("in_class"), dict):
+        quiz = methodology["in_class"].get("quiz")
+        methodology = {**methodology, "in_class": {**methodology["in_class"],
+                                                   "quiz": {**(quiz if isinstance(quiz, dict) else {}), **own}}}
+    return methodology

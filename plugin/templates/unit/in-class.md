@@ -11,14 +11,15 @@ duration_minutes: {{in_class_minutes}}
 # course.yaml may change it — because an hour made of them is a lecture again.
 #
 # The entry quiz's `items` are the ids of its items in assessments/items/ — written before
-# the hour, so the ids are real.
+# the hour, so the ids are real. When the quiz has several versions (one per group that meets
+# separately), it lists the items of every version; each item names its own in `quiz_group`.
 #
 # Durations should sum to duration_minutes (within the methodology's tolerance).
 activities:
   - id: {{unit_id}}-A1
     type: quiz
     title: "Entry quiz"
-    duration_minutes: 8
+    duration_minutes: {{quiz_minutes}}
     guiding_questions: [{{unit_id}}-S01-G1]
     items: []
     grouping: individual
@@ -27,7 +28,7 @@ activities:
   - id: {{unit_id}}-A2
     type: discussion
     title: "Misconception debrief"
-    duration_minutes: 12
+    duration_minutes: {{debrief_minutes}}
     guiding_questions: [{{unit_id}}-S01-G1]
     grouping: plenary
     notes: "Driven by what the entry quiz just revealed."
