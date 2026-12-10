@@ -319,6 +319,13 @@ def pdf_from_pptx(pptx: bytes, name: str) -> bytes:
     """The PPTX converted by LibreOffice, as homework documents are (HW-Q10: no PDF without it)."""
     soffice = shutil.which("soffice") or shutil.which("libreoffice")
     if soffice is None:
+        # On Windows LibreOffice is rarely on the PATH; look where its installer puts it.
+        for folder in ("C:/Program Files/LibreOffice/program", "C:/Program Files (x86)/LibreOffice/program"):
+            candidate = Path(folder) / "soffice.exe"
+            if candidate.is_file():
+                soffice = str(candidate)
+                break
+    if soffice is None:
         raise ExportError("a PDF is made from the PPTX by LibreOffice, which is not installed here. "
                           "Export --slides pptx and save it as PDF from PowerPoint, or use html.")
     with tempfile.TemporaryDirectory() as folder:

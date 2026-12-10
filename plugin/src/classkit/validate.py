@@ -794,7 +794,8 @@ class Validator(HomeworkChecks):
                     "(its settings, `in_class.quiz.format`).",
                 )
             choices = data.get("choices")
-            if _is_int(count) and isinstance(choices, list) and len(choices) != count:
+            if _is_int(count) and isinstance(choices, list) and len(choices) != count \
+                    and (not isinstance(fmt, str) or data.get("format") == fmt):
                 extra = (", not counting the \"I don't know\" the export adds"
                          if settings.get("dont_know_choice") else "")
                 self.report(
@@ -808,6 +809,8 @@ class Validator(HomeworkChecks):
         versions: dict[int, list] = {}
         for item in items:
             version = item.data.get("quiz_group")
+            if version is not None and not _is_int(version):
+                continue  # not a number: the schema reports it
             if version is None:
                 if _is_int(groups) and groups > 1:
                     self.report(

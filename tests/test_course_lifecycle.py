@@ -1585,6 +1585,19 @@ def test_a_quiz_item_with_the_wrong_number_of_choices_warns(course_root: Path):
     assert "3 choices" in found[0].message and "I don't know" in found[0].message
 
 
+def test_an_item_of_another_format_is_not_also_counted_for_its_choices(course_root: Path):
+    paths = make_quiz(course_root)
+    edit(paths[0], "format: multiple-choice", "format: true-false")
+    found = quiz_findings(course_root, "quiz_item_shape")
+    assert len(found) == 1 and "true-false" in found[0].message
+
+
+def test_a_version_that_is_not_a_number_is_the_schemas_to_report(course_root: Path):
+    paths = make_quiz(course_root)
+    edit(paths[0], "quiz_group: 1", 'quiz_group: "one"')
+    assert "schema" in {f.code for f in findings(course_root)}  # and no crash
+
+
 def test_a_version_whose_items_share_a_difficulty_warns(course_root: Path):
     paths = make_quiz(course_root)
     edit(paths[1], "difficulty: hard", "difficulty: easy")
