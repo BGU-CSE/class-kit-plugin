@@ -1875,3 +1875,36 @@ changes; fixes are still logged by `/class-kit:build-syllabus`. The specificatio
 are logged.
 
 **Costs, accepted.** One more log entry per review, including reviews that change nothing.
+
+## D-056 — The entry quiz comes in versions, from settings the teacher confirms (resolves part of Q-040)
+**Date:** 2026-12-10 · **Status:** implemented, open to review · sources: a design meeting;
+`PLUGIN-LOG.md` session 29
+
+The same hour is taught to several groups, so a quiz seen by the first group reaches the next
+(Q-040). In the test the versions were a note in the quiz activity, and nothing checked them. Decided:
+
+1. **Settings.** The methodology's `in_class.quiz`, which a course overrides key by key in
+   `course.yaml`. `question-driven-25`: 3 versions (`groups`, one per group that meets separately),
+   2 items per version, 5 minutes, `multiple-choice` (one correct choice) with 4 choices, an
+   "I don't know" choice, and the export's defaults (`script: true`, `slides: pptx`).
+   `/class-kit:build-unit` asks the teacher to confirm them on the course's first quiz and writes the
+   answer into `course.yaml` with every key, so a later change to the methodology does not change a
+   course silently.
+2. **Versions are data.** Each item names its version in `quiz_group`. Within a version the items
+   differ in difficulty and every version has the same mix; no guiding question is tested twice,
+   and a version's items come from different study sessions. Advisory consistency rules check it —
+   `quiz_groups`, `quiz_item_shape`, `quiz_group_balance`, `quiz_topic_overlap`, `quiz_minutes` —
+   with `multiple_choice_one_correct` for any multiple-choice item.
+3. **"I don't know" is the export's.** It is added to every choice item when the settings ask for
+   it, and is never in the item file and never correct, so an item's choices stay its real ones.
+4. **The export** (`/class-kit:export-quiz`). An Apps Script the teacher runs once with their own
+   Google account creates one Google Form per version, keyed from the item files; the forms and the
+   responses belong to that account, and the plugin holds no Google credentials. Per version, slides:
+   the form's QR code, then its items, never the key — PPTX or HTML, PDF through LibreOffice.
+5. **Still diagnosis, not a grade.** Whether the quiz counts toward the grade is open (Q-046).
+
+**Costs, accepted.** Two steps by hand — running the script and giving back its links. The script is
+not run against Google by the tests (only against a stub), so one real run is still owed. The script
+holds the answer key. The forms collect a typed email, not a verified one. An item changed after its
+forms were made needs new forms. A unit's quiz grows to six items for the teacher to review. A unit
+built before this has no `quiz_group`, so the rules warn there until its quiz is rebuilt.

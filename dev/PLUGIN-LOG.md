@@ -1690,3 +1690,29 @@ tested from its top branch, with the local marketplace following the clone's che
   `_devlog/03-open-questions.md`, HW-Q09 and HW-Q10 in the homework's open questions, and the two
   changes already made as D-054 (an id carries its name) and D-055 (a syllabus review is logged),
   with their ledger rows.
+
+
+## Session 29 — 2026-12-10
+
+- The entry quiz was rebuilt from the decisions of a design meeting (D-056, resolving part of
+  Q-040), on the branch `quiz/groups`.
+- **Settings.** The methodology's `in_class.quiz` — versions (one per group that meets separately),
+  items per version, minutes, format, choices, an "I don't know" choice, the export's defaults — and
+  a course's own `in_class.quiz` over it, key by key. `/class-kit:build-unit` asks the teacher to
+  confirm them on the course's first quiz and writes them into `course.yaml`.
+- **Versions.** Items name their version in `quiz_group`. The assessment-writer writes parallel
+  versions: different difficulty within a version, the same mix in each, no guiding question twice, a
+  version's items from different sessions. Six advisory rules check the quiz against its settings,
+  each with a test at its severity; the placeholder hour takes the quiz's minutes from the settings.
+- **Export.** `/class-kit:export-quiz N [script=…] [slides=…]` and `classkit export-quiz`: an Apps
+  Script that creates one Google Form per version, keyed from the item files, and per version
+  slides — the form's QR code, then its items, never the key — as PPTX, HTML, or PDF through
+  LibreOffice. The write path now takes bytes. New dependency: `qrcode`.
+- **Checked by hand** on a throwaway course: the PDF slides were rendered and looked at, and their
+  QR code decodes to the link given; the script passes `node --check` and was run against a stub of
+  FormApp (three forms, two items each, the key set, "I don't know" not correct). It has not been run
+  in a real Google account.
+- **Left as it was:** the quiz stays "diagnosis, not a grade"; whether it is graded is Q-046. A
+  closing activity on what the next unit is about was discussed and left for later.
+- `claude plugin validate --strict plugin` fails on `dev` too: the newer CLI warns that claude.ai
+  refuses a plugin with files in `bin/`. Without `--strict` it passes.

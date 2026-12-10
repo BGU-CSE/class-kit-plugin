@@ -670,6 +670,9 @@ nothing checks it. One item's stem stated another group's answer (caught before 
 an exercise's ratio. **Not decided:** whether the entry quiz is the protective quiz; if so, whether a
 quiz may hold one item set per group as data, and what checks their equivalence. Otherwise protective
 quizzes go to the Assessment phase (D-053).
+**Partly resolved by D-056 (2026-12-10):** a quiz holds one version per group as data
+(`quiz_group`), and the quiz rules check that the versions are parallel. Whether the entry quiz is
+graded is Q-046.
 
 ---
 
@@ -731,3 +734,20 @@ teacher. The command ends with "back them up" and nothing says where. **Not deci
 course keeps them and who may see them; whether the framework knows the place. **Options:** (a) a
 private cloud folder, copied by hand; (b) a separate private repository for the teacher and the TAs;
 (c) as (b), and `course.yaml` names it, so `classkit doctor` can say what is not backed up.
+
+---
+
+## Q-046 — Is the entry quiz graded?
+**Raised 2026-12-10.** Builds on D-056; the open part of Q-040.
+
+`/class-kit:build-unit`, the assessment-writer and the lesson planner call the entry quiz
+"diagnosis, not a grade". A quiz that counts for a share of the final grade was asked for. **For:**
+students get a reason to do the home study before the meeting. **Against:** a graded quiz invites
+guessing and passing answers on — the versions answer the second, not the first. Google Forms gives
+no negative points, so a guess is worth more than "I don't know", which then tells the teacher
+little. The forms collect a typed email, not a verified one. And grades are student data, which the
+framework keeps out of the repository (HW-D33); the roadmap puts "student-facing anything —
+submissions, grades" out of scope. **Not decided:** whether the quiz is graded; if so, where its
+weight is said (the syllabus's grading section, which the agents read, or a setting), whether a
+wrong answer costs points (in the responses' Sheet — the forms cannot), and whether the forms ask
+for a verified sign-in.
