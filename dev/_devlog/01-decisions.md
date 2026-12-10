@@ -1866,6 +1866,9 @@ between files and tools.
 **Costs, accepted.** Longer messages; the rule is a prompt, so nothing enforces it. In the test that
 followed it held almost everywhere (a range such as `CO1–CO7` was once shown bare). An index per folder
 (Q-034) would serve the teacher who opens the files herself; this rule serves only the chat.
+**Extended 2026-12-10**, after the quiz test showed item ids bare in headings, guiding questions bare
+in a list and difficulties by a number the chat gave them: the rule has an item's example (its name
+is what it asks), names headings and lists, and says a difficulty is named by its words.
 
 ## D-055 — A syllabus review is logged, as a unit review is
 **Date:** 2026-11-21 · **Status:** implemented, open to review · sources: `PLUGIN-LOG.md` session 28

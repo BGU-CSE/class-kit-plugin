@@ -1724,3 +1724,12 @@ tested from its top branch, with the local marketplace following the clone's che
   `GETTING-STARTED.md` describes the quiz's versions and `/class-kit:export-quiz`. Main already
   holds most of this at 0.3.0, so an installed 0.3.0 was never offered it; the version reaches
   teachers when `dev` is merged into `main`.
+- **The quiz test on `C:\Projects\quiz-test`** (a copy of `hw-test3` after Unit 1 was built, its
+  quiz removed), in the desktop app with the marketplace on the local clone: the plugin updated to
+  0.4.0 and set up its Python packages again in 54 s — a `classkit` call made during those seconds
+  said the environment was not set up, which reads like a failure. `/class-kit:build-unit 1 quiz`
+  asked once for the settings, matched the three groups to the syllabus, and drafted six items,
+  parallel, each key recomputed. It showed item ids bare in headings, guiding questions bare in a
+  list, and difficulties by its own numbers; asked, it named them all. The id rule in
+  `rules/core.md` now has an item's example and covers headings, lists and difficulties (D-054).
+  Seen, not changed: an old Python environment is never removed after a new one is built.
