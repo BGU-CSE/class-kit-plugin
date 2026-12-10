@@ -59,13 +59,16 @@ responsible for the course. **Code verifies; agents judge; the teacher decides.*
 
 ## Status
 
-**Version 0.3.0. Core is being implemented.** Starting a course, ingesting materials, the syllabus,
+**Version 0.4.0. Core is being implemented.** Starting a course, ingesting materials, the syllabus,
 planning units, approvals, `classkit status` and `classkit doctor` are built and have been used on a
 real course. **Building a unit** — `/class-kit:build-unit`: its study sessions (guiding questions,
 where each answer is found, study times), its entry quiz and its class hour, step by step, approved
-as *built* — and `/class-kit:review-unit` are built, and not yet tried on a course. **Homework** is
-built — planned, built and approved like a unit — and has run once end to end on a test course, not
-yet on a real one. Not built: exams, the Gem builder, PPTX export, Moodle sync.
+as *built* — and `/class-kit:review-unit` are built, and have run end to end on a test course.
+**The entry quiz** comes in versions, one per group that meets separately, and
+`/class-kit:export-quiz` makes its slides and its Google Forms — answer sheets, the questions being
+on the board — and has run once in a real Google account, on a test course. **Homework** is built — planned, built and approved like a unit — and has run
+once end to end on a test course, not yet on a real one. Not built: exams, the Gem builder, slides
+for the class hour, Moodle sync.
 
 `dev/ROADMAP.md` carries the implementation plan and a ledger which is **authoritative for what
 actually exists**; `CHANGELOG.md` says what each release changed.
@@ -227,7 +230,7 @@ from the methodology file.
 
 Work lands in the **`dev`** branch: open a pull request into `dev`, from a branch or a fork — GitHub
 proposes `main`, so change the base. `main` takes only releases. `CLAUDE.md` is the developers'
-guide; `pip install -e ".[dev]"`, then `pytest` and `claude plugin validate --strict plugin`.
+guide; `pip install -e ".[dev]"`, then `pytest` and `claude plugin validate plugin` (one warning, about `bin/`, is known — `CLAUDE.md` says why).
 
 ## License
 

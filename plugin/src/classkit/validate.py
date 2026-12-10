@@ -111,6 +111,15 @@ DEFAULT_SEVERITY = {
     # class hour nothing to open with; an open quiz item with no rubric cannot be marked alike.
     "unit_has_entry_quiz_items": "warn",
     "open_item_without_rubric": "warn",
+    # A multiple-choice item has one correct choice; several right answers make it multiple-select.
+    "multiple_choice_one_correct": "warn",
+    # D-056, consistency: the entry quiz against its settings — the course's `in_class.quiz` over the
+    # methodology's. Silent without settings, and until the unit has a quiz item.
+    "quiz_groups": "warn",          # the versions and the items in each; every item names its version
+    "quiz_item_shape": "warn",      # the format and the number of choices
+    "quiz_group_balance": "warn",   # difficulties differ within a version; every version has one mix
+    "quiz_topic_overlap": "warn",   # a guiding question tested twice; a version's items from one session
+    "quiz_minutes": "warn",         # the class hour's quiz activity takes the settings' minutes
     "syllabus_workload_missing": "warn",
     "guiding_question_assessed": "warn",
     "unknown_rule": "warn",
@@ -756,12 +765,146 @@ class Validator(HomeworkChecks):
                 f"/class-kit:build-unit {int(unit.id[1:])} quiz writes it.",
             )
 
+        self.check_quiz(unit)
+
         # --- in-class session
         if unit.in_class is None:
             self.report("in_class_missing", unit.doc.path, f"{unit.id} has no in-class.md.")
             return
 
         self.check_in_class(unit, goal_ids, in_class_cfg)
+
+    def check_quiz(self, unit: Unit) -> None:
+        """The unit's entry quiz against its settings (D-056). Consistency rules: silent without
+        settings, and until the unit has a quiz item."""
+        settings = self.course.quiz_settings
+        items = sorted((i for i in self.course.items
+                        if i.data.get("unit") == unit.id and _is_quiz_item(i.data)), key=lambda i: i.id)
+        if not settings or not items:
+            return
+
+        # --- each item's shape: its format, and how many choices its file has
+        fmt, count = settings.get("format"), settings.get("choices")
+        for item in items:
+            data = item.data
+            if isinstance(fmt, str) and data.get("format") != fmt:
+                self.report(
+                    "quiz_item_shape", item.path,
+                    f"{item.id} is {data.get('format')!r}; the quiz's items are {fmt!r} "
+                    "(its settings, `in_class.quiz.format`).",
+                )
+            choices = data.get("choices")
+            if _is_int(count) and isinstance(choices, list) and len(choices) != count \
+                    and (not isinstance(fmt, str) or data.get("format") == fmt):
+                extra = (", not counting the \"I don't know\" the export adds"
+                         if settings.get("dont_know_choice") else "")
+                self.report(
+                    "quiz_item_shape", item.path,
+                    f"{item.id} has {len(choices)} choices; the quiz's items have {count}{extra} "
+                    "(`in_class.quiz.choices`).",
+                )
+
+        # --- the versions: one per group that meets separately, each with its number of items
+        groups, per = settings.get("groups"), settings.get("items_per_group")
+        versions: dict[int, list] = {}
+        for item in items:
+            version = item.data.get("quiz_group")
+            if version is not None and not _is_int(version):
+                continue  # not a number: the schema reports it
+            if version is None:
+                if _is_int(groups) and groups > 1:
+                    self.report(
+                        "quiz_groups", item.path,
+                        f"{item.id} names no `quiz_group`: the quiz has {groups} versions, one per "
+                        "group that meets separately, and each item belongs to one.",
+                    )
+                    continue
+                version = 1
+            if _is_int(groups) and _is_int(version) and version > groups:
+                self.report(
+                    "quiz_groups", item.path,
+                    f"{item.id} is in version {version}, but the quiz has {groups} "
+                    "(`in_class.quiz.groups`).",
+                )
+                continue
+            versions.setdefault(version, []).append(item)
+        if _is_int(groups):
+            missing = [str(v) for v in range(1, groups + 1) if v not in versions]
+            if missing:
+                self.report(
+                    "quiz_groups", unit.doc.path,
+                    f"{unit.id}: the entry quiz has no item in version {', '.join(missing)} of "
+                    f"{groups} — each group that meets separately gets its own version "
+                    "(`in_class.quiz.groups`).",
+                    item=unit.id,
+                )
+        if _is_int(per):
+            for version, members in sorted(versions.items()):
+                if len(members) != per:
+                    self.report(
+                        "quiz_groups", unit.doc.path,
+                        f"{unit.id}: version {version} of the entry quiz has {len(members)} item"
+                        f"{'s' if len(members) != 1 else ''} ({', '.join(m.id for m in members)}); "
+                        f"each version has {per} (`in_class.quiz.items_per_group`).",
+                        item=unit.id,
+                    )
+
+        # --- difficulty: within a version the items differ; every version has the same mix
+        mixes: dict[int, tuple] = {}
+        for version, members in sorted(versions.items()):
+            levels = [m.data.get("difficulty") for m in members]
+            if len(members) > 1 and not all(levels):
+                unset = [m.id for m in members if not m.data.get("difficulty")]
+                self.report(
+                    "quiz_group_balance", unit.doc.path,
+                    f"{unit.id}: version {version} of the entry quiz cannot be balanced — "
+                    f"{', '.join(unset)} {'has' if len(unset) == 1 else 'have'} no `difficulty`.",
+                    item=unit.id,
+                )
+                continue
+            if len(set(levels)) < len(levels):
+                shown = ", ".join(f"{m.id} {level}" for m, level in zip(members, levels))
+                self.report(
+                    "quiz_group_balance", unit.doc.path,
+                    f"{unit.id}: version {version} of the entry quiz has items of the same difficulty "
+                    f"({shown}); within a version they differ — an easier item and a harder one.",
+                    item=unit.id,
+                )
+            if all(levels):
+                mixes[version] = tuple(sorted(levels, key=DIFFICULTY_ORDER.index))
+        if len(set(mixes.values())) > 1:
+            shown = "; ".join(f"version {v}: {', '.join(mix)}" for v, mix in sorted(mixes.items()))
+            self.report(
+                "quiz_group_balance", unit.doc.path,
+                f"{unit.id}: the versions of the entry quiz differ in difficulty ({shown}) — one "
+                "group would get an easier quiz. Give every version the same mix.",
+                item=unit.id,
+            )
+
+        # --- topics: no guiding question tested twice; a version's items from different sessions
+        tested: dict[str, str] = {}
+        for item in items:
+            for goal in item.data.get("guiding_questions") or []:
+                if goal in tested:
+                    self.report(
+                        "quiz_topic_overlap", item.path,
+                        f"{item.id} tests {goal}, which {tested[goal]} tests too. Each guiding "
+                        "question appears once in the quiz, so no version repeats another's topic.",
+                    )
+                else:
+                    tested[goal] = item.id
+        for version, members in sorted(versions.items()):
+            for index, first in enumerate(members):
+                for second in members[index + 1:]:
+                    shared = sorted(_sessions_of(first.data) & _sessions_of(second.data))
+                    if shared:
+                        self.report(
+                            "quiz_topic_overlap", unit.doc.path,
+                            f"{unit.id}: version {version} of the entry quiz takes {first.id} and "
+                            f"{second.id} from the same study session ({', '.join(shared)}); a "
+                            "version's items are on different topics — take them from different sessions.",
+                            item=unit.id,
+                        )
 
     def check_session_feasibility(self, session, goals: list) -> None:
         """`session_budget_feasibility` (D-020, D-038): the session's guiding questions' study
@@ -855,6 +998,17 @@ class Validator(HomeworkChecks):
                     "the first activity must be a quiz — it is what makes the meeting "
                     "depend on the prework rather than restate it.",
                 )
+
+        # D-056: the quiz takes the minutes its settings give it.
+        quiz_minutes = self.course.quiz_settings.get("minutes")
+        quiz = next((a for a in activities if isinstance(a, dict) and a.get("type") == "quiz"), None)
+        if _is_int(quiz_minutes) and quiz is not None and quiz.get("duration_minutes") != quiz_minutes:
+            self.report(
+                "quiz_minutes",
+                doc.path,
+                f"{quiz.get('id', '?')}, the entry quiz, takes {quiz.get('duration_minutes')} min; its "
+                f"settings give it {quiz_minutes} (`in_class.quiz.minutes`).",
+            )
 
         # D-028, D-031e: the time of activities that build on no guiding question, against the cap —
         # the course's `in_class.max_unmapped_minutes` over the methodology's.
@@ -973,6 +1127,16 @@ class Validator(HomeworkChecks):
                     "item_no_correct_choice",
                     item.path,
                     f"{item.id} has no choice marked correct.",
+                )
+            marked = [str(c.get("label")) for c in choices if isinstance(c, dict) and c.get("correct")]
+            if item.data.get("format") == "multiple-choice" and not _homework_only(item.data) \
+                    and len(marked) > 1:
+                self.report(
+                    "multiple_choice_one_correct",
+                    item.path,
+                    f"{item.id} is multiple-choice but marks {len(marked)} choices correct "
+                    f"({', '.join(marked)}); a multiple-choice item has one. If several are right, it "
+                    "is `multiple-select`.",
                 )
 
     def check_assessment_coverage(self) -> None:
@@ -1250,6 +1414,19 @@ class Validator(HomeworkChecks):
 def _usage(data: dict) -> list:
     usage = data.get("usage")
     return usage if isinstance(usage, list) else [usage] if usage else []
+
+
+DIFFICULTY_ORDER = ["easy", "medium", "hard"]
+
+
+def _is_int(value) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _sessions_of(data: dict) -> set[str]:
+    """The study sessions an item's guiding questions belong to: `U01-S02` for `U01-S02-G3`."""
+    return {str(goal).rsplit("-G", 1)[0] for goal in data.get("guiding_questions") or []
+            if "-G" in str(goal)}
 
 
 def _is_quiz_item(data: dict) -> bool:

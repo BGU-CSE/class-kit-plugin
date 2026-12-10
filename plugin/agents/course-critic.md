@@ -66,7 +66,9 @@ at the cap is a warning sign even when the validator is quiet.
 **6. An entry quiz that cannot diagnose.** An answer key the question's `answer` locators do not
 support; a distractor whose `rationale` names no real misconception (filler); items that test recall
 of the words rather than the capability the question names; a quiz that misses the unit's
-difficulties, or does not fit its slot in the hour.
+difficulties, or does not fit its slot in the hour. With several versions (the quiz settings,
+D-056): versions that are not parallel — one easier, or one on the week's leftover questions — or
+that share a topic, so one group's quiz gives away the next one's.
 
 **7. The room the hour is planned for** (D-053). The syllabus's teaching methods say how the meeting
 runs — the same hour for several groups, forty students, a TA session. An activity that only works

@@ -1484,3 +1484,208 @@ def test_an_activity_using_an_existing_item_is_fine(course_root: Path):
     edit(in_class(course_root), "    items: []", "    items: [U01-I01]")
     assert levels(course_root, "activity_item_reference") == set()
     assert errors(course_root) == []
+
+
+# -- the entry quiz against its settings (D-056) ---------------------------------------------
+
+# A quiz that keeps every rule: three versions of two items, an easy and a hard one in each, no
+# guiding question twice, and each version's items from different sessions.
+BALANCED_QUIZ = [
+    (1, "easy", "U01-S01-G1"), (1, "hard", "U01-S02-G1"),
+    (2, "easy", "U01-S01-G2"), (2, "hard", "U01-S02-G2"),
+    (3, "easy", "U01-S03-G1"), (3, "hard", "U01-S04-G1"),
+]
+
+
+def make_quiz(course_root: Path, spec=BALANCED_QUIZ) -> list[Path]:
+    """Write the unit's quiz items from (version, difficulty, guiding question) triples."""
+    paths = []
+    for number, (version, difficulty, goal) in enumerate(spec, start=1):
+        scaffold_item(course_root, FRAMEWORK_ROOT, "U01")
+        path = item(course_root, number)
+        edit(path, "quiz_group: 1", f"quiz_group: {version}")
+        edit(path, "difficulty: medium", f"difficulty: {difficulty}")
+        edit(path, "guiding_questions: [U01-S01-G1]", f"guiding_questions: [{goal}]")
+        paths.append(path)
+    return paths
+
+
+def quiz_findings(course_root: Path, code: str) -> list:
+    return [f for f in findings(course_root) if f.code == code]
+
+
+QUIZ_RULES = ("quiz_groups", "quiz_item_shape", "quiz_group_balance", "quiz_topic_overlap",
+              "quiz_minutes", "multiple_choice_one_correct")
+
+
+def test_the_quiz_rules_default_to_warnings():
+    assert {DEFAULT_SEVERITY[code] for code in QUIZ_RULES} == {"warn"}
+
+
+def test_a_fresh_scaffold_raises_none_of_the_quiz_rules(course_root: Path):
+    for code in QUIZ_RULES:
+        assert levels(course_root, code) == set(), code
+
+
+def test_the_placeholder_hour_gives_the_quiz_its_settings_minutes(course_root: Path):
+    text = in_class(course_root).read_text(encoding="utf-8")
+    assert 'title: "Entry quiz"\n    duration_minutes: 5' in text
+    assert 'title: "Misconception debrief"\n    duration_minutes: 15' in text  # 20 - 5: the hour still sums
+
+
+def test_a_balanced_quiz_raises_none_of_the_quiz_rules(course_root: Path):
+    make_quiz(course_root)
+    for code in QUIZ_RULES:
+        assert levels(course_root, code) == set(), code
+    assert errors(course_root) == []
+
+
+def test_a_version_with_no_items_warns(course_root: Path):
+    make_quiz(course_root, BALANCED_QUIZ[:4])  # versions 1 and 2 only
+    found = quiz_findings(course_root, "quiz_groups")
+    assert {f.level for f in found} == {"warn"} and [f.item for f in found] == ["U01"]
+    assert "version 3 of 3" in found[0].message
+
+
+def test_a_version_with_the_wrong_number_of_items_warns(course_root: Path):
+    make_quiz(course_root, BALANCED_QUIZ + [(3, "medium", "U01-S03-G2")])
+    found = quiz_findings(course_root, "quiz_groups")
+    assert {f.level for f in found} == {"warn"} and found[0].item == "U01"
+    assert "version 3 of the entry quiz has 3 items" in found[0].message
+
+
+def test_an_item_naming_no_version_warns_when_the_quiz_has_several(course_root: Path):
+    paths = make_quiz(course_root)
+    edit(paths[0], "quiz_group: 1\n", "")
+    found = quiz_findings(course_root, "quiz_groups")
+    assert {f.level for f in found} == {"warn"} and found[0].item == "U01-I01"
+
+
+def test_an_item_in_a_version_the_quiz_does_not_have_warns(course_root: Path):
+    paths = make_quiz(course_root)
+    edit(paths[5], "quiz_group: 3", "quiz_group: 4")
+    found = quiz_findings(course_root, "quiz_groups")
+    assert found[0].item == "U01-I06" and "version 4" in found[0].message
+
+
+def test_a_quiz_item_of_another_format_warns(course_root: Path):
+    paths = make_quiz(course_root)
+    edit(paths[0], "format: multiple-choice", "format: multiple-select")
+    found = quiz_findings(course_root, "quiz_item_shape")
+    assert {f.level for f in found} == {"warn"} and found[0].item == "U01-I01"
+
+
+def test_a_quiz_item_with_the_wrong_number_of_choices_warns(course_root: Path):
+    paths = make_quiz(course_root)
+    text = paths[1].read_text(encoding="utf-8")
+    cut = text.index("  - label: D")
+    paths[1].write_text(text[:cut] + text[text.index("---", cut):], encoding="utf-8")
+    found = quiz_findings(course_root, "quiz_item_shape")
+    assert {f.level for f in found} == {"warn"} and found[0].item == "U01-I02"
+    assert "3 choices" in found[0].message and "I don't know" in found[0].message
+
+
+def test_an_item_of_another_format_is_not_also_counted_for_its_choices(course_root: Path):
+    paths = make_quiz(course_root)
+    edit(paths[0], "format: multiple-choice", "format: true-false")
+    found = quiz_findings(course_root, "quiz_item_shape")
+    assert len(found) == 1 and "true-false" in found[0].message
+
+
+def test_a_version_that_is_not_a_number_is_the_schemas_to_report(course_root: Path):
+    paths = make_quiz(course_root)
+    edit(paths[0], "quiz_group: 1", 'quiz_group: "one"')
+    assert "schema" in {f.code for f in findings(course_root)}  # and no crash
+
+
+def test_a_version_whose_items_share_a_difficulty_warns(course_root: Path):
+    paths = make_quiz(course_root)
+    edit(paths[1], "difficulty: hard", "difficulty: easy")
+    found = quiz_findings(course_root, "quiz_group_balance")
+    assert {f.level for f in found} == {"warn"} and found[0].item == "U01"
+    assert any("version 1" in f.message and "same difficulty" in f.message for f in found)
+
+
+def test_versions_of_different_difficulty_warn(course_root: Path):
+    paths = make_quiz(course_root)
+    edit(paths[5], "difficulty: hard", "difficulty: medium")  # version 3: easy + medium
+    found = quiz_findings(course_root, "quiz_group_balance")
+    assert {f.level for f in found} == {"warn"} and len(found) == 1
+    assert "easier quiz" in found[0].message
+
+
+def test_an_item_with_no_difficulty_cannot_be_balanced(course_root: Path):
+    paths = make_quiz(course_root)
+    edit(paths[0], "difficulty: easy\n", "")
+    found = quiz_findings(course_root, "quiz_group_balance")
+    assert any("U01-I01 has no `difficulty`" in f.message for f in found)
+
+
+def test_a_guiding_question_tested_twice_warns(course_root: Path):
+    paths = make_quiz(course_root)
+    edit(paths[4], "[U01-S03-G1]", "[U01-S01-G1]")  # version 3 repeats version 1's question
+    found = quiz_findings(course_root, "quiz_topic_overlap")
+    assert {f.level for f in found} == {"warn"} and found[0].item == "U01-I05"
+
+
+def test_a_versions_items_from_one_session_warn(course_root: Path):
+    paths = make_quiz(course_root)
+    edit(paths[1], "[U01-S02-G1]", "[U01-S01-G3]")  # version 1: both from session 1
+    found = quiz_findings(course_root, "quiz_topic_overlap")
+    assert {f.level for f in found} == {"warn"} and found[0].item == "U01"
+    assert "U01-S01" in found[0].message
+
+
+def test_a_quiz_activity_of_other_minutes_warns(course_root: Path):
+    edit(in_class(course_root), 'title: "Entry quiz"\n    duration_minutes: 5',
+         'title: "Entry quiz"\n    duration_minutes: 8')
+    found = quiz_findings(course_root, "quiz_minutes")
+    assert {f.level for f in found} == {"warn"} and found[0].item == "U01-A1"
+
+
+def test_a_multiple_choice_item_with_two_correct_choices_warns(course_root: Path):
+    paths = make_quiz(course_root)
+    text = paths[0].read_text(encoding="utf-8")
+    paths[0].write_text(text.replace("correct: false", "correct: true", 1), encoding="utf-8")
+    found = quiz_findings(course_root, "multiple_choice_one_correct")
+    assert {f.level for f in found} == {"warn"} and found[0].item == "U01-I01"
+    assert "multiple-select" in found[0].message
+
+
+def test_the_courses_quiz_settings_win_key_by_key(course_root: Path):
+    make_quiz(course_root, BALANCED_QUIZ[:2])
+    with (course_root / "course.yaml").open("a", encoding="utf-8") as handle:
+        handle.write("\nin_class:\n  quiz:\n    groups: 1\n    export:\n      slides: html\n")
+    assert "schema" not in {f.code for f in findings(course_root)}
+    for code in QUIZ_RULES:
+        assert levels(course_root, code) == set(), code
+    settings = load_course(course_root, FRAMEWORK_ROOT).quiz_settings
+    assert settings["groups"] == 1 and settings["items_per_group"] == 2
+    assert settings["export"] == {"script": True, "slides": "html"}
+
+
+def test_a_methodology_without_quiz_settings_runs_none_of_the_quiz_rules(course_root: Path):
+    import yaml
+
+    path = own_methodology(course_root, "no-quiz")
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    del data["in_class"]["quiz"]
+    path.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
+    edit(course_root / "course.yaml", 'methodology: "question-driven-25"', 'methodology: "no-quiz"')
+    make_quiz(course_root, [(1, "easy", "U01-S01-G1"), (1, "easy", "U01-S01-G1")])
+    for code in QUIZ_RULES[:-1]:
+        assert levels(course_root, code) == set(), code
+
+
+def test_a_homework_item_has_no_quiz_version(course_root: Path):
+    scaffold_item(course_root, FRAMEWORK_ROOT, "U01", item_class="diy")
+    assert "quiz_group" not in item(course_root, 1).read_text(encoding="utf-8")
+
+
+def test_a_new_units_hour_takes_the_courses_quiz_minutes(course_root: Path):
+    with (course_root / "course.yaml").open("a", encoding="utf-8") as handle:
+        handle.write("\nin_class:\n  quiz:\n    minutes: 7\n")
+    scaffold_unit(course_root, FRAMEWORK_ROOT, 2, "Second Unit")
+    text = next(course_root.glob("units/02-*/in-class.md")).read_text(encoding="utf-8")
+    assert 'title: "Entry quiz"\n    duration_minutes: 7' in text
+    assert 'title: "Misconception debrief"\n    duration_minutes: 13' in text

@@ -35,6 +35,19 @@ in_class:
   duration_tolerance_minutes: 5
   require_opening_quiz: true  # the entry quiz is what makes the class hour depend on the prework
   max_unmapped_minutes: 10    # activities building on no guiding question may take this much in all (D-028, D-031e)
+  # The entry quiz that opens the hour (D-056). The teacher confirms these the first time a quiz is
+  # built; a course's own values go in its course.yaml `in_class: {quiz: …}`.
+  quiz:
+    groups: 3                 # one version per group that meets separately — the same hour taught
+                              # three times — so a question cannot be passed on to the next group
+    items_per_group: 2        # of different difficulty; every group has the same mix
+    minutes: 5
+    format: multiple-choice   # one correct choice
+    choices: 4
+    dont_know_choice: true    # the export adds an "I don't know" choice; it is not in the item file
+    export:
+      script: true            # an Apps Script that creates one Google Form per group
+      slides: pptx            # pptx | pdf | html: per group, the form's QR code, then its items
   allowed_activity_types:
     - quiz
     - discussion

@@ -1690,3 +1690,65 @@ tested from its top branch, with the local marketplace following the clone's che
   `_devlog/03-open-questions.md`, HW-Q09 and HW-Q10 in the homework's open questions, and the two
   changes already made as D-054 (an id carries its name) and D-055 (a syllabus review is logged),
   with their ledger rows.
+
+
+## Session 29 — 2026-12-10
+
+- The entry quiz was rebuilt from the decisions of a design meeting (D-056, resolving part of
+  Q-040), on the branch `quiz/groups`.
+- **Settings.** The methodology's `in_class.quiz` — versions (one per group that meets separately),
+  items per version, minutes, format, choices, an "I don't know" choice, the export's defaults — and
+  a course's own `in_class.quiz` over it, key by key. `/class-kit:build-unit` asks the teacher to
+  confirm them on the course's first quiz and writes them into `course.yaml`.
+- **Versions.** Items name their version in `quiz_group`. The assessment-writer writes parallel
+  versions: different difficulty within a version, the same mix in each, no guiding question twice, a
+  version's items from different sessions. Six advisory rules check the quiz against its settings,
+  each with a test at its severity; the placeholder hour takes the quiz's minutes from the settings.
+- **Export.** `/class-kit:export-quiz N [script=…] [slides=…]` and `classkit export-quiz`: an Apps
+  Script that creates one Google Form per version, keyed from the item files, and per version
+  slides — the form's QR code, then its items, never the key — as PPTX, HTML, or PDF through
+  LibreOffice. The write path now takes bytes. New dependency: `qrcode`.
+- **Checked by hand** on a throwaway course: the PDF slides were rendered and looked at, and their
+  QR code decodes to the link given; the script passes `node --check` and was run against a stub of
+  FormApp (three forms, two items each, the key set, "I don't know" not correct). It has not been run
+  in a real Google account.
+- **Left as it was:** the quiz stays "diagnosis, not a grade"; whether it is graded is Q-046. A
+  closing activity on what the next unit is about was discussed and left for later.
+- `claude plugin validate --strict plugin` fails on `dev` too: the newer CLI warns that claude.ai
+  refuses a plugin with files in `bin/`. Without `--strict` it passes. `bin/` stays (D-049, now
+  confirmed for claude.ai); `CLAUDE.md` and `README.md` run the check without `--strict` and name
+  the known warning.
+- **Version 0.4.0**, on the same branch: `plugin.json`, a `CHANGELOG.md` entry for everything since
+  0.3.0 (the renames of D-051, building and reviewing a unit, the quiz in versions and its export,
+  homework, ids with their names, the logged syllabus review), and the status in `README.md`;
+  `GETTING-STARTED.md` describes the quiz's versions and `/class-kit:export-quiz`. Main already
+  holds most of this at 0.3.0, so an installed 0.3.0 was never offered it; the version reaches
+  teachers when `dev` is merged into `main`.
+- **The quiz test on `C:\Projects\quiz-test`** (a copy of `hw-test3` after Unit 1 was built, its
+  quiz removed), in the desktop app with the marketplace on the local clone: the plugin updated to
+  0.4.0 and set up its Python packages again in 54 s — a `classkit` call made during those seconds
+  said the environment was not set up, which reads like a failure. `/class-kit:build-unit 1 quiz`
+  asked once for the settings, matched the three groups to the syllabus, and drafted six items,
+  parallel, each key recomputed. It showed item ids bare in headings, guiding questions bare in a
+  list, and difficulties by its own numbers; asked, it named them all. The id rule in
+  `rules/core.md` now has an item's example and covers headings, lists and difficulties (D-054).
+  Seen, not changed: an old Python environment is never removed after a new one is built.
+- **The export, tested in a real Google account (2026-12-10):** the script made three quiz forms and
+  returned their short links; the slides were made with them, and their QR codes decode to the
+  right links. Changed from what the test showed:
+  - **The form is an answer sheet.** The questions are shown on the board, so a form asks only
+    "Question 1", "Question 2" with the choices' letters and "I don't know" — no stem, no choice's
+    text; the script holds the key but nothing else of the items. (The test's forms showed the
+    questions; they were made before this.)
+  - **PDF without LibreOffice.** The test's session printed the HTML slides with Edge on its own,
+    outside the command. `classkit` does it now: a PDF is the HTML printed by Edge or Chrome, else
+    the PPTX converted by LibreOffice; the HTML's pages are 16:9 slides.
+  - **`exports/` kept out of git**, in the clone's `.git/info/exclude`, as homework documents are.
+  - **The export asks** about the script and the slides before writing; the command says the slides
+    put two items to a slide (the test's chat claimed PowerPoint gave one).
+  - **During the install after an update**, `classkit` says to wait instead of "not set up": the
+    bootstrap names the install it starts (`CLASSKIT_INSTALLING`), and a finished one is used at once.
+  - `build-unit`'s *Next* says to export now if the class is soon, else after a review.
+  - Not changed: Google Forms shows a student their mark and the right answers on submitting, by
+    default; whether the script can change that is not verified — the teacher checks a form's quiz
+    settings.

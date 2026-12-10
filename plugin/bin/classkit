@@ -6,11 +6,23 @@
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 
 python=""
+venv_python() {
+    if [ -x "$1/bin/python" ]; then echo "$1/bin/python"
+    elif [ -f "$1/Scripts/python.exe" ]; then echo "$1/Scripts/python.exe"
+    fi
+}
 if [ -n "${CLASSKIT_VENV:-}" ]; then
-    if [ -x "$CLASSKIT_VENV/bin/python" ]; then
-        python="$CLASSKIT_VENV/bin/python"
-    elif [ -f "$CLASSKIT_VENV/Scripts/python.exe" ]; then
-        python="$CLASSKIT_VENV/Scripts/python.exe"
+    python=$(venv_python "$CLASSKIT_VENV")
+fi
+# The install this session started (hooks/bootstrap.sh): finished — `.complete` is written last —
+# it is used; still running, the teacher is told to wait rather than that it is not set up.
+if [ -z "$python" ] && [ -n "${CLASSKIT_INSTALLING:-}" ]; then
+    if [ -f "$CLASSKIT_INSTALLING/.complete" ]; then
+        python=$(venv_python "$CLASSKIT_INSTALLING")
+    elif [ -z "${CLASSKIT_SETUP_PROBLEM:-}" ]; then
+        echo "classkit: the plugin is still installing its Python packages, which takes a minute or two after an install or an update." >&2
+        echo "Wait a minute, then run it again. If it still says this after five minutes, start a new Claude Code session." >&2
+        exit 1
     fi
 fi
 

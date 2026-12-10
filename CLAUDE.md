@@ -85,7 +85,7 @@ runs ahead of the code.
 plugin/                    everything a teacher receives (FRAMEWORK-SPEC §8.10)
   .claude-plugin/plugin.json   name and version — the version changes only at a release
   commands/                /class-kit:<name> — new-course, ingest, build-syllabus, review-syllabus,
-                           plan-unit, build-unit, review-unit, write-items, build-gem;
+                           plan-unit, build-unit, export-quiz, review-unit, write-items, build-gem;
                            homework: plan-homework, build-homework, new-item-class
   agents/                  syllabus-designer, curriculum-architect, study-session-designer,
                            lesson-planner, assessment-writer, topic-researcher, gem-builder,
@@ -111,6 +111,7 @@ plugin/                    everything a teacher receives (FRAMEWORK-SPEC §8.10)
     ingest/                materials (D-035, spec §8.7): `classkit ingest`, `add-url`, `material`
     approve.py             `classkit approve syllabus | unit N | homework N` (D-043, D-046, HW-D35)
     status.py              `classkit status`: read-only overview (D-043, D-046)
+    quiz_export.py         `classkit export-quiz`: the entry quiz's forms script and slides (D-056)
     doctor.py              `classkit doctor`: this machine's copy — private files, .gitignore, deps (D-040)
     validate.py            schema layer + semantic rules; validate_homework.py, the homework rules
     cli.py                 argparse entry point
@@ -174,8 +175,12 @@ protected from it).
 ```bash
 pip install -e ".[dev]"
 pytest
-claude plugin validate --strict plugin
+claude plugin validate plugin
 ```
+
+Read the plugin check's warnings rather than passing `--strict`: one warning is known and stays —
+claude.ai refuses a plugin with files in `bin/`, which Claude Code loads, and `bin/classkit` is
+how every command runs `classkit` (D-049). Any other warning is to be fixed.
 
 `classkit validate` needs a course, so it does nothing useful in this repository. Test against a
 throwaway scaffold in a temp directory. For **hand-testing as a teacher would**, follow
@@ -204,5 +209,6 @@ When editing agents:
 
 ## Not built yet
 
-PPTX export (D-006) and Moodle sync (D-004). Do not assume either exists. `dev/ROADMAP.md` has the
+PPTX export of the class hour's slides (D-006) and Moodle sync (D-004). Do not assume either
+exists. (The entry quiz's slides are exported, D-056.) `dev/ROADMAP.md` has the
 phases: what is done, what is next, and why each remaining phase exists.

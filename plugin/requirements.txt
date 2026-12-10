@@ -6,3 +6,4 @@ python-pptx>=0.6.21
 python-docx>=1.0
 pypdf>=4.0
 fonttools>=4.0
+qrcode>=7.0
