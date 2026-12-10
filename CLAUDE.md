@@ -175,8 +175,12 @@ protected from it).
 ```bash
 pip install -e ".[dev]"
 pytest
-claude plugin validate --strict plugin
+claude plugin validate plugin
 ```
+
+Read the plugin check's warnings rather than passing `--strict`: one warning is known and stays —
+claude.ai refuses a plugin with files in `bin/`, which Claude Code loads, and `bin/classkit` is
+how every command runs `classkit` (D-049). Any other warning is to be fixed.
 
 `classkit validate` needs a course, so it does nothing useful in this repository. Test against a
 throwaway scaffold in a temp directory. For **hand-testing as a teacher would**, follow

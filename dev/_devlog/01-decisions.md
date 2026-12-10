@@ -1695,6 +1695,9 @@ longer carries the framework. The plugin lives in `plugin/` of the development r
    version. Prerequisites: Python 3.10 or later, and on Windows Git for Windows (Git Bash); a missing
    Python is named to the teacher. Teachers use the plugin in **Claude Code** — the terminal or the
    desktop app — since claude.ai and Cowork do not install a plugin with a `bin/` (to be confirmed).
+   **Confirmed for claude.ai (2026-12-10):** `claude plugin validate` (CLI 2.1.341) warns that
+   claude.ai refuses a plugin with files in `bin/`, though Claude Code loads it, so `--strict` fails
+   on it. `bin/` stays. Cowork is not confirmed.
 3. **The always-on rules come from a hook, not a `CLAUDE.md`** (assessment §6.2). `rules/core.md`
    (under Claude Code's 10,000-character limit) is injected at session start wherever `classkit` finds
    a course, and nowhere else; the long reference is the `course-reference` skill. The teacher's own

@@ -1715,7 +1715,9 @@ tested from its top branch, with the local marketplace following the clone's che
 - **Left as it was:** the quiz stays "diagnosis, not a grade"; whether it is graded is Q-046. A
   closing activity on what the next unit is about was discussed and left for later.
 - `claude plugin validate --strict plugin` fails on `dev` too: the newer CLI warns that claude.ai
-  refuses a plugin with files in `bin/`. Without `--strict` it passes.
+  refuses a plugin with files in `bin/`. Without `--strict` it passes. `bin/` stays (D-049, now
+  confirmed for claude.ai); `CLAUDE.md` and `README.md` run the check without `--strict` and name
+  the known warning.
 - **Version 0.4.0**, on the same branch: `plugin.json`, a `CHANGELOG.md` entry for everything since
   0.3.0 (the renames of D-051, building and reviewing a unit, the quiz in versions and its export,
   homework, ids with their names, the logged syllabus review), and the status in `README.md`;

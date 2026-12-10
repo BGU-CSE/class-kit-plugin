@@ -230,7 +230,7 @@ from the methodology file.
 
 Work lands in the **`dev`** branch: open a pull request into `dev`, from a branch or a fork — GitHub
 proposes `main`, so change the base. `main` takes only releases. `CLAUDE.md` is the developers'
-guide; `pip install -e ".[dev]"`, then `pytest` and `claude plugin validate --strict plugin`.
+guide; `pip install -e ".[dev]"`, then `pytest` and `claude plugin validate plugin` (one warning, about `bin/`, is known — `CLAUDE.md` says why).
 
 ## License
 
