@@ -83,11 +83,13 @@ def test_a_unit_without_quiz_items_cannot_be_exported(course_root: Path):
 
 # -- the forms script --------------------------------------------------------------------
 
-def test_the_script_carries_every_item_its_key_and_i_dont_know(course_root: Path):
+def test_the_script_makes_an_answer_sheet_with_every_key_and_i_dont_know(course_root: Path):
     script = quiz_export.apps_script(quiz(course_root), 1)
-    for number in range(1, 7):
-        assert f"Stem of item {number}?" in script
-    assert script.count('"text": "I don\'t know"') == 6
+    # The questions are on the board: no stem, no choice's text — letters only.
+    assert "Stem of item" not in script and "Choice A of item" not in script
+    assert script.count('"title": "Question 1"') == 3 and script.count('"title": "Question 2"') == 3
+    assert script.count('"text": "A"') == 6 and script.count('"text": "D"') == 6
+    assert script.count('"text": "E — I don\'t know"') == 6
     assert script.count('"correct": true') == 6  # one key per item; "I don't know" never correct
     assert "function makeForms()" in script and "setIsQuiz(true)" in script
 
@@ -96,7 +98,7 @@ def test_without_the_dont_know_setting_there_is_no_such_choice(course_root: Path
     with (course_root / "course.yaml").open("a", encoding="utf-8") as handle:
         handle.write("\nin_class:\n  quiz:\n    dont_know_choice: false\n")
     script = quiz_export.apps_script(quiz(course_root), 1)
-    assert "I don't know" not in script
+    assert "I don't know" not in script and '"text": "D"' in script
 
 
 def test_the_script_refuses_an_item_without_a_key(course_root: Path):
@@ -138,6 +140,24 @@ def test_the_html_slides_hold_the_qr_code_and_items_without_the_key(course_root:
     assert "correct" not in page.lower() and "misconception" not in page.lower()
 
 
+def test_the_html_slides_print_as_16_9_pages(course_root: Path):
+    page = quiz_export.slides_html(quiz(course_root), 1, "https://forms.gle/one")
+    assert "@page { size: 13.333in 7.5in; margin: 0; }" in page
+
+
+@pytest.mark.skipif(quiz_export.find_browser() is None, reason="needs Edge or Chrome")
+def test_a_pdf_is_printed_by_a_browser_one_slide_a_page(course_root: Path):
+    from pypdf import PdfReader
+
+    out = course_root.parent / "pdf"
+    quiz_export.export(course(course_root), 1, out, script=False, slides="pdf", links=LINKS)
+    reader = PdfReader(out / "U01-quiz-v2.pdf")
+    assert len(reader.pages) == 2  # the QR code, then the version's two items
+    box = reader.pages[0].mediabox
+    assert abs(float(box.width) / float(box.height) - 16 / 9) < 0.01
+    assert "Stem of item 3?" in reader.pages[1].extract_text()
+
+
 def test_every_version_needs_its_link(course_root: Path):
     with pytest.raises(quiz_export.ExportError, match="no form link for version 2, 3"):
         quiz_export.parse_links(quiz(course_root), ["1=https://forms.gle/one"])
@@ -148,9 +168,10 @@ def test_a_link_that_is_not_one_is_refused(course_root: Path):
         quiz_export.parse_links(quiz(course_root), ["1=forms.gle/one"])
 
 
-def test_a_pdf_without_libreoffice_says_what_to_do_instead(course_root: Path, monkeypatch):
+def test_a_pdf_without_a_browser_or_libreoffice_says_what_to_do_instead(course_root: Path, monkeypatch):
     monkeypatch.setattr(quiz_export.shutil, "which", lambda name: None)
-    with pytest.raises(quiz_export.ExportError, match="LibreOffice"):
+    monkeypatch.setattr(quiz_export, "BROWSER_PATHS", ())
+    with pytest.raises(quiz_export.ExportError, match="Edge or Chrome.*LibreOffice.*PowerPoint"):
         quiz_export.export(course(course_root), 1, course_root.parent / "out", script=False,
                            slides="pdf", links=LINKS)
 
@@ -163,10 +184,15 @@ def test_the_export_writes_its_files_and_refuses_to_replace_them(course_root: Pa
     assert [o.status for o in first] == ["created"] * 4
     assert sorted(p.name for p in out.iterdir()) == [
         "U01-quiz-forms.gs", "U01-quiz-v1.pptx", "U01-quiz-v2.pptx", "U01-quiz-v3.pptx"]
-    edit(item_path(course_root, 1), "Stem of item 1?", "A new stem?")
+    before = (out / "U01-quiz-forms.gs").read_text(encoding="utf-8")
+    # A new key changes the answer sheet (a new stem would not: the stem is on the board).
+    path = item_path(course_root, 1)
+    text = path.read_text(encoding="utf-8").replace("correct: true", "correct: KEY", 1)
+    text = text.replace("correct: false", "correct: true", 1).replace("correct: KEY", "correct: false", 1)
+    path.write_text(text, encoding="utf-8")
     again = quiz_export.export(course(course_root), 1, out, script=True, slides=None, links=[])
     assert [o.status for o in again] == ["refused"]
-    assert "Stem of item 1?" in (out / "U01-quiz-forms.gs").read_text(encoding="utf-8")
+    assert (out / "U01-quiz-forms.gs").read_text(encoding="utf-8") == before
     replaced = quiz_export.export(course(course_root), 1, out, script=True, slides=None, links=[],
                                   overwrite=True)
     assert [o.status for o in replaced] == ["replaced"]

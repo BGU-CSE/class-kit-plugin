@@ -3,12 +3,14 @@
 Two outputs, for each version of a unit's quiz (one version per group that meets separately):
 
 * **the forms script** — a Google Apps Script the teacher runs once, with the account that should
-  own the forms. It creates one Google Form per version, in quiz mode, with each item's answer key,
-  and prints each form's link. The answer key comes from the item files (`correct: true`), so the
-  script holds it too.
+  own the forms. It creates one Google Form per version, in quiz mode, and prints each form's link.
+  A form is an **answer sheet**: the questions are on the board, so it asks "Question 1", "Question
+  2" … with the choices' letters only, keyed from the item files (`correct: true`) — so the script
+  holds the key, but no stem and no choice's text.
 * **the slides** — per version, slide 1 the form's QR code and link, then the version's items with
-  their choices. A slide never shows which choice is correct. PPTX or HTML here; PDF is the PPTX
-  converted by LibreOffice when it is installed.
+  their choices, two to a slide. A slide never shows which choice is correct. PPTX or HTML, its
+  pages slide-shaped (16:9); PDF is the HTML printed by Edge or Chrome, or failing both, the PPTX
+  converted by LibreOffice.
 
 When the quiz settings ask for it (`dont_know_choice`), every choice item gets an extra
 "I don't know" choice, in the forms and on the slides; it is never in the item file, and never
@@ -117,8 +119,15 @@ def check_keys(quiz: Quiz) -> None:
         raise ExportError("the forms cannot be keyed:\n  " + "\n  ".join(problems))
 
 
+def answer_sheet_choice(choice: dict) -> str:
+    """A choice as the form shows it: its letter only — the slide on the board has its text. The
+    "I don't know" choice keeps its words, as it is the same in every item."""
+    return f"{choice['label']} — {DONT_KNOW}" if choice["text"] == DONT_KNOW else choice["label"]
+
+
 def apps_script(quiz: Quiz, unit_number: int, today: datetime.date | None = None) -> str:
-    """The Apps Script that creates one Google Form per version and logs each form's link."""
+    """The Apps Script that creates one Google Form per version — an answer sheet, the questions
+    being on the board — and logs each form's link."""
     check_keys(quiz)
     today = today or datetime.date.today()
     data = {
@@ -127,11 +136,12 @@ def apps_script(quiz: Quiz, unit_number: int, today: datetime.date | None = None
                 "number": version,
                 "title": quiz.title(version),
                 "items": [
-                    {"id": item.id, "stem": str(item.data.get("stem", "")),
+                    # Numbered as on the slide; the item's id is for the teacher reading the script.
+                    {"id": item.id, "title": f"Question {number}",
                      "checkbox": item.data.get("format") == "multiple-select",
-                     "choices": [{"text": c["text"], "correct": c["correct"]}
+                     "choices": [{"text": answer_sheet_choice(c), "correct": c["correct"]}
                                  for c in choices_of(quiz, item)]}
-                    for item in items
+                    for number, item in enumerate(items, start=1)
                 ],
             }
             for version, items in quiz.versions.items()
@@ -154,8 +164,10 @@ def apps_script(quiz: Quiz, unit_number: int, today: datetime.date | None = None
  *   4. The execution log lists each version's link. Give them back to Claude, or run
  *        classkit export-quiz {unit_number} --slides pptx {links}
  *
- * Each form is a quiz: every item is required and worth one point, its answer key set, so Google
- * Forms marks each response. Running it again creates new forms; it never changes the old ones.
+ * Each form is an answer sheet: the questions are on the board, and the form asks "Question 1",
+ * "Question 2" … with the choices' letters only. It is a quiz: every answer is required and worth
+ * one point, its key set, so Google Forms marks each response. Running it again creates new forms;
+ * it never changes the old ones.
  */
 
 // Students type their email, so the responses show who answered (no Google sign-in needed).
@@ -169,9 +181,10 @@ function makeForms() {{
     const form = FormApp.create(version.title);
     form.setIsQuiz(true);
     form.setCollectEmail(COLLECT_EMAIL);
+    form.setDescription('Answer the questions shown on the board.');
     version.items.forEach(function (item) {{
       const question = item.checkbox ? form.addCheckboxItem() : form.addMultipleChoiceItem();
-      question.setTitle(item.stem).setRequired(true).setPoints(1);
+      question.setTitle(item.title).setRequired(true).setPoints(1);
       question.setChoices(item.choices.map(function (choice) {{
         return question.createChoice(choice.text, choice.correct);
       }}));
@@ -291,9 +304,11 @@ def slides_html(quiz: Quiz, version: int, url: str) -> str:
 <meta charset="utf-8">
 <title>{esc(quiz.title(version))}</title>
 <style>
+  @page {{ size: 13.333in 7.5in; margin: 0; }}  /* printed, a page is a 16:9 slide */
   body {{ margin: 0; font-family: system-ui, sans-serif; }}
   section {{ box-sizing: border-box; width: 100vw; min-height: 100vh; padding: 4vh 6vw;
             display: flex; flex-direction: column; justify-content: center; page-break-after: always; }}
+  section:last-child {{ page-break-after: auto; }}
   h1 {{ font-size: 2.2rem; margin: 0 0 2vh; text-align: center; }}
   .qr {{ display: block; margin: 0 auto; width: min(60vh, 80vw); image-rendering: pixelated; }}
   .link {{ text-align: center; font-size: 1.3rem; word-break: break-all; }}
@@ -315,8 +330,48 @@ def slides_html(quiz: Quiz, version: int, url: str) -> str:
 """
 
 
+#: Where Edge and Chrome are installed when they are not on the PATH — on Windows, Edge always is.
+BROWSER_PATHS = (
+    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+    "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
+    "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+    "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+)
+
+
+def find_browser() -> str | None:
+    for name in ("msedge", "google-chrome", "chrome", "chromium", "chromium-browser",
+                 "microsoft-edge"):
+        found = shutil.which(name)
+        if found:
+            return found
+    return next((path for path in BROWSER_PATHS if Path(path).is_file()), None)
+
+
+def pdf_from_html(page: str, name: str, browser: str) -> bytes:
+    """The HTML slides printed to PDF by a browser without a window, one 16:9 page a slide."""
+    import os
+
+    with tempfile.TemporaryDirectory() as folder:
+        source = Path(folder) / f"{name}.html"
+        source.write_text(page, encoding="utf-8")
+        target = Path(folder) / f"{name}.pdf"
+        command = [browser, "--headless", "--disable-gpu", "--no-pdf-header-footer",
+                   "--print-to-pdf-no-header", f"--user-data-dir={Path(folder) / 'profile'}",
+                   f"--print-to-pdf={target}", source.resolve().as_uri()]
+        if hasattr(os, "geteuid") and os.geteuid() == 0:
+            command.insert(1, "--no-sandbox")  # a browser refuses to run as root with it
+        done = subprocess.run(command, capture_output=True, text=True, timeout=120)
+        if not target.is_file():
+            raise ExportError(f"the browser could not print the slides: "
+                              f"{done.stderr.strip()[-500:] or done.stdout.strip()[-500:]}")
+        return target.read_bytes()
+
+
 def pdf_from_pptx(pptx: bytes, name: str) -> bytes:
-    """The PPTX converted by LibreOffice, as homework documents are (HW-Q10: no PDF without it)."""
+    """The PPTX converted by LibreOffice, as homework documents are (HW-Q10)."""
     soffice = shutil.which("soffice") or shutil.which("libreoffice")
     if soffice is None:
         # On Windows LibreOffice is rarely on the PATH; look where its installer puts it.
@@ -326,8 +381,9 @@ def pdf_from_pptx(pptx: bytes, name: str) -> bytes:
                 soffice = str(candidate)
                 break
     if soffice is None:
-        raise ExportError("a PDF is made from the PPTX by LibreOffice, which is not installed here. "
-                          "Export --slides pptx and save it as PDF from PowerPoint, or use html.")
+        raise ExportError("a PDF is printed by Edge or Chrome, or made by LibreOffice, and none of "
+                          "them was found here. Export --slides pptx and save it as PDF from "
+                          "PowerPoint, or use html and print it from a browser.")
     with tempfile.TemporaryDirectory() as folder:
         source = Path(folder) / f"{name}.pptx"
         source.write_bytes(pptx)
@@ -359,8 +415,11 @@ def export(course: Course, unit_number: int, out: Path, *, script: bool, slides:
             name = f"{quiz.unit_id}-quiz-v{version}"
             if slides == "html":
                 planned.append((out / f"{name}.html", slides_html(quiz, version, url)))
+            elif slides == "pptx":
+                planned.append((out / f"{name}.pptx", slides_pptx(quiz, version, url)))
             else:
-                deck = slides_pptx(quiz, version, url)
-                planned.append((out / f"{name}.{slides}",
-                                deck if slides == "pptx" else pdf_from_pptx(deck, name)))
+                browser = find_browser()
+                pdf = (pdf_from_html(slides_html(quiz, version, url), name, browser) if browser
+                       else pdf_from_pptx(slides_pptx(quiz, version, url), name))
+                planned.append((out / f"{name}.pdf", pdf))
     return [write(path, content, overwrite=overwrite) for path, content in planned]

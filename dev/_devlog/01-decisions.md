@@ -1903,10 +1903,15 @@ The same hour is taught to several groups, so a quiz seen by the first group rea
    with `multiple_choice_one_correct` for any multiple-choice item.
 3. **"I don't know" is the export's.** It is added to every choice item when the settings ask for
    it, and is never in the item file and never correct, so an item's choices stay its real ones.
-4. **The export** (`/class-kit:export-quiz`). An Apps Script the teacher runs once with their own
-   Google account creates one Google Form per version, keyed from the item files; the forms and the
-   responses belong to that account, and the plugin holds no Google credentials. Per version, slides:
-   the form's QR code, then its items, never the key — PPTX or HTML, PDF through LibreOffice.
+4. **The export** (`/class-kit:export-quiz`). The questions are shown on the board; per version,
+   slides: the form's QR code, then its items two to a slide, never the key — PPTX, HTML or PDF, each
+   page a 16:9 slide (a PDF is the HTML printed by Edge or Chrome, else the PPTX by LibreOffice).
+   The form is an **answer sheet**: "Question 1", "Question 2" with the choices' letters and
+   "I don't know", keyed from the item files, so Google Forms marks it — one point a question, none
+   taken off. An Apps Script the teacher runs once with their own Google account creates the forms,
+   or the teacher makes them and gives their links. The forms and the responses belong to that
+   account; the plugin holds no Google credentials and never sees a mark. `exports/` is kept out of
+   git, in the clone's `.git/info/exclude`.
 5. **Still diagnosis, not a grade.** Whether the quiz counts toward the grade is open (Q-046).
 
 **Costs, accepted.** Two steps by hand — running the script and giving back its links. The script is

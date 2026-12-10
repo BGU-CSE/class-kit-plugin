@@ -81,7 +81,16 @@ if [ -d "$lock" ] && [ -n "$(find "$lock" -maxdepth 0 -mmin +10 2> /dev/null)" ]
     log "removing a stale lock, older than 10 minutes: $lock"
     rmdir "$lock" 2> /dev/null
 fi
+# Tells bin/classkit, before the install ends, which venv is being built: a classkit call in the
+# minute it takes is told to wait, and one made after it ends runs with it.
+publish_installing() {
+    if [ -n "${CLAUDE_ENV_FILE:-}" ]; then
+        printf 'export CLASSKIT_INSTALLING="%s"\n' "$venv" >> "$CLAUDE_ENV_FILE"
+    fi
+}
+
 if ! mkdir "$lock" 2> /dev/null; then
+    publish_installing
     log "another session is installing; waiting"
     for _ in $(seq 1 280); do
         [ -f "$venv/.complete" ] && { log "venv ready after waiting"; publish; exit 0; }
@@ -93,6 +102,7 @@ fi
 trap 'rmdir "$lock" 2> /dev/null' EXIT
 
 rm -rf "$venv"
+publish_installing
 start=$(date +%s)
 log "creating $venv"
 if "${PYTHON[@]}" -m venv "$venv" >> "$logfile" 2>&1 \

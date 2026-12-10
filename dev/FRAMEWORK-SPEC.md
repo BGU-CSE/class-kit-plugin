@@ -500,9 +500,12 @@ Course-level setup runs once; then units are built one at a time.
 
 /export-quiz 3 [script=true|false] [slides=pptx|pdf|html]     (D-056) the built quiz, outside
                    the course: `classkit export-quiz 3 --script` writes an Apps Script the teacher
-                   runs once with their Google account — one Google Form per version, keyed from
-                   the item files → WAIT for the forms' links → `--slides pptx --link 1=… …` writes
-                   per version the form's QR code, then its items (never the key) → log
+                   runs once with their Google account — one Google Form per version, an answer
+                   sheet ("Question 1", "Question 2", the choices' letters) keyed from the item
+                   files → WAIT for the forms' links → `--slides pptx --link 1=… …` writes per
+                   version the form's QR code, then its items two to a slide (never the key); a
+                   PDF is the HTML printed by Edge or Chrome, else the PPTX by LibreOffice →
+                   exports/ kept out of git in .git/info/exclude → log
 
 /review-unit 3     course-critic reviews what it did not write — a built unit (answers that do not
                    answer, study times only on paper, deferrals that dodge, an hour that re-lectures,

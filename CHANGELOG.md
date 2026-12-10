@@ -16,9 +16,11 @@ One entry per release: what changed for a teacher, and what they must do, if any
   by the first group cannot be passed on to the next. The first time a quiz is built for a course,
   you confirm its settings — how many versions, two questions in each (of different difficulty), five
   minutes, four choices and an "I don't know" — and they are kept in `course.yaml`.
-- **`/class-kit:export-quiz N`** makes, for each version, a Google Form (from a script you run once
-  with your own Google account) and slides: the form's QR code, then the questions — as PowerPoint,
-  PDF or HTML.
+- **`/class-kit:export-quiz N`** makes, for each version, slides for the board — the form's QR code,
+  then the questions — as PowerPoint, PDF or HTML, and a Google Form that is an answer sheet:
+  "Question 1", "Question 2" with the choices' letters, marked by Google. The forms come from a
+  script you run once with your own Google account, or you make them yourself and give their links.
+  A PDF is printed by Edge or Chrome, so nothing needs installing.
 - **Homework**: `/class-kit:plan-homework`, `/class-kit:build-homework` and
   `/class-kit:new-item-class`. A homework's items are written into the course's item bank, reviewed by
   an independent critic and attempted by a solver; its answers are kept out of git, on your computer.

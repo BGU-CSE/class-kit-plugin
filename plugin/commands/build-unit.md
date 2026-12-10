@@ -291,7 +291,9 @@ Tell the teacher:
 
 - **Edits after approval are normal.** Nothing un-approves; editing any part of the unit makes
   `status` say "built — edited since", and approving again records the new version.
-- **Next:** `/class-kit:export-quiz N` for the quiz's Google Forms and slides; `/class-kit:review-unit N`
+- **Next:** `/class-kit:export-quiz N` for the quiz's Google Forms and slides — now if the unit's
+  class is soon; otherwise after a review, since an item changed later needs new forms;
+  `/class-kit:review-unit N`
   for an independent review (optional); homework on the unit,
   `/class-kit:plan-homework`; the next unit, `/class-kit:plan-unit N` when its material is in.
 

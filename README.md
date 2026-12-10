@@ -65,8 +65,8 @@ real course. **Building a unit** — `/class-kit:build-unit`: its study sessions
 where each answer is found, study times), its entry quiz and its class hour, step by step, approved
 as *built* — and `/class-kit:review-unit` are built, and have run end to end on a test course.
 **The entry quiz** comes in versions, one per group that meets separately, and
-`/class-kit:export-quiz` makes its Google Forms and slides; the forms script has not yet been run in
-a real Google account. **Homework** is built — planned, built and approved like a unit — and has run
+`/class-kit:export-quiz` makes its slides and its Google Forms — answer sheets, the questions being
+on the board — and has run once in a real Google account, on a test course. **Homework** is built — planned, built and approved like a unit — and has run
 once end to end on a test course, not yet on a real one. Not built: exams, the Gem builder, slides
 for the class hour, Moodle sync.
 

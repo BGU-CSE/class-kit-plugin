@@ -1733,3 +1733,22 @@ tested from its top branch, with the local marketplace following the clone's che
   list, and difficulties by its own numbers; asked, it named them all. The id rule in
   `rules/core.md` now has an item's example and covers headings, lists and difficulties (D-054).
   Seen, not changed: an old Python environment is never removed after a new one is built.
+- **The export, tested in a real Google account (2026-12-10):** the script made three quiz forms and
+  returned their short links; the slides were made with them, and their QR codes decode to the
+  right links. Changed from what the test showed:
+  - **The form is an answer sheet.** The questions are shown on the board, so a form asks only
+    "Question 1", "Question 2" with the choices' letters and "I don't know" — no stem, no choice's
+    text; the script holds the key but nothing else of the items. (The test's forms showed the
+    questions; they were made before this.)
+  - **PDF without LibreOffice.** The test's session printed the HTML slides with Edge on its own,
+    outside the command. `classkit` does it now: a PDF is the HTML printed by Edge or Chrome, else
+    the PPTX converted by LibreOffice; the HTML's pages are 16:9 slides.
+  - **`exports/` kept out of git**, in the clone's `.git/info/exclude`, as homework documents are.
+  - **The export asks** about the script and the slides before writing; the command says the slides
+    put two items to a slide (the test's chat claimed PowerPoint gave one).
+  - **During the install after an update**, `classkit` says to wait instead of "not set up": the
+    bootstrap names the install it starts (`CLASSKIT_INSTALLING`), and a finished one is used at once.
+  - `build-unit`'s *Next* says to export now if the class is soon, else after a review.
+  - Not changed: Google Forms shows a student their mark and the right answers on submitting, by
+    default; whether the script can change that is not verified — the teacher checks a form's quiz
+    settings.
