@@ -59,13 +59,16 @@ responsible for the course. **Code verifies; agents judge; the teacher decides.*
 
 ## Status
 
-**Version 0.3.0. Core is being implemented.** Starting a course, ingesting materials, the syllabus,
+**Version 0.4.0. Core is being implemented.** Starting a course, ingesting materials, the syllabus,
 planning units, approvals, `classkit status` and `classkit doctor` are built and have been used on a
 real course. **Building a unit** — `/class-kit:build-unit`: its study sessions (guiding questions,
 where each answer is found, study times), its entry quiz and its class hour, step by step, approved
-as *built* — and `/class-kit:review-unit` are built, and not yet tried on a course. **Homework** is
-built — planned, built and approved like a unit — and has run once end to end on a test course, not
-yet on a real one. Not built: exams, the Gem builder, PPTX export, Moodle sync.
+as *built* — and `/class-kit:review-unit` are built, and have run end to end on a test course.
+**The entry quiz** comes in versions, one per group that meets separately, and
+`/class-kit:export-quiz` makes its Google Forms and slides; the forms script has not yet been run in
+a real Google account. **Homework** is built — planned, built and approved like a unit — and has run
+once end to end on a test course, not yet on a real one. Not built: exams, the Gem builder, slides
+for the class hour, Moodle sync.
 
 `dev/ROADMAP.md` carries the implementation plan and a ledger which is **authoritative for what
 actually exists**; `CHANGELOG.md` says what each release changed.

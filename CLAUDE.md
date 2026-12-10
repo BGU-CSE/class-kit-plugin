@@ -205,5 +205,6 @@ When editing agents:
 
 ## Not built yet
 
-PPTX export (D-006) and Moodle sync (D-004). Do not assume either exists. `dev/ROADMAP.md` has the
+PPTX export of the class hour's slides (D-006) and Moodle sync (D-004). Do not assume either
+exists. (The entry quiz's slides are exported, D-056.) `dev/ROADMAP.md` has the
 phases: what is done, what is next, and why each remaining phase exists.

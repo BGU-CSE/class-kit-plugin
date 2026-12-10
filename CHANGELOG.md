@@ -3,11 +3,38 @@
 One entry per release: what changed for a teacher, and what they must do, if anything. The version is
 `plugin/.claude-plugin/plugin.json`'s; a teacher sees an update offered at the start of a session.
 
-## Unreleased
+## 0.4.0 — 2026-12-10
 
+- **Two commands are renamed.** `/class-kit:plan-syllabus` is now `/class-kit:build-syllabus`, and
+  `/class-kit:plan-units` is now `/class-kit:plan-unit N`, which plans one unit per run. The old
+  names no longer work.
+- **A unit is built in full**, with `/class-kit:build-unit N`, step by step: its study sessions (each
+  guiding question with where its answer is found and how long it takes to study, or deferred to
+  class), its entry quiz, then its class hour, built on both. `/class-kit:review-unit N` reviews a
+  built unit, or a unit's plan.
+- **The entry quiz comes in versions**, one for each group that meets separately, so a question seen
+  by the first group cannot be passed on to the next. The first time a quiz is built for a course,
+  you confirm its settings — how many versions, two questions in each (of different difficulty), five
+  minutes, four choices and an "I don't know" — and they are kept in `course.yaml`.
+- **`/class-kit:export-quiz N`** makes, for each version, a Google Form (from a script you run once
+  with your own Google account) and slides: the form's QR code, then the questions — as PowerPoint,
+  PDF or HTML.
+- **Homework**: `/class-kit:plan-homework`, `/class-kit:build-homework` and
+  `/class-kit:new-item-class`. A homework's items are written into the course's item bank, reviewed by
+  an independent critic and attempted by a solver; its answers are kept out of git, on your computer.
+- **Claude names an id beside its title** — `M0006 (Unit 4 slides)`, not `M0006` alone — and logs a
+  syllabus review, as it logs a unit review.
 - **`README.md` and `GETTING-STARTED.md` describe the plugin**: installing it from the Claude desktop
   app, starting a course with `/class-kit:new-course`, updating, and a colleague or TA on the same
   course.
+
+**To do:** start a new session after updating; the first one takes a little longer, as the plugin
+sets up its Python packages again (one is new). If your course was created before this version:
+
+- When it gets its first homework, `classkit validate` asks you to add the line
+  `assessments/answers/` to `course/.gitignore`; add it.
+- A unit whose quiz was built before has no versions: `classkit validate` warns about it until you
+  rebuild the quiz with `/class-kit:build-unit N quiz`, or keep it as it is.
 
 ## 0.3.0 — 2026-11-05
 

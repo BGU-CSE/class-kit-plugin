@@ -1716,3 +1716,9 @@ tested from its top branch, with the local marketplace following the clone's che
   closing activity on what the next unit is about was discussed and left for later.
 - `claude plugin validate --strict plugin` fails on `dev` too: the newer CLI warns that claude.ai
   refuses a plugin with files in `bin/`. Without `--strict` it passes.
+- **Version 0.4.0**, on the same branch: `plugin.json`, a `CHANGELOG.md` entry for everything since
+  0.3.0 (the renames of D-051, building and reviewing a unit, the quiz in versions and its export,
+  homework, ids with their names, the logged syllabus review), and the status in `README.md`;
+  `GETTING-STARTED.md` describes the quiz's versions and `/class-kit:export-quiz`. Main already
+  holds most of this at 0.3.0, so an installed 0.3.0 was never offered it; the version reaches
+  teachers when `dev` is merged into `main`.
