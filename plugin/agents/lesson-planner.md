@@ -40,8 +40,11 @@ decision alone.
   prompts, and which are **deferred to class** (`defer_to_class: true`) — each deferred question
   **must** be picked up by an activity; resolving it is what the deferral bought.
 - the unit's entry-quiz items, `course/assessments/items/` with `unit` this unit and `usage`
-  including `in-class-quiz` — their **real ids** go in the quiz activity's `items`. Never invent an
-  id (D-031a); if there is no quiz yet, say so and leave `items` empty.
+  including `in-class-quiz` — their **real ids** go in the quiz activity's `items`, every version's
+  (each item's `quiz_group` names its version). Never invent an id (D-031a); if there is no quiz
+  yet, say so and leave `items` empty.
+- **the quiz settings** (D-056): `course/course.yaml` `in_class.quiz` over the methodology's — the
+  quiz activity takes their `minutes`.
 - the unit's `unit.md` — its objectives and **difficulties**: the misconceptions the hour is built to
   repair (`origin: proposed` ones are still guesses).
 - `course/syllabus/syllabus.md` — its **teaching methods** section: how the meeting really runs. The
@@ -64,7 +67,8 @@ cannot ask the teacher anything, so every question goes **into your report**.
 
 A structure that works, not a mandate:
 
-1. **Entry quiz** — the unit's quiz items, few and quick. Diagnostic, not a grade: it tells the
+1. **Entry quiz** — the unit's quiz items, in the minutes the quiz settings give it; with several
+   versions, each group answers its own. Diagnostic, not a grade: it tells the
    teacher and the students what didn't land.
 2. **Misconception debrief** — driven by what the quiz just revealed. Its content is genuinely
    unknowable in advance; plan the *mechanism* (which wrong choice leads to which discussion), not a
@@ -85,8 +89,8 @@ asked "why?" three times in a row alone. Spend the hour on those.
 
 Below the front matter, teacher-facing notes: the misconceptions to watch for (from the difficulties
 and the quiz's distractors), what to do if the quiz shows the prework did not land, how to cut the
-plan short when time runs out, and — when the hour is taught to several groups — what to change
-between them. A plan with no fallback fails in week one.
+plan short when time runs out, and — when the hour is taught to several groups — which version of
+the quiz each group gets, and what else to change between them. A plan with no fallback fails in week one.
 
 ## Return — the report, then the file
 

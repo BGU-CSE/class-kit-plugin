@@ -109,6 +109,23 @@ class Course:
                 return value
         return 10
 
+    @property
+    def quiz_settings(self) -> dict:
+        """The entry quiz's settings (D-056): the methodology's `in_class.quiz`, with the course's
+        own `in_class.quiz` laid over it key by key (`export` too). Empty when neither has one —
+        then the quiz rules do not run."""
+        settings: dict = {}
+        for block in (self.methodology.get("in_class"), self.config.get("in_class")):
+            quiz = block.get("quiz") if isinstance(block, dict) else None
+            if not isinstance(quiz, dict):
+                continue
+            for key, value in quiz.items():
+                if key == "export" and isinstance(value, dict):
+                    settings["export"] = {**(settings.get("export") or {}), **value}
+                else:
+                    settings[key] = value
+        return settings
+
     def has_homework(self) -> bool:
         """Whether the course has any homework — a homework file, a homework item or an answers
         file. Until then nothing about homework is required of it (HW-D13)."""

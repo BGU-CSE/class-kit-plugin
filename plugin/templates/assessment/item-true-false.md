@@ -4,6 +4,7 @@ unit: {{unit_id}}
 format: true-false
 guiding_questions: [{{unit_id}}-S01-G1]
 usage: [in-class-quiz]
+quiz_group: 1
 difficulty: easy
 bloom: understand
 est_minutes: 1

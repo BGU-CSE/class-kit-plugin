@@ -58,7 +58,8 @@ NOT_SCANNED = ("materials/source", "materials/ingested", "materials/private-text
 MODULES = {"pyyaml": "yaml", "python-pptx": "pptx", "python-docx": "docx", "fonttools": "fontTools"}
 
 #: Used only when classkit's own metadata cannot be read (run from a source tree, not installed).
-FALLBACK_REQUIREMENTS = ("PyYAML", "jsonschema", "python-pptx", "python-docx", "pypdf", "fonttools")
+FALLBACK_REQUIREMENTS = ("PyYAML", "jsonschema", "python-pptx", "python-docx", "pypdf", "fonttools",
+                         "qrcode")
 
 
 @dataclass

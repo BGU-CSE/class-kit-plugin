@@ -30,9 +30,11 @@ turns out to be a topic label in disguise, say so rather than writing items for 
 - `course/assessments/items/` — the unit's existing items (`U03-I*.md`): do not duplicate them, and
   number new ones after the highest (if `U03-I04` exists, start at `U03-I05`). An existing
   entry-quiz item the teacher wrote is theirs: revise it only when asked.
-- the unit's `in-class.md` — if the hour already has a quiz activity, its minutes are the quiz's
-  budget. If it does not, the command tells you what the teacher wants; otherwise propose a size
-  and say so.
+- **the quiz settings** (D-056): `course/course.yaml` `in_class.quiz`, key by key over the
+  methodology's `in_class.quiz` (`course/methodologies/<name>.yaml` if the course has its own, else
+  `${CLAUDE_PLUGIN_ROOT}/methodologies/<name>.yaml`) — how many **versions**, the **items per
+  version**, the **minutes**, the items' **format** and number of **choices**. **Never assume these
+  numbers.** Without settings, propose a size and say so.
 - `${CLAUDE_PLUGIN_ROOT}/schemas/assessment-item.schema.json` and the item templates in
   `${CLAUDE_PLUGIN_ROOT}/templates/assessment/` — an item's exact shape.
 - `course/LOG.md` — what the teacher decided about this unit.
@@ -49,10 +51,25 @@ ask the teacher anything, so every question goes **into your report**.
   the ones whose misconceptions the class hour must catch — the unit's difficulties first, then the
   questions the rest of the week builds on.
 - **Not a deferred question** (`defer_to_class: true`): its answer is what the class meeting is for.
-- **Quick to answer and to read in the room**: choice formats (`multiple-choice`, `multiple-select`,
-  `true-false`) or a `numeric` item suit a quiz the teacher reads at a glance; a short `open` item is
-  fine with a rubric.
+- **The settings' format, and its number of choices** — for `multiple-choice`, exactly one correct.
+  Never write an "I don't know" choice: the export adds it when the settings ask for it. Without
+  settings: choice formats (`multiple-choice`, `multiple-select`, `true-false`) or a `numeric` item
+  suit a quiz the teacher reads at a glance; a short `open` item is fine with a rubric.
 - `usage: [in-class-quiz]` on every item — in Core this agent writes nothing else.
+
+## Versions: one per group that meets separately
+
+When the settings have several **versions** — the same hour taught to several groups — each group
+gets its own, so a question seen by the first group cannot be passed on to the next. Write
+`versions × items per version` items, each with `quiz_group: <its version>` (from 1).
+
+- **Within a version, the items differ in difficulty** (`difficulty`: easy, medium, hard) — an easier
+  item and a harder one — and **every version has the same mix**, so no group gets an easier quiz.
+  Difficulty is your judgement, said as such: the teacher may change it.
+- **No guiding question twice** in the whole quiz, and **a version's items come from different study
+  sessions** — different topics, so knowing one version's topics does not give away another's.
+- **Parallel, not identical**: version 2's harder item should be as hard, and as central to the week,
+  as version 1's — not the leftover questions.
 
 ## Multiple-choice: the distractors are the item
 
@@ -87,15 +104,15 @@ understanding". A criterion that two graders would score differently isn't a cri
 
 ## Difficulty and time
 
-Set `est_minutes` honestly — the time to *answer* the item, not to study it. The items' minutes,
-plus settling and collecting, must fit the quiz's slot in the hour. Vary `bloom`: a quiz entirely at
+Set `est_minutes` honestly — the time to *answer* the item, not to study it. A version's items'
+minutes, plus settling and collecting, must fit the quiz's minutes — a student answers one version. Vary `bloom`: a quiz entirely at
 "remember" tells you only that students read the words.
 
 ## Return — the report, then the files
 
-1. **The quiz against the week** — a table: item id, format, the guiding question it tests, the
-   misconception each wrong choice detects (or what the rubric looks for), `est_minutes`. Then the
-   total minutes, against the quiz's slot.
+1. **The quiz against the week** — a table, by version: item id, format, `difficulty`, the guiding
+   question it tests (and its session), the misconception each wrong choice detects (or what the
+   rubric looks for), `est_minutes`. Then a version's minutes, against the quiz's.
 2. **What is not tested**, briefly — which guiding questions and difficulties the quiz leaves out,
    and why.
 3. **The answer keys** — for each item, the locator its key rests on. Any key you could not check

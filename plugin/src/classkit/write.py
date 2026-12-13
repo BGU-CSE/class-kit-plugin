@@ -27,6 +27,9 @@ output. Nothing a teacher runs deletes files, so it has no command-line verb.
 
 Replacing a file keeps its permission bits; a new file gets the usual default (0666 less the
 umask), not the temporary file's private 0600 (D-041).
+
+`content` may be bytes — an export's slides (D-056) — with the same guarantee: an existing file is
+compared byte for byte, and replaced only with `overwrite`.
 """
 
 from __future__ import annotations
@@ -103,7 +106,7 @@ def preview_of(path: Path, *, lines: int = PREVIEW_LINES, chars: int = PREVIEW_C
 
 def write(
     path: Path | str,
-    content: str,
+    content: str | bytes,
     *,
     overwrite: bool = False,
     dry_run: bool = False,
@@ -127,7 +130,7 @@ def write(
 
     if existed:
         try:
-            current = path.read_text(encoding="utf-8")
+            current = path.read_bytes() if isinstance(content, bytes) else path.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
             current = None
         if current == content:
@@ -233,7 +236,7 @@ def _default_mode() -> int:
     return 0o666 & ~mask
 
 
-def _atomic_write(path: Path, content: str) -> None:
+def _atomic_write(path: Path, content: str | bytes) -> None:
     """Write via a temp file in the same directory, so an interrupted write cannot
     truncate the teacher's file to nothing.
 
@@ -246,8 +249,12 @@ def _atomic_write(path: Path, content: str) -> None:
         mode = _default_mode()
     handle, temporary = tempfile.mkstemp(dir=path.parent, prefix=".classkit-", suffix=".tmp")
     try:
-        with os.fdopen(handle, "w", encoding="utf-8", newline="") as stream:
-            stream.write(content)
+        if isinstance(content, bytes):
+            with os.fdopen(handle, "wb") as stream:
+                stream.write(content)
+        else:
+            with os.fdopen(handle, "w", encoding="utf-8", newline="") as stream:
+                stream.write(content)
         os.chmod(temporary, mode)
         os.replace(temporary, path)
     except BaseException:

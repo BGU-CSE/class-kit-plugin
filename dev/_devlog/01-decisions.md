@@ -1695,6 +1695,9 @@ longer carries the framework. The plugin lives in `plugin/` of the development r
    version. Prerequisites: Python 3.10 or later, and on Windows Git for Windows (Git Bash); a missing
    Python is named to the teacher. Teachers use the plugin in **Claude Code** — the terminal or the
    desktop app — since claude.ai and Cowork do not install a plugin with a `bin/` (to be confirmed).
+   **Confirmed for claude.ai (2026-12-10):** `claude plugin validate` (CLI 2.1.341) warns that
+   claude.ai refuses a plugin with files in `bin/`, though Claude Code loads it, so `--strict` fails
+   on it. `bin/` stays. Cowork is not confirmed.
 3. **The always-on rules come from a hook, not a `CLAUDE.md`** (assessment §6.2). `rules/core.md`
    (under Claude Code's 10,000-character limit) is injected at session start wherever `classkit` finds
    a course, and nowhere else; the long reference is the `course-reference` skill. The teacher's own
@@ -1863,6 +1866,9 @@ between files and tools.
 **Costs, accepted.** Longer messages; the rule is a prompt, so nothing enforces it. In the test that
 followed it held almost everywhere (a range such as `CO1–CO7` was once shown bare). An index per folder
 (Q-034) would serve the teacher who opens the files herself; this rule serves only the chat.
+**Extended 2026-12-10**, after the quiz test showed item ids bare in headings, guiding questions bare
+in a list and difficulties by a number the chat gave them: the rule has an item's example (its name
+is what it asks), names headings and lists, and says a difficulty is named by its words.
 
 ## D-055 — A syllabus review is logged, as a unit review is
 **Date:** 2026-11-21 · **Status:** implemented, open to review · sources: `PLUGIN-LOG.md` session 28
@@ -1875,3 +1881,41 @@ changes; fixes are still logged by `/class-kit:build-syllabus`. The specificatio
 are logged.
 
 **Costs, accepted.** One more log entry per review, including reviews that change nothing.
+
+## D-056 — The entry quiz comes in versions, from settings the teacher confirms (resolves part of Q-040)
+**Date:** 2026-12-10 · **Status:** implemented, open to review · sources: a design meeting;
+`PLUGIN-LOG.md` session 29
+
+The same hour is taught to several groups, so a quiz seen by the first group reaches the next
+(Q-040). In the test the versions were a note in the quiz activity, and nothing checked them. Decided:
+
+1. **Settings.** The methodology's `in_class.quiz`, which a course overrides key by key in
+   `course.yaml`. `question-driven-25`: 3 versions (`groups`, one per group that meets separately),
+   2 items per version, 5 minutes, `multiple-choice` (one correct choice) with 4 choices, an
+   "I don't know" choice, and the export's defaults (`script: true`, `slides: pptx`).
+   `/class-kit:build-unit` asks the teacher to confirm them on the course's first quiz and writes the
+   answer into `course.yaml` with every key, so a later change to the methodology does not change a
+   course silently.
+2. **Versions are data.** Each item names its version in `quiz_group`. Within a version the items
+   differ in difficulty and every version has the same mix; no guiding question is tested twice,
+   and a version's items come from different study sessions. Advisory consistency rules check it —
+   `quiz_groups`, `quiz_item_shape`, `quiz_group_balance`, `quiz_topic_overlap`, `quiz_minutes` —
+   with `multiple_choice_one_correct` for any multiple-choice item.
+3. **"I don't know" is the export's.** It is added to every choice item when the settings ask for
+   it, and is never in the item file and never correct, so an item's choices stay its real ones.
+4. **The export** (`/class-kit:export-quiz`). The questions are shown on the board; per version,
+   slides: the form's QR code, then its items two to a slide, never the key — PPTX, HTML or PDF, each
+   page a 16:9 slide (a PDF is the HTML printed by Edge or Chrome, else the PPTX by LibreOffice).
+   The form is an **answer sheet**: "Question 1", "Question 2" with the choices' letters and
+   "I don't know", keyed from the item files, so Google Forms marks it — one point a question, none
+   taken off. An Apps Script the teacher runs once with their own Google account creates the forms,
+   or the teacher makes them and gives their links. The forms and the responses belong to that
+   account; the plugin holds no Google credentials and never sees a mark. `exports/` is kept out of
+   git, in the clone's `.git/info/exclude`.
+5. **Still diagnosis, not a grade.** Whether the quiz counts toward the grade is open (Q-046).
+
+**Costs, accepted.** Two steps by hand — running the script and giving back its links. The script is
+not run against Google by the tests (only against a stub), so one real run is still owed. The script
+holds the answer key. The forms collect a typed email, not a verified one. An item changed after its
+forms were made needs new forms. A unit's quiz grows to six items for the teacher to review. A unit
+built before this has no `quiz_group`, so the rules warn there until its quiz is rebuilt.

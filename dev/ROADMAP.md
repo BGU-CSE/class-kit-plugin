@@ -574,6 +574,17 @@ and commits: `PLUGIN-LOG.md`, `reviews/plugin-spike.md`.
 |---|---|---|
 | ✅ | `plugin/commands/review-syllabus.md`, `FRAMEWORK-SPEC.md` | the review is logged once the teacher has answered, even when nothing changes |
 
+## D-056 — The entry quiz comes in versions, from settings the teacher confirms
+
+| | Artifact | Change |
+|---|---|---|
+| ✅ | `methodologies/question-driven-25.yaml`, `schemas/methodology.schema.json`, `schemas/course.schema.json`, `src/classkit/model.py` | `in_class.quiz` settings; the course's over the methodology's, key by key |
+| ✅ | `schemas/assessment-item.schema.json`, `templates/assessment/item-*.md`, `templates/unit/in-class.md`, `src/classkit/scaffold.py` | `quiz_group`; the placeholder hour's quiz takes the settings' minutes |
+| ✅ | `src/classkit/validate.py`, `tests/test_course_lifecycle.py` | `quiz_groups`, `quiz_item_shape`, `quiz_group_balance`, `quiz_topic_overlap`, `quiz_minutes`, `multiple_choice_one_correct` — warnings, each with a test |
+| ✅ | `commands/build-unit.md`, `agents/assessment-writer.md`, `agents/lesson-planner.md`, `agents/course-critic.md` | the settings confirmed once per course; versions, parallel and on different topics |
+| ✅ | `commands/export-quiz.md`, `src/classkit/quiz_export.py`, `src/classkit/cli.py`, `src/classkit/write.py`, `tests/test_quiz_export.py` | the forms script and the slides per version; bytes through the write path; the `qrcode` dependency |
+| ⬜ | — | one real run of the forms script in a Google account |
+
 ## Cross-cutting
 
 | | Artifact | Change |

@@ -76,6 +76,28 @@
           "type": "integer",
           "minimum": 0,
           "description": "How many of the class hour's minutes may go to activities that build on no guiding question — exam logistics, a news item (`in_class_unmapped_time_cap`). The hour's full length switches the guardrail off. Only the teacher changes it; an agent never raises it on its own (invariant 4)."
+        },
+        "quiz": {
+          "type": "object",
+          "description": "The course's own entry-quiz settings (D-056), key by key over the methodology's `in_class.quiz`. /class-kit:build-unit writes the teacher's answer here the first time it builds a quiz.",
+          "additionalProperties": false,
+          "properties": {
+            "groups": { "type": "integer", "minimum": 1, "description": "How many versions of the quiz: one per group of students that meets separately (the same hour taught several times), so a question seen by one group cannot be passed on to the next. Each item names its version in `quiz_group`." },
+            "items_per_group": { "type": "integer", "minimum": 1, "description": "Items in each version. Within a version they differ in difficulty, and every version has the same mix (`quiz_group_balance`)." },
+            "minutes": { "type": "integer", "minimum": 1, "description": "The quiz activity's length in the class hour (`quiz_minutes`)." },
+            "format": { "enum": ["multiple-choice", "multiple-select", "open", "numeric", "true-false", "code"], "description": "The format every quiz item has (`quiz_item_shape`)." },
+            "choices": { "type": "integer", "minimum": 2, "description": "How many choices a choice item has in its file, not counting the export's \"I don't know\" (`quiz_item_shape`)." },
+            "dont_know_choice": { "type": "boolean", "description": "Whether the export adds an \"I don't know\" choice to every item. It is never in the item file, and never correct." },
+            "export": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "The defaults of /class-kit:export-quiz.",
+              "properties": {
+                "script": { "type": "boolean", "description": "Write the Apps Script that creates one Google Form per version. False: the teacher already has the forms and gives their links." },
+                "slides": { "enum": ["pptx", "pdf", "html"], "description": "The slides' format: per version, the form's QR code, then its items." }
+              }
+            }
+          }
         }
       }
     },

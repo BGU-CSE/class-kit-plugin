@@ -56,6 +56,28 @@
         "duration_tolerance_minutes": { "type": "integer", "minimum": 0, "default": 5 },
         "require_opening_quiz": { "type": "boolean", "default": false },
         "max_unmapped_minutes": { "type": "integer", "minimum": 0, "default": 10, "description": "The cap on the class hour's minutes spent on activities that build on no guiding question (`in_class_unmapped_time_cap`, D-028, D-031e). A course overrides it in course.yaml `in_class:`." },
+        "quiz": {
+          "type": "object",
+          "description": "The entry quiz that opens the class hour (D-056), read by /class-kit:build-unit, its agents, the quiz rules and /class-kit:export-quiz. A course overrides any key in course.yaml `in_class: {quiz: …}`. Without this block a methodology has no quiz settings, and the quiz rules do not run.",
+          "additionalProperties": false,
+          "properties": {
+            "groups": { "type": "integer", "minimum": 1, "description": "How many versions of the quiz: one per group of students that meets separately (the same hour taught several times), so a question seen by one group cannot be passed on to the next. Each item names its version in `quiz_group`." },
+            "items_per_group": { "type": "integer", "minimum": 1, "description": "Items in each version. Within a version they differ in difficulty, and every version has the same mix (`quiz_group_balance`)." },
+            "minutes": { "type": "integer", "minimum": 1, "description": "The quiz activity's length in the class hour (`quiz_minutes`)." },
+            "format": { "enum": ["multiple-choice", "multiple-select", "open", "numeric", "true-false", "code"], "description": "The format every quiz item has (`quiz_item_shape`)." },
+            "choices": { "type": "integer", "minimum": 2, "description": "How many choices a choice item has in its file, not counting the export's \"I don't know\" (`quiz_item_shape`)." },
+            "dont_know_choice": { "type": "boolean", "description": "Whether the export adds an \"I don't know\" choice to every item. It is never in the item file, and never correct." },
+            "export": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "The defaults of /class-kit:export-quiz.",
+              "properties": {
+                "script": { "type": "boolean", "description": "Write the Apps Script that creates one Google Form per version. False: the teacher already has the forms and gives their links." },
+                "slides": { "enum": ["pptx", "pdf", "html"], "description": "The slides' format: per version, the form's QR code, then its items." }
+              }
+            }
+          }
+        },
         "allowed_activity_types": {
           "type": "array",
           "minItems": 1,

@@ -226,7 +226,7 @@ reports coverage; read-only — it returns, the command records, §8.7), `course
 | *plan* | the first of two steps: **what** one unit or one homework holds, approved before it is built | `/plan-unit N` — one unit (D-046, D-051); a homework's plan, `/plan-homework` (HW-D35) |
 | *build* | produce it: the syllabus, in one command; **how** students learn a unit — its sessions, entry quiz and class hour; a homework's items | `/build-syllabus` (D-043; `/plan-syllabus` until D-051); `/build-unit N [session K \| quiz \| class]` — a part names what to revise alone **(target, D-043)**. The verb was *design*, `/design-unit`, until D-050. `/build-homework N` (HW-D35) |
 | *review* | an independent agent critiques what it did not write | `/review-syllabus` (D-043); `/review-unit N` |
-| *export* | a file for use outside the course **(target, D-051)** | Exports: the Gem (`/build-gem` keeps its name for now), later the syllabus document and slides |
+| *export* | a file for use outside the course **(target, D-051)** | `/export-quiz N [script=true\|false] [slides=pptx\|pdf\|html]` — the entry quiz's forms script and slides, one per version (D-056); Exports: the Gem (`/build-gem` keeps its name for now), later the syllabus document and slides |
 
 `/write-items` is **retired from Core** (D-043): it hands the entry quiz to `/build-unit N quiz` (step 5); homework is
 `/plan-homework` and `/build-homework` (`/write-items N homework` hands off to the first, and
@@ -481,9 +481,12 @@ Course-level setup runs once; then units are built one at a time.
    │        answers or defer_to_class, the session's study-path pool → shown → WAIT
    │     1a asks before writing over the placeholders (a turn boundary); 1b writes through
    │        the write path → validate → shows → WAIT → log
-   ├─ 2. assessment-writer (read-only; loads writing-guiding-questions) RETURNS the
-   │        ENTRY-QUIZ items, assessments/items/U03-I*.md (usage: in-class-quiz), each key resting
-   │        on its guiding question's `answer` → shown → WAIT → 2a asks (a turn boundary) →
+   ├─ 2. the quiz settings (D-056): on the course's first quiz, the teacher confirms or changes
+   │        them and they are written into course.yaml `in_class.quiz`
+   │     assessment-writer (read-only; loads writing-guiding-questions) RETURNS the
+   │        ENTRY-QUIZ items, assessments/items/U03-I*.md (usage: in-class-quiz), one version per
+   │        group that meets separately (`quiz_group`), each key resting on its guiding
+   │        question's `answer` → shown → WAIT → 2a asks (a turn boundary) →
    │        2b writes, validate → shows → WAIT → log
    ├─ 3. asks once how the meeting really runs when the syllabus does not say (Q-033, D-053)
    │     lesson-planner (read-only)  ← runs after BOTH 1 and 2: it needs the guiding questions to
@@ -494,6 +497,15 @@ Course-level setup runs once; then units are built one at a time.
    ├─ 4. APPROVAL → `classkit approve unit N --stage built` records it as BUILT (§8.9) — the
    │        hash over unit.md, sessions, in-class.md and the entry-quiz items
    └─ revision rounds in conversation, by the chat (D-044); validate; report what was guessed
+
+/export-quiz 3 [script=true|false] [slides=pptx|pdf|html]     (D-056) the built quiz, outside
+                   the course: `classkit export-quiz 3 --script` writes an Apps Script the teacher
+                   runs once with their Google account — one Google Form per version, an answer
+                   sheet ("Question 1", "Question 2", the choices' letters) keyed from the item
+                   files → WAIT for the forms' links → `--slides pptx --link 1=… …` writes per
+                   version the form's QR code, then its items two to a slide (never the key); a
+                   PDF is the HTML printed by Edge or Chrome, else the PPTX by LibreOffice →
+                   exports/ kept out of git in .git/info/exclude → log
 
 /review-unit 3     course-critic reviews what it did not write — a built unit (answers that do not
                    answer, study times only on paper, deferrals that dodge, an hour that re-lectures,
@@ -596,6 +608,7 @@ teacher sees what ran. Installing the plugin is the one step usually done outsid
 | `assessments/homework/HW*.md` | `/plan-homework` (the plan), `/build-homework` (the items it lists), `classkit approve homework` | the homework agents, validator, the documents | Assessment — homework (HOMEWORK-SPEC §3.1) |
 | `assessments/item-classes.yaml`, `homework-defaults.yaml`, `homework-document.yaml` | `classkit scaffold homework` (create-only), then the teacher and the homework commands | the homework agents, validator | Assessment — homework, optional (HW-D13) |
 | `exports/gems/**` | gem-builder | students, via Gemini | Exports (deferred); never bundles instructor-only or private material (D-040) |
+| `exports/quizzes/**` (beside `course/`) | `classkit export-quiz` (D-056) | the teacher: a forms script to run once; per version, slides for the room | Core. The script holds the answer key; the slides never do |
 
 Nothing downstream reads a methodology's *identity* — only the `goals[]` a session declares (§8.5).
 
@@ -691,7 +704,7 @@ exceptions to validation rules for that file (§8.4). It is not repeated in each
 | `units` | integer 1–20 | ✓ | number of units (weeks); typically 12–13 |
 | `textbooks` | array\<obj\> | | each `{ key (✓), citation (✓), url }`; `key` is referenced by study paths and answers |
 | `time_constants` | object | | per-course overrides of `defaults/time-constants.yaml` (any subset) |
-| `in_class` | object | | **(D-031e)** per-course overrides of the methodology's in-class settings. Currently one key: `max_unmapped_minutes` (integer ≥0) — the cap on in-class time spent on activities that reference no guiding question. Overrides the methodology default (10). Setting it to the full hour length disables the guardrail, which is the teacher's right (D-014) |
+| `in_class` | object | | **(D-031e)** per-course overrides of the methodology's in-class settings. Two keys: `max_unmapped_minutes` (integer ≥0) — the cap on in-class time spent on activities that reference no guiding question. Overrides the methodology default (10). Setting it to the full hour length disables the guardrail, which is the teacher's right (D-014). **`quiz`** (D-056) — the entry quiz's settings, key by key over the methodology's `in_class.quiz` (same keys); `/build-unit` writes the teacher's answer here, every key, the first time it builds a quiz |
 | `agents` | object | | course-local agent-role → replacement name (Q-007) |
 | `rules` | object | | (D-037) rule-code → `error \| alert \| warn \| off`. The teacher's course-wide override of any validation rule; wins over the methodology (§8.4). A bare `off` is read as the severity, although YAML 1.1 parses it as boolean false |
 
@@ -843,7 +856,8 @@ Activity object:
 | `format` | enum | ✓ | `multiple-choice \| multiple-select \| open \| numeric \| true-false \| code` |
 | `guiding_questions` | array\<`U<NN>-S<NN>-G<N>`\> | ✓ (≥1) | what the item tests |
 | `usage` | array\<enum\> | | `in-class-quiz \| homework \| exam \| self-check \| gem-practice`; **Core writes `in-class-quiz`** |
-| `difficulty` | enum | | `easy \| medium \| hard` |
+| `quiz_group` | integer ≥1 | | **(D-056)** an entry-quiz item's version — one per group that meets separately, from 1 to the quiz settings' `groups` (`quiz_groups`). Not on a homework item |
+| `difficulty` | enum | | `easy \| medium \| hard`. Within a quiz version the items differ; every version has the same mix (`quiz_group_balance`) |
 | `bloom` | enum | | |
 | `est_minutes` | number ≥0 | | time to *answer* the item (distinct from a goal's study time) |
 | `stem` | string | ✓ | the question as presented to the student |
@@ -861,13 +875,14 @@ Activity object:
 | `designer_agent` | string | | the agent implementing this methodology's session design |
 | `unit` | object | ✓ | `{ total_minutes (✓), objectives: {min,max} (✓) }` |
 | `home_study` | object | ✓ | `{ total_minutes, sessions_per_unit, session_minutes, goals_per_session: {min,max}, default_goal_type?, allowed_goal_types?, budget_tolerance_minutes? (default 0) }` (D-020) |
-| `in_class` | object | ✓ | `{ scope (unit\|session), minutes, activities: {min,max}?, duration_tolerance_minutes? (default 5), require_opening_quiz? (default false), max_unmapped_minutes? (default 10), allowed_activity_types }` (`max_unmapped_minutes`: D-028, default lowered by D-031e). `max_unmapped_minutes` is overridable per course in `course.yaml` |
+| `in_class` | object | ✓ | `{ scope (unit\|session), minutes, activities: {min,max}?, duration_tolerance_minutes? (default 5), require_opening_quiz? (default false), max_unmapped_minutes? (default 10), quiz?, allowed_activity_types }` (`max_unmapped_minutes`: D-028, default lowered by D-031e). `max_unmapped_minutes` and `quiz` are overridable per course in `course.yaml` |
+| `in_class.quiz` | object | | **(D-056)** the entry quiz: `{ groups (versions — one per group that meets separately), items_per_group, minutes, format, choices (in the item file, without "I don't know"), dont_know_choice (bool: the export adds "I don't know"), export: { script (bool), slides (pptx\|pdf\|html) } }`, every key optional. Read by `/build-unit` (step 2), assessment-writer, lesson-planner, the quiz rules and `/export-quiz`. Without it, a methodology has no quiz settings and the quiz rules do not run |
 | `study_paths` | object | | `{ min_paths_per_session? (default 0) }` — renamed from `min_paths_per_goal` (D-020); `allowed_kinds` and `min_paths_per_goal` are still accepted, and ignored, so an older methodology file stays valid |
 | `rules` | object | | rule-code → `error \| alert \| warn \| off`; overrides the defaults in §8.4 for courses using this methodology. A course's own `course.yaml` `rules:` overrides it in turn |
 
 `question-driven-25` values: `unit.total_minutes 150`, `objectives 2–4`; `home_study.total_minutes
 100`, `sessions_per_unit 4`, `session_minutes 25`, `goals_per_session 3–5`, `allowed_goal_types
-[question]`, `budget_tolerance_minutes 3`; `study_paths.min_paths_per_session 1`; `in_class.scope unit`, `minutes 50`, `activities 3–6`, `require_opening_quiz true`.
+[question]`, `budget_tolerance_minutes 3`; `study_paths.min_paths_per_session 1`; `in_class.scope unit`, `minutes 50`, `activities 3–6`, `require_opening_quiz true`; `in_class.quiz`: `groups 3`, `items_per_group 2`, `minutes 5`, `format multiple-choice`, `choices 4`, `dont_know_choice true`, `export {script true, slides pptx}` (D-056).
 
 ### 8.3 Time and feasibility model
 
@@ -1003,6 +1018,7 @@ Severity is the default; **(target)** means not built yet. Every rule is also a 
 | `activity_references_other_unit` | a guiding question an activity names belongs to *this* unit, not another (split, D-037; the case Q-029's homework-checking quiz needs) | advisory | warn |
 | `in_class_unmapped_time_cap` | total time of activities referencing no guiding question ≤ the effective `max_unmapped_minutes` — the course's `in_class` over the methodology's, over 10. Reported against `in-class.md` | advisory | warn (D-028/D-031e/D-037) |
 | `item_no_correct_choice` | a choice-format item has ≥1 choice marked `correct` (split from `item_reference`, D-037) | advisory | warn |
+| `multiple_choice_one_correct` | a `multiple-choice` item marks at most one choice `correct` — several right answers make it `multiple-select`. Not a homework item (its key is in its answers file) | advisory | warn (D-056) |
 | `syllabus_workload_missing` | the syllabus declares no `workload` | advisory | warn |
 | `unknown_rule` | a rule code in `course.yaml` `rules:`, a methodology's `rules:`, or an `accepted:` entry names no rule — a typo that would otherwise silently do nothing | advisory | warn |
 | `accepted_without_reason` | an `accepted:` entry gives no `reason` (or a blank one). The exception still takes effect (D-038) | advisory | warn |
@@ -1014,6 +1030,11 @@ Severity is the default; **(target)** means not built yet. Every rule is also a 
 | `private_material_committed` | git tracks a file under `materials/source/private/` or `materials/private-text/` (any case) — it is in the repo's history; removing it from history is the teacher's decision. One finding, reported against `materials/manifest.yaml`; skipped silently outside git (D-040). Consistency rule | advisory | warn |
 | `unit_has_entry_quiz_items` | the unit has ≥1 item with `usage: in-class-quiz`. Skipped for a unit whose recorded stage is *planned* — the quiz is built with the unit (D-047's reasoning). Reported against `unit.md` | advisory | warn (D-031c) |
 | `open_item_without_rubric` | an `open` item has a `rubric` — a homework item's is in its answers file, so it is not read here | advisory | warn (D-038) |
+| `quiz_groups` | the unit's entry quiz has the settings' `groups` versions, each with `items_per_group` items; with several versions, every item names its own in `quiz_group`, within range. Counts reported against `unit.md`. Consistency rule: silent without quiz settings, and until the unit has a quiz item — as are the next three | advisory | warn (D-056) |
+| `quiz_item_shape` | a quiz item has the settings' `format`, and its file the settings' number of `choices` ("I don't know" is the export's, not counted) | advisory | warn (D-056) |
+| `quiz_group_balance` | within a version the items' `difficulty` differ (and is set); every version has the same mix. Reported against `unit.md` | advisory | warn (D-056) |
+| `quiz_topic_overlap` | no guiding question is tested by two quiz items of the unit; a version's items come from different study sessions | advisory | warn (D-056) |
+| `quiz_minutes` | the class hour's quiz activity takes the settings' `minutes`. Reported against `in-class.md` | advisory | warn (D-056) |
 | `guiding_question_assessed` | every guiding question is tested by ≥1 assessment item | advisory | **off in Core**; warn from the Assessment phase **(D-031c)** |
 
 Retired by D-020, in step 4: `path_estimate_missing`, `min_paths_per_goal`, `session_path_feasibility` (now `session_budget_feasibility`), and the per-path `_estimate_path` helper. A course's `rules:` or `accepted:` naming one of them gets `unknown_rule`.

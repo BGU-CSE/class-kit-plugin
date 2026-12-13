@@ -76,6 +76,52 @@ def test_wrapper_after_a_failed_install(tmp_path):
     assert "could not be installed" in result.stderr
 
 
+def wrapper(env: dict) -> subprocess.CompletedProcess:
+    return subprocess.run([BASH, WRAPPER.as_posix(), "--help"],
+                          env={k: v for k, v in {**os.environ, **env}.items()
+                               if k not in ("CLASSKIT_VENV", "CLASSKIT_SETUP_PROBLEM")},
+                          capture_output=True, text=True, encoding="utf-8", timeout=60)
+
+
+def test_wrapper_during_the_install_says_to_wait(tmp_path):
+    venv = tmp_path / "venv-abc"
+    (venv / "bin").mkdir(parents=True)  # being built: no `.complete` yet
+    result = wrapper({"CLASSKIT_INSTALLING": str(venv)})
+    assert result.returncode == 1
+    assert "still installing" in result.stderr
+    assert "not set up" not in result.stderr
+
+
+def test_wrapper_after_the_install_ends_runs_with_it(tmp_path):
+    import sys
+
+    venv = tmp_path / "venv-abc"
+    (venv / "bin").mkdir(parents=True)
+    (venv / "bin" / "python").symlink_to(sys.executable)
+    (venv / ".complete").touch()
+    result = wrapper({"CLASSKIT_INSTALLING": str(venv)})
+    assert result.returncode == 0, result.stderr
+    assert "validate" in result.stdout
+
+
+def test_bootstrap_names_the_install_before_it_ends(tmp_path):
+    env_file = tmp_path / "env"
+    stubs = tmp_path / "stub"
+    stubs.mkdir()
+    # A Python that finds itself, but whose venv cannot be made: the install fails at once.
+    real = shutil.which("python3")
+    (stubs / "python3").write_text(
+        f'#!/bin/sh\nif [ "$1" = "-m" ] && [ "$2" = "venv" ]; then exit 1; fi\nexec {real} "$@"\n',
+        encoding="utf-8")
+    (stubs / "python3").chmod(0o755)
+    result = run(BOOTSTRAP, {"PATH": f"{stubs}{os.pathsep}{os.environ['PATH']}",
+                             "CLAUDE_PLUGIN_DATA": str(tmp_path / "data"),
+                             "CLAUDE_ENV_FILE": str(env_file)})
+    assert result.returncode == 0
+    published = env_file.read_text(encoding="utf-8")
+    assert published.index("CLASSKIT_INSTALLING=") < published.index("CLASSKIT_SETUP_PROBLEM=")
+
+
 def test_rules_without_python_tell_the_teacher(tmp_path):
     course = tmp_path / "repo" / "course"
     course.mkdir(parents=True)

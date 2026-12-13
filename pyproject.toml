@@ -20,6 +20,8 @@ dependencies = [
     # pypdf's optional font parser: without it, text in CFF/Type1-font PDFs (most textbooks)
     # comes out with broken characters, and pypdf logs a warning per font (F-09, F-10).
     "fonttools>=4.0",
+    # The entry quiz's slides open with its form's QR code (D-056). Pillow comes with python-pptx.
+    "qrcode>=7.0",
 ]
 
 [project.optional-dependencies]

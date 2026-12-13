@@ -28,8 +28,15 @@ time_constants: {}
 # The class hour's guardrail: how many of its minutes may go, in all, to activities that build
 # on no guiding question — exam logistics, a news item. The methodology sets the default;
 # uncomment to change it.
+#
+# The entry quiz that opens the hour: how many versions (one per group that meets separately),
+# items per version, minutes, choices, an "I don't know" choice, and how it is exported. The
+# methodology sets the defaults; /class-kit:build-unit asks you to confirm them the first time
+# it builds a quiz, and writes your answer here. Any key on its own.
 # in_class:
 #   max_unmapped_minutes: 15
+#   quiz:
+#     groups: 1
 
 # Tools the course's homework may name — a homework's allowed_tools, an item's tools, an item
 # class's default_tools (homework module, HW-D03). Add your own (wireshark, r, a dataset …).

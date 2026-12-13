@@ -52,6 +52,11 @@
       "items": { "enum": ["in-class-quiz", "homework", "exam", "self-check", "gem-practice"] },
       "description": "Where this item may be used. In Core, /class-kit:build-unit writes entry-quiz items, `in-class-quiz` (D-031c); homework items are `homework`. Items marked 'exam' are subject to the confidentiality decision still open in Q-002."
     },
+    "quiz_group": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "For an entry-quiz item (D-056): which version of the quiz it belongs to — one version per group that meets separately, numbered from 1 up to the quiz settings' `groups` (`quiz_groups`)."
+    },
     "difficulty": { "enum": ["easy", "medium", "hard"] },
     "bloom": {
       "enum": ["remember", "understand", "apply", "analyze", "evaluate", "create"]
