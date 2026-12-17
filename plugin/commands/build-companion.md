@@ -46,6 +46,12 @@ there. In one message, say what each is for and that each may be left empty for 
 3. **`api_url`** — the server that receives likes, ratings and comments (and later the agent's logs).
    **Empty: the page shows none of them** — nothing is sent anywhere.
 
+**No Companion Agent yet** (`agent_repo_url` empty — now, or in a block written earlier): say so,
+and that the page will then tell students to paste its prompts into any AI assistant (Claude,
+ChatGPT, Gemini). Ask whether to keep prompts on those terms, or to leave them out until the agent
+exists — and, when the block is already there with no agent, whether it exists now (then record its
+address the same way). Pass the answer to the designer in step 1.
+
 Also ask who will create the repository and turn on GitHub Pages when publishing comes — the
 plugin, with their GitHub sign-in (`gh`), or they themselves, giving the address — and say that
 either way the plugin will need permission to push to it. Record the answer in the log.

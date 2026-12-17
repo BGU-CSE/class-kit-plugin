@@ -1788,3 +1788,8 @@ tested from its top branch, with the local marketplace following the clone's che
   there it is now a link. Not checked: the feedback reaching a server (none exists), and the command
   run by a teacher in the desktop app (owed, in the ledger).
 - 807 tests pass; `claude plugin validate plugin` passes.
+- **Later the same day — a course with no Companion Agent yet.** A page could tell students to ask a
+  Companion Agent that did not exist. Now, without `agent_repo_url`, a prompt tells them to paste it
+  into any AI assistant, and `/build-companion` asks the teacher whether to keep prompts on those
+  terms or leave them out — and asks again for the agent's address when the block has none.
+  Resuming later needs no memory: the addresses, `companion.md` and the log are on disk.

@@ -90,6 +90,11 @@ The Companion Agent knows nothing of the page. A prompt stands on its own:
 
 At most one prompt a part. It is copied as it is, so write it as the student would send it.
 
+**A course without a Companion Agent yet** (`course.yaml` `companion.agent_repo_url` empty): the page
+tells students to paste the prompt into any AI assistant. Prompts are still welcome if the teacher
+keeps them — written so that any assistant can act on them — or left out until the agent exists, as
+the teacher chose.
+
 ## Time: the page must fit the session
 
 Every item has `minutes`, honestly — the **estimating-study-time** skill is the standard:

@@ -118,6 +118,7 @@ def test_the_page_carries_every_part_under_its_guiding_question(course_root):
     assert "<strong>one</strong>" in text and "<em>all</em>" in text
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in text and "<script>alert(1)" not in text
     assert "Teach me what an instance of a problem is" in text and "Copy the prompt" in text
+    assert "Ask an AI assistant to teach you" in text and "your Companion Agent" not in text
     assert "CLRS §1.1, p. 5" in text
 
 
@@ -167,6 +168,17 @@ def test_feedback_is_shown_with_a_server(course_root):
     config = json.loads(re.search(r'id="companion-config">(.*?)</script>', text).group(1))
     assert config["api_url"] == "https://companion.example.workers.dev"
     assert '"/v1/feedback"' in text
+
+
+def test_prompts_link_to_the_companion_agent_once_there_is_one(course_root):
+    yaml_file = course_root / "course.yaml"
+    yaml_file.write_text(yaml_file.read_text(encoding="utf-8")
+                         + "companion:\n  agent_repo_url: https://github.com/example/companion-agent\n",
+                         encoding="utf-8")
+    _, _, out = export(course_root)
+    text = (out / "index.html").read_text(encoding="utf-8")
+    assert '<a href="https://github.com/example/companion-agent" target="_blank" rel="noopener">your Companion Agent</a>' in text
+    assert "Ask an AI assistant" not in text
 
 
 def test_the_page_has_a_light_and_dark_switch(course_root):

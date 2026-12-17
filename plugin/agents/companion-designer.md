@@ -31,7 +31,9 @@ made by the chat with the teacher, not by you (D-044).
   and to build questions' wrong choices from.
 - `course/assessments/items/` — the unit's entry-quiz items, and any homework item on it: **never
   reuse one, or its stem reworded**, as a question on a video.
-- `course/course.yaml` `companion` — whether the course has a Companion Agent (`agent_repo_url`).
+- `course/course.yaml` `companion` — whether the course has a Companion Agent (`agent_repo_url`). If it
+  has none, the command tells you whether the teacher keeps prompts — for any AI assistant — or wants
+  none for now.
 - the unit's `companion.md`, if there is one: what the teacher has. Revise it; never drop their parts.
 - `${CLAUDE_PLUGIN_ROOT}/schemas/companion.schema.json` — the file's exact shape.
 - `course/LOG.md` — what the teacher decided about this unit.

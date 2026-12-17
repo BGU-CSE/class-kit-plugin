@@ -377,10 +377,13 @@ def render_item(item: dict, key: str, settings: dict) -> str:
                 f'<p class="meta">{esc(minutes_label(item.get("minutes")))}</p></section>')
     if kind == "prompt":
         agent = settings.get("agent_repo_url")
-        where = (f'<a href="{esc(agent)}" target="_blank" rel="noopener">your Companion Agent</a>'
-                 if agent else "your Companion Agent")
-        return (f'<section class="prompt"><p class="lead">Ask {where} to teach you — copy this prompt '
-                f'and paste it there:</p><pre{direction(language)}>{esc(item.get("text") or "")}</pre>'
+        # No Companion Agent yet: the prompt stands on its own, so any AI assistant can take it (D-057)
+        lead = (f'Ask <a href="{esc(agent)}" target="_blank" rel="noopener">your Companion Agent</a> to '
+                'teach you — copy this prompt and paste it there:' if agent else
+                'Ask an AI assistant to teach you — Claude, ChatGPT or Gemini: copy this prompt and '
+                'paste it there:')
+        return (f'<section class="prompt"><p class="lead">{lead}</p>'
+                f'<pre{direction(language)}>{esc(item.get("text") or "")}</pre>'
                 f'<button type="button" class="copy">Copy the prompt</button>'
                 f'<span class="meta">{esc(minutes_label(item.get("minutes")))}</span></section>')
     return ""
@@ -454,7 +457,7 @@ def page_html(page: Page) -> str:
 <main class="wrap">
   <h1>{esc(page.title)}</h1>
   <p class="intro">Your home study, session by session. Each part teaches one guiding question: watch,
-  read, or ask your Companion Agent — then check yourself.</p>
+  read, or ask {"your Companion Agent" if page.settings.get("agent_repo_url") else "an AI assistant"} — then check yourself.</p>
   <nav class="tabs" aria-label="Sessions">{tabs}</nav>
   {"".join(panels)}
 </main>

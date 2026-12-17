@@ -1904,7 +1904,9 @@ come in two; a YouTube video embedded (from a page opened as a file it is a link
 play there). A pending video is left out and reported, with each session's minutes and each video
 file's real length. **It refuses, in code** (§1.1's exporter rule, D-040): a `see_also` to
 instructor-only material, a video file outside `companion/media/`, a reference it cannot name.
-`classkit add-media FILE` copies a video into `companion/media/` through the write path.
+`classkit add-media FILE` copies a video into `companion/media/` through the write path. A prompt
+links to the Companion Agent when `agent_repo_url` is set; without it the page tells students to
+paste it into any AI assistant, and `/build-companion` asks the teacher whether to keep prompts.
 
 **Feedback — the contract.** At the end of each part a like (`vote`, 1 or -1), a rating (`rating`,
 1–5) and a comment, shown only when `course.yaml` `companion.api_url` is set. Each is one `POST` to
