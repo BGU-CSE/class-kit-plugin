@@ -1924,9 +1924,14 @@ made in NotebookLM from a brief; (2) the videos are got, `companion.md` is writt
 browser; (4) the teacher approves. The standard is the `designing-companion-pages` skill.
 
 **Stages.** 1 — this section. 2 — interactive games, written as code for each one (the teacher's
-choice over templates). 3 — publishing to GitHub Pages (the repository made by the plugin with the
-teacher's GitHub sign-in, or by the teacher; push access either way; every publication asked first)
-and the Companion Agent's logs (Q-047).
+choice over templates). 3 — the students' repository: the plugin builds the Companion Agent once per
+course, as the course's public repository, and what the teacher publishes goes into it — the
+companion pages (GitHub Pages from it), the homeworks and, if the teacher wants, the study sessions.
+Only what is exported for students: never an answer or a key (HW-D35), never instructor or private
+material (D-040), a session's locators turned into references a student can read. The repository is
+made by the plugin with the teacher's GitHub sign-in, or by the teacher; push access either way;
+every publication asked first. `site_url` and `agent_repo_url` then name one repository. The agent's
+logs are stage 3 too (Q-047).
 
 ## 9. Known weaknesses and open risks
 

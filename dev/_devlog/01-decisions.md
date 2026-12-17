@@ -1952,10 +1952,18 @@ students to rate it. Decided:
    their choice), the videos' language when they come in two, a copy button for prompts. Nothing is
    loaded from elsewhere but the videos it links to.
 7. **Stages.** 1 — the above (session 30). 2 — interactive games, which the teacher chose to have
-   written as code for each one rather than from templates. 3 — publishing to GitHub Pages and the
-   Companion Agent's logs: who creates the repository and turns on Pages — the plugin with the
-   teacher's GitHub sign-in, or the teacher — is the teacher's choice, asked then; either way the
-   plugin needs push access, and every publication asks first. What the agent logs is Q-047.
+   written as code for each one rather than from templates. 3 — **the students' repository**: the
+   plugin builds the Companion Agent once per course, as the course's public repository, and what
+   the teacher publishes goes into it — the companion pages (served from it by GitHub Pages), the
+   homeworks and, if the teacher wants, the study sessions. Only what is exported for students:
+   never an answer or a key (a homework's answers stay out of git, HW-D35), never instructor or
+   private material (D-040) — a session's locators become references a student can read, as a
+   companion's `see_also` already does. Who creates the repository and turns on Pages — the plugin
+   with the teacher's GitHub sign-in, or the teacher — is the teacher's choice, asked then; either
+   way the plugin needs push access, and every publication asks first. `site_url` and
+   `agent_repo_url` then name one repository; whether `course.yaml` keeps both fields is decided
+   then. Stage 3 also has the agent's logs, whose content is Q-047. Until the agent exists, a page's
+   prompts tell students to use any AI assistant.
 
 **Costs, accepted.** A companion's text, prompts and questions replace the book for the student, so
 their correctness matters more than a locator's: the critic checks them against `rests_on`, and the
@@ -1964,4 +1972,6 @@ item. Video files are out of git, so a colleague's clone has the page without it
 video does not play in a page opened from a file (it shows as a link). Games written as code for each
 one must each be tested, and may break mid-semester. The feedback contract is fixed before any server
 exists. Student comments, and later logs, are student data: the teacher must tell students what is
-collected, and may need the university's agreement.
+collected, and may need the university's agreement. The students' repository is public and keeps
+its history: a file published by mistake stays readable after it is deleted, so the export, not the
+teacher's care, must keep answers and private material out.

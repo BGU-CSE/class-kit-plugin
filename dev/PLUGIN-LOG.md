@@ -1793,3 +1793,7 @@ tested from its top branch, with the local marketplace following the clone's che
   into any AI assistant, and `/build-companion` asks the teacher whether to keep prompts on those
   terms or leave them out — and asks again for the agent's address when the block has none.
   Resuming later needs no memory: the addresses, `companion.md` and the log are on disk.
+- **Stage 3 restated** (D-057, spec §8.11, the ledger): the plugin builds the Companion Agent once per
+  course, as the students' public repository, and the companion pages, the homeworks and, if the
+  teacher wants, the study sessions are published into it — never an answer, a key, or instructor or
+  private material. Records only; the `companion` block's fields are left as they are until stage 3.
