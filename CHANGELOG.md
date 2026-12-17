@@ -3,6 +3,18 @@
 One entry per release: what changed for a teacher, and what they must do, if anything. The version is
 `plugin/.claude-plugin/plugin.json`'s; a teacher sees an update offered at the start of a session.
 
+## Unreleased
+
+- **A Home Session Companion for a unit** — `/class-kit:build-companion N`, once the unit is built: the
+  page students follow at home, session by session, where each guiding question is taught — a video
+  with a few questions on it, a short text, or a prompt they copy to the course's Companion Agent —
+  and the book is only *Read more*. For each video you choose how to get it: you record it, one found
+  on YouTube, one you have, or one you make in NotebookLM from a source Claude writes. The page is
+  checked against each session's minutes, reviewed by a critic, and exported as a folder that runs in
+  any browser, with a light and dark switch. Likes, ratings and comments appear once you give the
+  course a server's address. Video files stay in `course/companion/media/`, out of git. Games and
+  publishing to GitHub Pages come later.
+
 ## 0.4.0 — 2026-12-10
 
 - **Two commands are renamed.** `/class-kit:plan-syllabus` is now `/class-kit:build-syllabus`, and

@@ -1,0 +1,311 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/BGU-CSE/class-framework/schemas/companion.schema.json",
+  "title": "HomeSessionCompanion",
+  "description": "YAML front matter of course/units/NN-slug/companion.md (D-057, spec §8.11): the unit's Home Session Companion, the student-facing page of its home study. One part per Guiding Question it teaches; each part TEACHES its question — a video, a short text, a prompt for the Companion Agent — and may point to the book only as a supplement (`see_also`). `classkit export-companion` turns it into a web page.",
+  "type": "object",
+  "required": [
+    "unit",
+    "parts"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "unit": {
+      "type": "string",
+      "pattern": "^U\\d{2}$",
+      "description": "The unit, e.g. U03. Must be the unit whose folder holds this file."
+    },
+    "title": {
+      "type": "string",
+      "description": "The page's title; default: the unit's title."
+    },
+    "parts": {
+      "type": "array",
+      "description": "One part per Guiding Question the page teaches, in any order — the page shows them in the sessions' order.",
+      "items": {
+        "$ref": "#/$defs/part"
+      }
+    },
+    "accepted": {
+      "type": "array",
+      "description": "The teacher's deliberate exceptions for THIS file (D-037). Each entry suppresses one validation rule's findings for this file; `classkit validate` still counts them, so they are never invisible. Only the teacher adds these — an agent never does so on its own.",
+      "items": {
+        "type": "object",
+        "required": [
+          "rule"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "rule": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The rule code, as `classkit validate` prints it in brackets, e.g. 'in_class_missing'. Not pattern-checked on purpose: a mistyped code is reported by the advisory rule `unknown_rule`, never as a schema error (D-038)."
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Optional (D-048): the one item this exception covers — an objective (U01-O3), a guiding question (U01-S02-G1), an activity (U01-A1), an assessment item (U01-I01), a unit (U03) or a material locator (M0007#slide-3). Without it, the exception covers the rule's findings for the whole file. An id that matches nothing is counted with the stale entries."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why the departure is deliberate, e.g. 'holiday week — no class meeting'. Optional: a missing reason is reported by the advisory rule `accepted_without_reason`, never as a schema error (D-038)."
+          }
+        }
+      }
+    },
+    "approved": {
+      "type": "object",
+      "required": [
+        "date"
+      ],
+      "additionalProperties": false,
+      "description": "The teacher's approval of this Home Session Companion (D-057). Written by `classkit approve companion N`, or by hand (then usually without `hash`). Editing afterwards is normal and un-approves nothing. Agents never write or change it.",
+      "properties": {
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "The date of approval, YYYY-MM-DD."
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "description": "sha256 of the companion at approval, without this block — front matter and body (spec §8.9). Written by the tool."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "part": {
+      "type": "object",
+      "required": [
+        "goal",
+        "items"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "goal": {
+          "type": "string",
+          "pattern": "^U\\d{2}-S\\d{2}-G\\d+$",
+          "description": "The Guiding Question this part teaches, e.g. U03-S02-G1 — one of this unit's."
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/item"
+          },
+          "description": "What teaches it, in the order the student meets it."
+        },
+        "see_also": {
+          "type": "array",
+          "description": "Where in the course's material the student can read more — a supplement, never the teaching itself (D-057).",
+          "items": {
+            "type": "object",
+            "required": [
+              "ref"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "ref": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A material locator, e.g. M0005#page-39."
+              },
+              "note": {
+                "type": "string",
+                "description": "What the student sees: for a book, its own section and printed page, e.g. 'CLRS §1.2, p. 11'."
+              }
+            }
+          }
+        },
+        "rests_on": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Where the part's content comes from — the locators the critic checks it against. Not shown to students."
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "video",
+            "text",
+            "prompt"
+          ],
+          "description": "video — a video to watch, with questions on it; text — a short explanation written for the page; prompt — a prompt the student copies to the Companion Agent, which then teaches it."
+        },
+        "title": {
+          "type": "string"
+        },
+        "minutes": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The time it takes a student — a video's length plus its questions. The session's time is checked against these (`companion_time`)."
+        },
+        "language": {
+          "type": "string",
+          "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)*$",
+          "description": "Its language, e.g. en or he. A page whose videos come in two languages lets the student choose."
+        },
+        "src": {
+          "type": "string",
+          "description": "A video's source: a link (a YouTube page, or a video file on the web), or a file the teacher added with `classkit add-media`, as media/NAME."
+        },
+        "source": {
+          "enum": [
+            "teacher",
+            "youtube",
+            "notebooklm",
+            "other"
+          ],
+          "description": "How the video was made or found — for the record."
+        },
+        "pending": {
+          "type": "boolean",
+          "description": "The video is not there yet (the teacher is recording it, or making it in NotebookLM). The page leaves it out until it is."
+        },
+        "brief": {
+          "type": "string",
+          "description": "For a video made in NotebookLM: the source text written for it, which `classkit export-companion --notebooklm` turns into a PDF. Never text copied from a private material."
+        },
+        "body": {
+          "type": "string",
+          "description": "A text's content, in Markdown."
+        },
+        "text": {
+          "type": "string",
+          "description": "A prompt's words, as the student copies them."
+        },
+        "questions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/question"
+          },
+          "description": "Questions on the video, checked on the page — practice, never the entry quiz's or a homework's items."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "video"
+              }
+            }
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "src"
+                ]
+              },
+              {
+                "required": [
+                  "pending"
+                ],
+                "properties": {
+                  "pending": {
+                    "const": true
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "text"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "body"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "prompt"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "text"
+            ]
+          }
+        }
+      ]
+    },
+    "question": {
+      "type": "object",
+      "required": [
+        "format",
+        "prompt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "enum": [
+            "multiple-choice",
+            "numeric"
+          ]
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "choices": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": [
+              "label",
+              "text"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "correct": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "answer": {
+          "type": "number",
+          "description": "A numeric question's answer."
+        },
+        "tolerance": {
+          "type": "number",
+          "minimum": 0,
+          "description": "How far from `answer` is still right (default 0)."
+        },
+        "explanation": {
+          "type": "string",
+          "description": "Shown once the student has answered: why the answer is right."
+        }
+      }
+    }
+  }
+}

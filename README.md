@@ -67,8 +67,10 @@ as *built* — and `/class-kit:review-unit` are built, and have run end to end o
 **The entry quiz** comes in versions, one per group that meets separately, and
 `/class-kit:export-quiz` makes its slides and its Google Forms — answer sheets, the questions being
 on the board — and has run once in a real Google account, on a test course. **Homework** is built — planned, built and approved like a unit — and has run
-once end to end on a test course, not yet on a real one. Not built: exams, the Gem builder, slides
-for the class hour, Moodle sync.
+once end to end on a test course, not yet on a real one. **The Home Session Companion** —
+`/class-kit:build-companion`, a unit's student-facing page that teaches each guiding question — is
+built in its first stage and checked on a test course; its games and publishing come next. Not
+built: exams, the Gem builder, slides for the class hour, Moodle sync.
 
 `dev/ROADMAP.md` carries the implementation plan and a ledger which is **authoritative for what
 actually exists**; `CHANGELOG.md` says what each release changed.

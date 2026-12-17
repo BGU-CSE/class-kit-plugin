@@ -432,6 +432,8 @@ def test_only_integrity_rules_default_to_error():
         "activity_item_reference",
         # D-035: a locator to a slide, page or heading that does not exist in the material
         "material_locator_resolves",
+        # D-057: a companion's part names a Guiding Question the unit does not have
+        "companion_goal_reference",
         # Homework module (HW-D32): a homework, its plan, an item or a class names something
         # that does not exist — an item, a unit, a Guiding Question, a version, an entry quiz, a
         # tool, an item class, a guide file, an adapted item's original
@@ -1689,3 +1691,109 @@ def test_a_new_units_hour_takes_the_courses_quiz_minutes(course_root: Path):
     text = next(course_root.glob("units/02-*/in-class.md")).read_text(encoding="utf-8")
     assert 'title: "Entry quiz"\n    duration_minutes: 7' in text
     assert 'title: "Misconception debrief"\n    duration_minutes: 13' in text
+
+
+# -- the Home Session Companion (D-057, spec §8.11) ----------------------------------------------
+
+def companion(course_root: Path, parts: str, unit: str = "U01") -> Path:
+    """Write the first unit's companion.md with the given `parts:` YAML (already indented)."""
+    path = next(course_root.glob("units/01-*")) / "companion.md"
+    path.write_text(f"---\nunit: {unit}\nparts:\n{parts}---\n\nNotes.\n", encoding="utf-8")
+    return path
+
+
+def all_parts(minutes: float = 5) -> str:
+    """A part for every Guiding Question of the scaffolded unit, each one text of `minutes`."""
+    return "".join(
+        f"  - goal: U01-S{s:02d}-G{g}\n    items:\n      - kind: text\n        body: \"Why.\"\n"
+        f"        minutes: {minutes}\n" for s in range(1, 5) for g in range(1, 4))
+
+
+def companion_findings(course_root: Path, code: str) -> list:
+    return [f for f in findings(course_root) if f.code == code]
+
+
+def test_a_companion_that_teaches_every_question_validates_clean(course_root):
+    companion(course_root, all_parts())
+    found = [f for f in findings(course_root) if f.code.startswith("companion_") or "companion" in f.where]
+    assert found == []
+    assert not [f for f in errors(course_root) if "companion" in f.where]
+
+
+def test_a_course_without_a_companion_has_no_companion_findings(course_root):
+    assert not [f for f in findings(course_root) if f.code.startswith("companion_")]
+
+
+def test_companion_schema_is_checked(course_root):
+    companion(course_root, "  - goal: U01-S01-G1\n    items:\n      - kind: podcast\n")
+    found = [f for f in errors(course_root) if f.code == "schema" and f.where.endswith("companion.md")]
+    assert found
+
+
+def test_companion_unit_must_be_its_folders(course_root):
+    companion(course_root, all_parts(), unit="U02")
+    found = companion_findings(course_root, "id_consistency")
+    assert {f.level for f in found} == {"error"} and found[0].item == "U01"
+
+
+def test_companion_goal_reference_is_an_error(course_root):
+    companion(course_root, all_parts() + "  - goal: U01-S09-G1\n    items:\n      - kind: text\n"
+                                        "        body: x\n        minutes: 1\n")
+    found = companion_findings(course_root, "companion_goal_reference")
+    assert {f.level for f in found} == {"error"} and found[0].item == "U01-S09-G1"
+
+
+def test_companion_teaches_warns_on_a_part_with_nothing_to_teach(course_root):
+    companion(course_root, all_parts().replace(
+        "  - goal: U01-S01-G2\n    items:\n      - kind: text\n        body: \"Why.\"\n        minutes: 5\n",
+        "  - goal: U01-S01-G2\n    items: []\n"))
+    found = companion_findings(course_root, "companion_teaches")
+    assert {f.level for f in found} == {"warn"} and found[0].item == "U01-S01-G2"
+
+
+def test_companion_question_key_warns_on_a_question_the_page_cannot_check(course_root):
+    video = ("  - goal: U01-S01-G1\n    items:\n      - kind: video\n        title: Why\n"
+             "        src: https://www.youtube.com/watch?v=abc\n        minutes: 5\n        questions:\n"
+             "          - format: multiple-choice\n            prompt: Which?\n            choices:\n"
+             "              - {label: A, text: one, correct: true}\n"
+             "              - {label: B, text: two, correct: true}\n"
+             "          - format: numeric\n            prompt: How many?\n")
+    companion(course_root, video + all_parts().split("\n", 5)[5])
+    found = companion_findings(course_root, "companion_question_key")
+    assert {f.level for f in found} == {"warn"} and len(found) == 2 and found[0].item == "U01-S01-G1"
+
+
+def test_companion_time_warns_when_a_session_overruns(course_root):
+    companion(course_root, all_parts().replace("minutes: 5\n", "minutes: 25\n", 1))
+    found = companion_findings(course_root, "companion_time")
+    assert {f.level for f in found} == {"warn"} and found[0].item == "U01-S01"
+    assert "U01-S01-G1 25 min (estimated 7)" in found[0].message
+
+
+def test_companion_time_warns_when_an_item_has_no_minutes(course_root):
+    companion(course_root, all_parts().replace("        minutes: 5\n", "", 1))
+    found = companion_findings(course_root, "companion_time")
+    assert {f.level for f in found} == {"warn"} and found[0].item == "U01-S01"
+    assert "cannot be checked" in found[0].message
+
+
+def test_companion_goal_missing_warns_for_a_question_it_does_not_teach(course_root):
+    companion(course_root, "".join(all_parts().split("  - goal: ")[:2][1:]).join(["  - goal: ", ""]))
+    found = companion_findings(course_root, "companion_goal_missing")
+    assert {f.level for f in found} == {"warn"} and len(found) == 11 and found[0].item == "U01-S01-G2"
+
+
+def test_companion_locators_are_checked_with_the_sessions(course_root):
+    companion(course_root, all_parts().replace(
+        "        minutes: 5\n", "        minutes: 5\n    see_also:\n      - ref: M0001#page-3\n", 1))
+    found = [f for f in companion_findings(course_root, "material_locator_resolves")
+             if f.where.endswith("companion.md")]
+    assert {f.level for f in found} == {"error"} and found[0].item == "M0001#page-3"
+
+
+def test_a_companion_exception_is_accepted_in_its_own_file(course_root):
+    path = companion(course_root, all_parts().split("  - goal: U01-S01-G2")[0])
+    accept(path, "companion_goal_missing", "the sessions' own paths are enough")
+    validator = run_validator(course_root)
+    assert not [f for f in validator.findings if f.code == "companion_goal_missing"]
+    assert {f.code for f in validator.suppressed} == {"companion_goal_missing"}

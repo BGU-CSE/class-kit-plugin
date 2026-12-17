@@ -9,7 +9,7 @@ from pathlib import Path
 
 import yaml
 
-from . import approve, doctor, ingest, log, quiz_export, status
+from . import approve, companion_export, doctor, ingest, log, quiz_export, status
 from .frontmatter import FrontMatterError
 from .ingest import links as linkfile
 from .ingest.manifest import AUDIENCES, KINDS, ROLES, SOURCE_DIR, ManifestError
@@ -255,10 +255,12 @@ def build_parser() -> argparse.ArgumentParser:
         "approve",
         help="record the teacher's approval in the file itself (date, a unit's stage, hash), and log it",
     )
-    approve_cmd.add_argument("what", choices=["syllabus", "unit", "homework"], help="what is approved")
+    approve_cmd.add_argument("what", choices=["syllabus", "unit", "homework", "companion"],
+                             help="what is approved")
     approve_cmd.add_argument("number", nargs="?", type=int,
                              help="the unit's or the homework's number, for `approve unit N` / "
-                                  "`approve homework N`")
+                                  "`approve homework N` / `approve companion N` (the unit's Home Session "
+                                  "Companion)")
     approve_cmd.add_argument(
         "--stage", choices=[*approve.STAGES, "designed"],
         help="the milestone, required for a unit or a homework: planned (a unit's objectives — "
@@ -300,6 +302,33 @@ def build_parser() -> argparse.ArgumentParser:
     export_quiz.add_argument("--overwrite", action="store_true",
                              help="replace files already there — only if the teacher agrees")
     export_quiz.add_argument("--course", help="course directory (default: search upward)")
+
+    # The Home Session Companion (D-057): its page, and the video files it shows.
+    export_companion = subcommands.add_parser(
+        "export-companion",
+        help="a unit's Home Session Companion as a web page (index.html and its video files), and, "
+             "asked, the sources to make its videos in NotebookLM",
+    )
+    export_companion.add_argument("unit", type=int, help="the unit's number")
+    export_companion.add_argument("--notebooklm", action="store_true",
+                                  help="also write, for each video with a `brief`, its source for NotebookLM "
+                                       "(Markdown, and PDF when Edge or Chrome is here)")
+    export_companion.add_argument("--out", help="the folder to write into (default: exports/companion/UNN/ "
+                                                "in the repository, beside course/)")
+    export_companion.add_argument("--overwrite", action="store_true",
+                                  help="replace files already there — only if the teacher agrees")
+    export_companion.add_argument("--course", help="course directory (default: search upward)")
+
+    add_media = subcommands.add_parser(
+        "add-media",
+        help="copy a video file into the course's companion/media/ (kept out of git), for a companion "
+             "to show as media/NAME",
+    )
+    add_media.add_argument("file", help="the video file")
+    add_media.add_argument("--as", dest="name", help="its name in companion/media/ (default: its own)")
+    add_media.add_argument("--overwrite", action="store_true",
+                           help="replace a file of that name — only if the teacher agrees")
+    add_media.add_argument("--course", help="course directory (default: search upward)")
 
     return parser
 
@@ -599,6 +628,9 @@ def run_approve(args) -> int:
         print(f"error: which {args.what}? `classkit approve {args.what} N --stage planned|built`",
               file=sys.stderr)
         return 2
+    if args.what == "companion" and (args.number is None or args.stage):
+        print("error: `classkit approve companion N` — the unit's number, and no stage", file=sys.stderr)
+        return 2
     if args.what == "homework" and args.stage == "designed":
         print("error: a homework's stages are planned and built", file=sys.stderr)
         return 2
@@ -610,6 +642,9 @@ def run_approve(args) -> int:
         if args.what == "unit":
             approval = approve.approve_unit(course_root, args.number, stage=args.stage, on=args.date,
                                             dry_run=args.diff, why=args.why or "")
+        elif args.what == "companion":
+            approval = approve.approve_companion(course_root, args.number, on=args.date, dry_run=args.diff,
+                                                 why=args.why or "")
         elif args.what == "homework":
             approval = approve.approve_homework(course_root, args.number, stage=args.stage, on=args.date,
                                                 dry_run=args.diff, why=args.why or "")
@@ -667,6 +702,58 @@ def run_export_quiz(args) -> int:
     return 3 if refused else 0
 
 
+def run_export_companion(args) -> int:
+    course_root = find_course_root(Path(args.course) if args.course else None)
+    framework_root = find_framework_root(course_root)
+    course = load_course(course_root, framework_root)
+    out = Path(args.out) if args.out else course_root.parent / "exports" / "companion" / f"U{args.unit:02d}"
+    try:
+        page, outcomes = companion_export.export(course, args.unit, out, notebooklm=args.notebooklm,
+                                                 overwrite=args.overwrite)
+    except companion_export.ExportError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    refused = [o for o in outcomes if o.refused]
+    for outcome in outcomes:
+        if outcome.refused:
+            print(f"refused: {outcome.path}\n  {outcome.message}", file=sys.stderr)
+        else:
+            print(f"{outcome.status}  {outcome.path}")
+    print("\nTime, as a student following the page spends it:")
+    for line in companion_export.time_report(page):
+        print(f"  {line}")
+    if page.pending:
+        print("\nLeft out until they are there (pending):")
+        for line in page.pending:
+            print(f"  {line}")
+    if page.notes:
+        print("\nNotes:")
+        for line in page.notes:
+            print(f"  {line}")
+    feedback = "shown, sent to " + page.settings["api_url"] if page.settings.get("api_url") else \
+        "hidden — course.yaml names no server (companion.api_url)"
+    print(f"\nLikes, ratings and comments: {feedback}.")
+    return 3 if refused else 0
+
+
+def run_add_media(args) -> int:
+    course_root = find_course_root(Path(args.course) if args.course else None)
+    framework_root = find_framework_root(course_root)
+    course = load_course(course_root, framework_root)
+    try:
+        src, outcome, seconds = companion_export.add_media(course, Path(args.file), args.name,
+                                                           overwrite=args.overwrite)
+    except companion_export.ExportError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    if outcome.refused:
+        print(f"refused: {outcome.path}\n  {outcome.message}", file=sys.stderr)
+        return 3
+    length = f", {seconds / 60:.1f} min long" if seconds is not None else ""
+    print(f"{outcome.status}  {outcome.path}\nsrc: {src}{length}")
+    return 0
+
+
 def use_utf8() -> None:
     """Read and write UTF-8 whatever the console's code page. On Windows a piped stream — the way
     Claude Code runs `classkit` — is otherwise in the code page (cp1252, cp1256, …): printing `→`
@@ -703,6 +790,10 @@ def main(argv: list[str] | None = None) -> int:
             return run_status(args)
         if args.command == "export-quiz":
             return run_export_quiz(args)
+        if args.command == "export-companion":
+            return run_export_companion(args)
+        if args.command == "add-media":
+            return run_add_media(args)
         framework_root = find_framework_root()
         if args.command == "validate":
             return run_validate(args, framework_root)

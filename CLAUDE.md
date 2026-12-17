@@ -85,14 +85,16 @@ runs ahead of the code.
 plugin/                    everything a teacher receives (FRAMEWORK-SPEC §8.10)
   .claude-plugin/plugin.json   name and version — the version changes only at a release
   commands/                /class-kit:<name> — new-course, ingest, build-syllabus, review-syllabus,
-                           plan-unit, build-unit, export-quiz, review-unit, write-items, build-gem;
+                           plan-unit, build-unit, export-quiz, build-companion, review-unit,
+                           write-items, build-gem;
                            homework: plan-homework, build-homework, new-item-class
   agents/                  syllabus-designer, curriculum-architect, study-session-designer,
                            lesson-planner, assessment-writer, topic-researcher, gem-builder,
-                           course-critic, material-classifier; homework: homework-planner,
+                           course-critic, material-classifier, companion-designer; homework: homework-planner,
                            homework-item-writer, item-critic, item-solver
   skills/                  course-reference, writing-a-syllabus, planning-units,
-                           writing-guiding-questions, estimating-study-time; homework:
+                           writing-guiding-questions, estimating-study-time,
+                           designing-companion-pages; homework:
                            interviewing-teachers, planning-homework, writing-code-items,
                            writing-research-items, making-homework-documents
   rules/core.md            the always-on teacher rules, injected at session start
@@ -109,9 +111,10 @@ plugin/                    everything a teacher receives (FRAMEWORK-SPEC §8.10)
     write.py               the overwrite-safe write path — every agent and command writes here; remove() and --diff (D-040, D-041)
     log.py                 the course log, LOG.md — `classkit log`, append-only through write.append (D-036, D-038)
     ingest/                materials (D-035, spec §8.7): `classkit ingest`, `add-url`, `material`
-    approve.py             `classkit approve syllabus | unit N | homework N` (D-043, D-046, HW-D35)
+    approve.py             `classkit approve syllabus | unit N | homework N | companion N` (D-043, D-046, HW-D35, D-057)
     status.py              `classkit status`: read-only overview (D-043, D-046)
     quiz_export.py         `classkit export-quiz`: the entry quiz's forms script and slides (D-056)
+    companion_export.py    `classkit export-companion`, `add-media`: the Home Session Companion's page (D-057)
     doctor.py              `classkit doctor`: this machine's copy — private files, .gitignore, deps (D-040)
     validate.py            schema layer + semantic rules; validate_homework.py, the homework rules
     cli.py                 argparse entry point

@@ -1,0 +1,118 @@
+---
+name: designing-companion-pages
+description: How to design a unit's Home Session Companion — the student-facing page that teaches each Guiding Question of the home study with a video, a short text or a prompt for the Companion Agent, never by pointing at the book alone. Use under /class-kit:build-companion, when proposing, revising or reviewing a companion (companion.md).
+---
+
+# Designing a Home Session Companion
+
+A unit's **Home Session Companion** is the page students follow at home (D-057). It walks them
+through the unit's study sessions in order; under each **Guiding Question** it teaches, a **part**
+with what teaches it. `classkit export-companion` turns `companion.md` into the page.
+
+The page exists because "read pages 11–19" is not teaching: a student alone with a book and a
+question is where flipping fails. So the one rule that defines a companion:
+
+## Every part teaches; the book is only a supplement
+
+A part has at least one **teaching item**:
+
+- **video** — a video that explains it, with one to three **questions on it** the page checks;
+- **text** — a short explanation written for this page, in your own words;
+- **prompt** — a prompt the student copies to the **Companion Agent**, which then teaches it.
+
+A book reference goes in the part's `see_also`, shown as *Read more* — never as the part itself.
+Give the book's own section and printed page in its `note` ("CLRS §1.2, p. 11"): a locator like
+`M0005#page-23` means nothing to a student, and `page-23` is the PDF's page, often not the printed one.
+`classkit validate` warns about a part that teaches nothing (`companion_teaches`).
+
+## Choosing what teaches a question
+
+Read the question and the material at its `answer` locators, then pick by what the question asks:
+
+| The question asks for… | Teach it with |
+|---|---|
+| a mechanism, a process, something that moves (a race of running times, a crossover, a sort) | a video |
+| a definition, a distinction, a short argument | a short text |
+| practice, or a student's own reasoning checked | a prompt for the Companion Agent |
+| a derivation or a proof | a text that sets it up, and a prompt to work it through |
+
+One good item is better than three. Every item costs the student minutes the session may not have.
+
+## Videos: four ways to get one
+
+For each part that wants a video, the teacher chooses:
+
+1. **The teacher records it.** The item waits as `pending: true`, `source: teacher`, until the file is
+   added (`classkit add-media`).
+2. **One found on YouTube.** Found and **opened** by the topic researcher — never a link or a title
+   from memory. Record its real title and length. `source: youtube`.
+3. **One the teacher already has** — a file (`classkit add-media`), or a link. `source: teacher` or
+   `other`.
+4. **Made in NotebookLM.** You write a `brief` — the source text for that one Guiding Question — and
+   the export turns it into a PDF the teacher gives NotebookLM (a *Video Overview*). The item waits as
+   `pending: true`, `source: notebooklm`, until the teacher brings the video back.
+
+A pending video is left out of the page and reported, so a page can be published before every video
+exists.
+
+**A brief for NotebookLM** covers exactly one Guiding Question: what to explain, in what order, one
+worked example, the misconception to name. 300–800 words, in your own words from the material
+(its locators in the part's `rests_on`). **Never text copied from a private material**: a brief leaves
+the course for Google's servers.
+
+## Questions on a video
+
+One to three, each checked on the page at once:
+
+- **multiple-choice** — exactly one `correct: true`; every wrong choice a misconception a student
+  really holds (the assessment-writer's standard for distractors), never filler;
+- **numeric** — an `answer` and, for an estimate, a `tolerance`;
+- always an **`explanation`**, shown after the student answers: why the answer is right.
+
+They are **practice**, not assessment. The keys are in the page for anyone to read, so **never an
+entry-quiz item or a homework item, nor one of their stems reworded** — it would give the quiz away.
+
+## Short texts
+
+80–250 words: the idea, one worked example, the misconception to avoid. Written for the page, in
+your own words; at most a short quoted phrase from a private material (D-042). The page renders a
+little Markdown: paragraphs, lists, **bold**, *italic*, `code`, and links to `https://` addresses.
+
+## Prompts for the Companion Agent
+
+The Companion Agent knows nothing of the page. A prompt stands on its own:
+
+- the course and the unit, and the Guiding Question in its words;
+- what the agent should do — explain step by step, quiz me, check my reasoning, give a hint before
+  an answer;
+- the student's level, and what they have just watched or read;
+- that it should lead the student to the answer, not hand it over.
+
+At most one prompt a part. It is copied as it is, so write it as the student would send it.
+
+## Time: the page must fit the session
+
+Every item has `minutes`, honestly — the **estimating-study-time** skill is the standard:
+
+- a video: its **length** plus about a minute per question on it (`classkit add-media` and
+  `classkit export-companion` report a file's real length);
+- a text: reading slowly, as technical text is read, plus the time to think about its example;
+- a prompt: the conversation it starts, usually 5–10 minutes.
+
+The companion's minutes for a question replace the question's `est_minutes` for a student following
+the page; `classkit validate` checks each session against its budget (`companion_time`). A session
+over budget is shortened — an item cut or made shorter, or the estimate changed in the session with
+the teacher — **never by shaving a number**.
+
+## Where the content comes from
+
+`rests_on` lists the locators each part's content rests on — the critic checks the content against
+them. A part's videos, texts and questions say what the material says; what you add from your own
+knowledge, say so to the teacher.
+
+## What a companion never holds
+
+- an entry-quiz or homework item, or an answer to assessed work;
+- text copied from a private material;
+- instructor-only material (`audience: instructor`) — the export refuses it (D-040);
+- a URL, video title or page number you did not see.

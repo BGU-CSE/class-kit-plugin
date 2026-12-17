@@ -1752,3 +1752,39 @@ tested from its top branch, with the local marketplace following the clone's che
   - Not changed: Google Forms shows a student their mark and the right answers on submitting, by
     default; whether the script can change that is not verified — the teacher checks a form's quiz
     settings.
+
+## Session 30 — 2026-12-17
+
+- **The Home Session Companion, stage 1** (D-057), on the branch `companion/stage-1` from `dev` at
+  `4d14dec`. From a design meeting: a unit's student-facing page that teaches each Guiding Question
+  — videos, questions on them, a check of the time, a way to rate it — and, decided in conversation
+  with the developer: a command of its own, offered at the end of `/class-kit:build-unit`; the four
+  ways to get a video; no page that only points to the book; feedback by a fixed contract to a
+  server named later (Cloudflare was chosen for it, not built); the addresses asked once per course;
+  games written as code for each one (stage 2); publishing and the agent's logs later (stage 3,
+  Q-047).
+- **Content.** `companion.md` per unit (`schemas/companion.schema.json`); `course.yaml` `companion`
+  (`site_url`, `agent_repo_url`, `api_url`); `companion/media/` for video files, in the scaffolded
+  `.gitignore` and, for existing courses, the clone's `.git/info/exclude` (the command adds it).
+- **Rules.** `companion_goal_reference` (error), `companion_teaches`, `companion_question_key`,
+  `companion_time`, `companion_goal_missing` (warnings) — consistency rules, silent without a
+  companion, each with a test at its severity; its `see_also` and `rests_on` locators are checked with
+  the sessions', and its book references count as student-facing.
+- **Tooling.** `classkit export-companion N [--notebooklm]` writes `exports/companion/UNN/` — one
+  self-contained `index.html` and its video files — and reports the minutes per session, the pending
+  videos and each video file's real length (read from its `mvhd` box). It refuses instructor-only
+  material, a video outside `companion/media/` and a reference it cannot name. `classkit add-media`
+  copies a video into the course through the write path; `classkit approve companion N` records the
+  teacher's approval.
+- **Agents.** `/class-kit:build-companion`, the `companion-designer` (read-only, returns the file), the
+  `designing-companion-pages` skill — the designer's and the critic's standard — and a companion
+  section in the `course-critic`. YouTube videos come through the existing `topic-researcher`, which
+  opens what it finds.
+- **Checked by hand** in Chrome (headless, through Playwright) on a throwaway course: light and dark at
+  1280 and 390 px wide, a question checked right, the theme switch, the session tabs and *Next*, a
+  link to a session and to a part, the language switch, feedback shown with a server and hidden
+  without; no script error. Found and fixed: the page scrolled down on load (the session's id in the
+  address — now `#session-N`), and a YouTube video opened from a file shows YouTube's error 153 —
+  there it is now a link. Not checked: the feedback reaching a server (none exists), and the command
+  run by a teacher in the desktop app (owed, in the ledger).
+- 807 tests pass; `claude plugin validate plugin` passes.

@@ -148,6 +148,13 @@ DEFAULT_SEVERITY = {
     # HW-D35, consistency, like private_material_committed: a homework item's answers are in git —
     # in its committed item file, or an answers file git tracks.
     "homework_answers_committed": "warn",
+    # D-057, the Home Session Companion (spec §8.11). Silent for a unit without companion.md. A part
+    # for a Guiding Question the unit does not have is integrity; the rest is advice.
+    "companion_goal_reference": "error",
+    "companion_teaches": "warn",          # a part that only points to the book, teaching nothing
+    "companion_question_key": "warn",     # a question on a video the page cannot check
+    "companion_time": "warn",             # a session's companion against the session's budget
+    "companion_goal_missing": "warn",     # a Guiding Question the companion does not teach
 }
 
 # The order findings are printed in: alerts first (spec §8.4), then errors, then warnings.
@@ -167,6 +174,7 @@ SCHEMA_FOR = {
     "homework-defaults.yaml": "homework-defaults.schema.json",
     "homework-document.yaml": "homework-document.schema.json",
     "answers": "answers.schema.json",
+    "companion": "companion.schema.json",
 }
 
 # Where a material locator (`M0007`, `M0007#slide-18`, spec §8.1) may appear, per artifact: a
@@ -181,6 +189,10 @@ LOCATOR_FIELDS: dict[str, tuple[tuple[str, ...], ...]] = {
     "in-class": (
         ("activities", "*", "materials", "*"),  # what an activity uses in the room
     ),
+    "companion": (
+        ("parts", "*", "see_also", "*", "ref"),  # where a student can read more (D-057)
+        ("parts", "*", "rests_on", "*"),  # where a part's content comes from
+    ),
 }
 
 # The student-facing subset of LOCATOR_FIELDS (D-040): a material cited here is one a student
@@ -192,6 +204,10 @@ STUDENT_FACING_FIELDS: dict[str, tuple[tuple[str, ...], ...]] = {
         ("goals", "*", "answer", "*", "ref"),
         ("paths", "*", "ref"),
         ("goals", "*", "paths", "*", "ref"),
+    ),
+    # The companion's book references are shown to students (D-057); `rests_on` is not.
+    "companion": (
+        ("parts", "*", "see_also", "*", "ref"),
     ),
 }
 
@@ -398,6 +414,8 @@ class Validator(HomeworkChecks):
                 check("session", session.path, session.data)
             if unit.in_class:
                 check("in-class", unit.in_class.path, unit.in_class.data)
+            if unit.companion:
+                check("companion", unit.companion.path, unit.companion.data)
         for item in self.course.items:
             check("item", item.path, item.data)
         manifest = self._manifest()
@@ -766,6 +784,7 @@ class Validator(HomeworkChecks):
             )
 
         self.check_quiz(unit)
+        self.check_companion(unit)
 
         # --- in-class session
         if unit.in_class is None:
@@ -773,6 +792,105 @@ class Validator(HomeworkChecks):
             return
 
         self.check_in_class(unit, goal_ids, in_class_cfg)
+
+    def check_companion(self, unit: Unit) -> None:
+        """The unit's Home Session Companion (D-057, spec §8.11). Consistency rules: silent for a unit
+        without `companion.md`. Its locators are checked with the sessions' (`material_locator_resolves`,
+        `instructor_material_cited`)."""
+        doc = unit.companion
+        if doc is None:
+            return
+        if doc.data.get("unit") != unit.id:
+            self.report("id_consistency", doc.path,
+                        f"the companion declares unit {doc.data.get('unit')!r}, but sits in {unit.id}.",
+                        item=unit.id)
+        goals = {str(g.get("id")): (session, g) for session in unit.sessions
+                 for g in (session.data.get("goals") or []) if isinstance(g, dict)}
+        parts: dict[str, list[dict]] = {}
+        for part in doc.data.get("parts") or []:
+            if not isinstance(part, dict):
+                continue
+            goal_id = str(part.get("goal", ""))
+            if goal_id not in goals:
+                self.report("companion_goal_reference", doc.path,
+                            f"{goal_id}: the companion teaches a Guiding Question {unit.id} does not "
+                            "have. Name one of its sessions' questions, or drop the part.", item=goal_id)
+                continue
+            parts.setdefault(goal_id, []).append(part)
+            items = [i for i in (part.get("items") or []) if isinstance(i, dict)]
+            if not any(i.get("kind") in ("video", "text", "prompt") for i in items):
+                self.report("companion_teaches", doc.path,
+                            f"{goal_id}: the part teaches nothing — "
+                            + ("it only points to the book. " if part.get("see_also") else "it has no item. ")
+                            + "A companion teaches every question it takes on: a video, a short text, or a "
+                            "prompt for the Companion Agent; the book is a supplement (D-057).", item=goal_id)
+            for item in items:
+                for number, question in enumerate(item.get("questions") or [], start=1):
+                    problem = _question_problem(question) if isinstance(question, dict) else None
+                    if problem:
+                        self.report("companion_question_key", doc.path,
+                                    f"{goal_id}: question {number} on the video "
+                                    f"{item.get('title') or item.get('src') or ''!s} — {problem}",
+                                    item=goal_id)
+        for goal_id, (session, goal) in goals.items():
+            if goal_id not in parts and goal.get("defer_to_class") is not True:
+                self.report("companion_goal_missing", doc.path,
+                            f"{goal_id}: the companion does not teach this Guiding Question, so a student "
+                            "following the page meets it only in the session. Add a part, or accept the "
+                            "exception if the session's own study paths are enough.", item=goal_id)
+        self.check_companion_time(unit, doc, parts)
+
+    def check_companion_time(self, unit: Unit, doc, parts: dict[str, list[dict]]) -> None:
+        """`companion_time`: a session the companion teaches, timed as a student will spend it — the
+        companion's items for the questions it teaches, the question's own estimate for the others,
+        and the overhead — against the session's budget, as `session_budget_feasibility` times the
+        session itself. An item with no `minutes` makes it unverifiable. Sessions the companion does
+        not touch are left to `session_budget_feasibility`."""
+        home = self.course.methodology.get("home_study", {})
+        tolerance = home.get("budget_tolerance_minutes", 0)
+        tolerance = tolerance if isinstance(tolerance, (int, float)) else 0
+        overhead = self.course.time_constants.get("session_overhead_minutes", 0)
+        overhead = overhead if isinstance(overhead, (int, float)) else 0
+        number = lambda value: isinstance(value, (int, float)) and not isinstance(value, bool)  # noqa: E731
+        for session in unit.sessions:
+            goals = [g for g in (session.data.get("goals") or []) if isinstance(g, dict)]
+            if not any(str(g.get("id")) in parts for g in goals):
+                continue
+            budget = session.data.get("duration_minutes") or home.get("session_minutes")
+            if not number(budget):
+                continue
+            total, unknown, over = float(overhead), [], []
+            for goal in goals:
+                goal_id = str(goal.get("id"))
+                if goal_id in parts:
+                    minutes = 0.0
+                    for item in (i for p in parts[goal_id] for i in (p.get("items") or []) if isinstance(i, dict)):
+                        if number(item.get("minutes")):
+                            minutes += item["minutes"]
+                        else:
+                            unknown.append(f"{goal_id} ({item.get('kind', 'item')} "
+                                           f"{item.get('title') or ''!s})".replace(" )", ")"))
+                    total += minutes
+                    if number(goal.get("est_minutes")) and minutes > goal["est_minutes"]:
+                        over.append(f"{goal_id} {minutes:g} min (estimated {goal['est_minutes']:g})")
+                elif number(goal.get("est_minutes")):
+                    total += goal["est_minutes"]
+                else:
+                    unknown.append(goal_id)
+            if unknown:
+                self.report("companion_time", doc.path,
+                            f"{session.id}: no `minutes` for {', '.join(unknown)}, so the companion's "
+                            f"{budget:g}-minute session cannot be checked (the rest come to ~{total:g} "
+                            "min with the overhead). A video's minutes are its length plus its questions.",
+                            item=session.id)
+            elif total > budget + tolerance:
+                self.report("companion_time", doc.path,
+                            f"{session.id}: following the companion takes ~{total:g} min with the "
+                            f"{overhead:g}-minute overhead, but the session is {budget:g} min"
+                            + (f" (tolerance {tolerance:g})" if tolerance else "")
+                            + (f" — over its questions' estimates: {'; '.join(over)}" if over else "")
+                            + ". Shorten or cut an item, or change the estimate in the session with the "
+                            "teacher — never by shaving the minutes.", item=session.id)
 
     def check_quiz(self, unit: Unit) -> None:
         """The unit's entry quiz against its settings (D-056). Consistency rules: silent without
@@ -1192,6 +1310,8 @@ class Validator(HomeworkChecks):
             documents += [("session", s) for s in unit.sessions]
             if unit.in_class is not None:
                 documents.append(("in-class", unit.in_class))
+            if unit.companion is not None:
+                documents.append(("companion", unit.companion))
         return [
             (doc, match.group(1), match.group(2))
             for kind, doc in documents
@@ -1417,6 +1537,22 @@ def _usage(data: dict) -> list:
 
 
 DIFFICULTY_ORDER = ["easy", "medium", "hard"]
+
+
+def _question_problem(question: dict) -> str | None:
+    """Why the page cannot check a question on a companion's video — or None (D-057)."""
+    if question.get("format") == "multiple-choice":
+        choices = [c for c in (question.get("choices") or []) if isinstance(c, dict)]
+        if len(choices) < 2:
+            return "a multiple-choice question needs at least two `choices`."
+        correct = sum(1 for c in choices if c.get("correct") is True)
+        if correct != 1:
+            return f"it marks {correct} choices correct; the page checks one (`correct: true`)."
+    elif question.get("format") == "numeric":
+        answer = question.get("answer")
+        if not isinstance(answer, (int, float)) or isinstance(answer, bool):
+            return "a numeric question needs its `answer`, a number."
+    return None
 
 
 def _is_int(value) -> bool:

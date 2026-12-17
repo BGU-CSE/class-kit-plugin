@@ -585,6 +585,18 @@ and commits: `PLUGIN-LOG.md`, `reviews/plugin-spike.md`.
 | ✅ | `commands/export-quiz.md`, `src/classkit/quiz_export.py`, `src/classkit/cli.py`, `src/classkit/write.py`, `tests/test_quiz_export.py` | the forms script and the slides per version; bytes through the write path; the `qrcode` dependency |
 | ⬜ | — | one real run of the forms script in a Google account |
 
+## D-057 — The Home Session Companion: a page that teaches each Guiding Question
+
+| | Artifact | Change |
+|---|---|---|
+| ✅ | `schemas/companion.schema.json`, `schemas/course.schema.json`, `src/classkit/model.py`, `templates/course/gitignore` | `companion.md` per unit; `course.yaml` `companion` (site, agent repository, server); `companion/media/` out of git |
+| ✅ | `src/classkit/validate.py`, `tests/test_course_lifecycle.py` | `companion_goal_reference` (error), `companion_teaches`, `companion_question_key`, `companion_time`, `companion_goal_missing` (warnings), each with a test; the companion's locators checked with the sessions' |
+| ✅ | `src/classkit/companion_export.py`, `src/classkit/cli.py`, `src/classkit/approve.py`, `tests/test_companion_export.py` | `classkit export-companion` (the page; NotebookLM sources), `classkit add-media`, `classkit approve companion` |
+| ✅ | `commands/build-companion.md`, `agents/companion-designer.md`, `skills/designing-companion-pages/`, `agents/course-critic.md`, `commands/build-unit.md` | the command, its designer and its standard; the critic reviews a companion; build-unit asks |
+| ⬜ | — | stage 2: interactive games, written as code for each one |
+| ⬜ | — | stage 3: publishing to GitHub Pages; the Companion Agent's logs (Q-047) |
+| ⬜ | — | a teacher's test of stage 1 on a real unit, in the desktop app |
+
 ## Cross-cutting
 
 | | Artifact | Change |

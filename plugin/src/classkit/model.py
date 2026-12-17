@@ -11,6 +11,8 @@ Layout, as created by `classkit scaffold course`:
           unit.md
           sessions/01.md 02.md ...
           in-class.md
+          companion.md        its Home Session Companion, optional (D-057)
+      companion/media/        the companion's video files, kept out of git (D-057)
       assessments/
         items/ quizzes/ homework/ exams/
         homework/HW01.md ...           a homework: its plan, its items, its approval
@@ -63,6 +65,8 @@ class Unit:
     directory: Path
     sessions: list[Doc] = field(default_factory=list)
     in_class: Doc | None = None
+    #: `companion.md` — the unit's Home Session Companion (D-057); None until one is built
+    companion: Doc | None = None
 
     @property
     def id(self) -> str:
@@ -126,6 +130,14 @@ class Course:
                     settings[key] = value
         return settings
 
+    @property
+    def companion_settings(self) -> dict:
+        """The Home Session Companion's addresses (D-057): `course.yaml` `companion`, each key a
+        string — empty when not given."""
+        block = self.config.get("companion")
+        block = block if isinstance(block, dict) else {}
+        return {key: str(block.get(key) or "").strip() for key in ("site_url", "agent_repo_url", "api_url")}
+
     def has_homework(self) -> bool:
         """Whether the course has any homework — a homework file, a homework item or an answers
         file. Until then nothing about homework is required of it (HW-D13)."""
@@ -169,6 +181,8 @@ class Course:
             docs.extend(unit.sessions)
             if unit.in_class is not None:
                 docs.append(unit.in_class)
+            if unit.companion is not None:
+                docs.append(unit.companion)
         docs.extend(self.items)
         docs.extend(self.homework)
         return docs
@@ -180,6 +194,11 @@ class Course:
             return []
         return [o for o in (self.syllabus.data.get("outcomes") or []) if isinstance(o, dict)]
 
+
+#: A unit's Home Session Companion (D-057), and where its video files are kept — in the course,
+#: out of git (the companion's command keeps them out, as it does exports).
+COMPANION_FILE = "companion.md"
+COMPANION_MEDIA = Path("companion") / "media"
 
 #: Where homework lives, and its configuration files (homework module, HW-D01, HW-D02, HW-D16, HW-D30).
 HOMEWORK_DIR = Path("assessments") / "homework"
@@ -379,6 +398,12 @@ def load_course(course_root: Path, framework_root: Path) -> Course:
             if in_class_file.is_file():
                 ic_data, ic_body = load(in_class_file)
                 unit.in_class = Doc(in_class_file, ic_data, ic_body)
+
+            companion_file = unit_dir / COMPANION_FILE
+            if companion_file.is_file():
+                c_data, c_body = load(companion_file)
+                normalize_approved(c_data)
+                unit.companion = Doc(companion_file, c_data, c_body)
 
             course.units.append(unit)
 

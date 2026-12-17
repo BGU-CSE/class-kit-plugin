@@ -253,6 +253,7 @@ Open Claude Code in your course folder and run these in order:
 | `/class-kit:plan-unit 3` | One unit, when its material arrives: its objectives (each serving a Course Outcome), prerequisites, and what students find hard — drafted, revised with you, approved as *planned* |
 | `/class-kit:build-unit 3` | The main event: the week's study sessions with their guiding questions, the entry quiz, then the in-class hour built on both — step by step, approved as *built*. `/class-kit:build-unit 3 session 2` (or `quiz`, `class`) revises one part |
 | `/class-kit:export-quiz 3` | The unit's entry quiz for the room: per version, slides for the board — the form's QR code, then the questions — and a Google Form that is only an answer sheet (question numbers and letters), from a script you run once with your Google account, or made by you and given by its link |
+| `/class-kit:build-companion 3` | Optional, once the unit is built: its **Home Session Companion** — the page students follow at home, each guiding question taught by a video, a short text or a prompt for the Companion Agent, then exported as a web page |
 | `/class-kit:review-unit 3` | An adversarial critic — checks the hour genuinely depends on the prework |
 | `/class-kit:write-items 3` | Hands on: the entry quiz to `/class-kit:build-unit 3 quiz`, homework to `/class-kit:plan-homework`. Exam items are not built yet |
 | `/class-kit:plan-homework 3 4` | A homework on the units named: a short interview, then a plan — which guiding questions each item tests, its kind, its minutes — revised with you, approved as *planned* |
@@ -327,6 +328,18 @@ itself: an answer sheet, as the questions are on the board.
 Revise one part later with
 `/class-kit:build-unit 3 session 2` (or `quiz`, `class`); an independent review is
 `/class-kit:review-unit 3`.
+
+**A Home Session Companion** — optional: `/class-kit:build-companion 3` makes the page students
+follow at home. Under each guiding question, what teaches it: a video with a few questions on it, a
+short text, or a prompt they copy to the course's Companion Agent; the book appears only as *Read
+more*. For each video you choose: you record it, one found on YouTube (opened and checked for you),
+one you already have, or one you make in NotebookLM from a source Claude writes. The page is checked
+against each session's minutes, reviewed by a critic, and exported to `exports/companion/U03/` — a
+folder that runs in any browser, light or dark. The first time, Claude asks for three addresses, each
+of which may stay empty: where the pages will be published, the Companion Agent's repository, and the
+server that receives students' likes, ratings and comments (without one, the page shows none of
+them). Video files are kept in `course/companion/media/`, out of git. Publishing to GitHub Pages is
+not built yet.
 
 ### Homework — once its units are built
 

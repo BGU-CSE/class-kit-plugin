@@ -1919,3 +1919,49 @@ not run against Google by the tests (only against a stub), so one real run is st
 holds the answer key. The forms collect a typed email, not a verified one. An item changed after its
 forms were made needs new forms. A unit's quiz grows to six items for the teacher to review. A unit
 built before this has no `quiz_group`, so the rules warn there until its quiz is rebuilt.
+
+## D-057 — The Home Session Companion: a page that teaches each Guiding Question
+**Date:** 2026-12-17 · **Status:** stage 1 implemented, open to review · sources: a design meeting;
+`PLUGIN-LOG.md` session 30
+
+A unit's study sessions say *where* each Guiding Question's answer is found — a slide, a page of the
+book. Students were asked to follow that alone, and a design meeting asked for a page that teaches
+instead: videos, interactive games, questions on the videos, a check of the time, and a way for
+students to rate it. Decided:
+
+1. **A page per unit, after it is built.** `/class-kit:build-companion N`, a command of its own —
+   `/class-kit:build-unit` only asks, at its end, whether the teacher wants one. The content is
+   `units/NN-slug/companion.md`: one **part** per Guiding Question it teaches, each with its items.
+   `classkit export-companion N` makes it a web page, `exports/companion/UNN/`, that runs anywhere.
+2. **Every part teaches; the book is a supplement.** A part has a video (with questions the page
+   checks), a short text written for it, or a prompt the student copies to the **Companion Agent**
+   (the course's public agent repository, run in Claude Code, Codex or the like). A book reference is
+   shown only as *Read more*. `companion_teaches` warns about a part that only points.
+3. **Videos, four ways**, the teacher's choice per video: they record it; one on YouTube, found and
+   opened by the topic researcher; one they have (a file — `classkit add-media` — or a link); or one
+   made in NotebookLM from a brief the designer writes, exported as a PDF. A video not there yet is
+   `pending` and left out of the page. Video files live in `course/companion/media/`, out of git.
+4. **The time is checked** against the session's budget: the companion's minutes for the questions
+   it teaches, the others' estimates, the overhead (`companion_time`) — numbers from the methodology,
+   never fixed ones (invariant 2). The export reports each video file's real length.
+5. **Feedback without a server yet.** A like, a rating and a comment at the end of each part — sent
+   to `course.yaml` `companion.api_url` by a fixed contract (spec §8.11), so any server will do.
+   Without a server the page shows none of it. The addresses (`site_url`, `agent_repo_url`,
+   `api_url`) are asked once per course. Students never configure anything.
+6. **The page**: one session at a time, light and dark (the student's system setting first, then
+   their choice), the videos' language when they come in two, a copy button for prompts. Nothing is
+   loaded from elsewhere but the videos it links to.
+7. **Stages.** 1 — the above (session 30). 2 — interactive games, which the teacher chose to have
+   written as code for each one rather than from templates. 3 — publishing to GitHub Pages and the
+   Companion Agent's logs: who creates the repository and turns on Pages — the plugin with the
+   teacher's GitHub sign-in, or the teacher — is the teacher's choice, asked then; either way the
+   plugin needs push access, and every publication asks first. What the agent logs is Q-047.
+
+**Costs, accepted.** A companion's text, prompts and questions replace the book for the student, so
+their correctness matters more than a locator's: the critic checks them against `rests_on`, and the
+validator cannot. The questions' keys are readable in the page — practice only, never an assessed
+item. Video files are out of git, so a colleague's clone has the page without its videos. A YouTube
+video does not play in a page opened from a file (it shows as a link). Games written as code for each
+one must each be tested, and may break mid-semester. The feedback contract is fixed before any server
+exists. Student comments, and later logs, are student data: the teacher must tell students what is
+collected, and may need the university's agreement.
