@@ -19,7 +19,9 @@ One entry per release: what changed for a teacher, and what they must do, if any
   you once you have created the account and signed in (it needs Node.js 22 or newer) — or checks the
   one you already have against what the page sends, and recommends. When you say so, it publishes
   the page to your students' public GitHub repository and turns on GitHub Pages (it needs `gh`, signed
-  in). Each deployment and each publication is asked first.
+  in). Each deployment and each publication is asked first. The plugin's server keeps one like and
+  one rating per browser for each guiding question — clicking again changes it, never adds one — and
+  every comment.
 
 ## 0.4.0 — 2026-12-10
 

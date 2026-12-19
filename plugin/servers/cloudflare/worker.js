@@ -1,9 +1,11 @@
 // The Home Session Companion's server (D-057, FRAMEWORK-SPEC §8.11): a Cloudflare Worker with a D1
 // database, deployed on the teacher's own account by `classkit server deploy`.
 //
-// It accepts the feedback contract: POST /v1/feedback, a JSON body sent as text/plain, one row per
-// like, rating or comment in the table `feedback` (schema.sql). Nothing here reads data back:
-// comments are send-only; the teacher reads them in the database's console.
+// It accepts the feedback contract: POST /v1/feedback, a JSON body sent as text/plain, into the table
+// `feedback` (schema.sql): every comment a row of its own; one like and one rating per browser
+// (`client`) and Guiding Question — a new one replaces the last, so clicking again adds nothing.
+// Nothing here reads data back: comments are send-only; the teacher reads them in the database's
+// console.
 //
 // ALLOWED_ORIGINS (a variable set at deployment, comma-separated): the sites whose pages may send,
 // e.g. "https://bgu-cse.github.io". Empty: any site. A browser cannot fake its page's origin; a
@@ -71,10 +73,26 @@ export default {
       if (!text || !text.trim()) return reply(400, "empty comment", origin);
     }
 
-    await env.DB.prepare(
-      "INSERT INTO feedback (received, course, unit, session, goal, kind, value, text, client, at) " +
-      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
-    ).bind(new Date().toISOString(), course, unit, session, goal, f.kind, value, text, client, at).run();
+    const received = new Date().toISOString();
+    if (f.kind === "comment") {
+      await env.DB.prepare(
+        "INSERT INTO feedback (received, course, unit, session, goal, kind, value, text, client, at) " +
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+      ).bind(received, course, unit, session, goal, f.kind, value, text, client, at).run();
+      return reply(204, null, origin);
+    }
+    // A like or a rating: this browser's last one for this question is replaced, else one is added.
+    // One batch is one transaction, so two clicks at once cannot both add a row.
+    const same = "client = ? AND goal = ? AND kind = ? AND course = ? AND unit = ?";
+    const key = [client, goal, f.kind, course, unit];
+    await env.DB.batch([
+      env.DB.prepare(`UPDATE feedback SET value = ?, session = ?, at = ?, received = ? WHERE ${same}`)
+        .bind(value, session, at, received, ...key),
+      env.DB.prepare(
+        "INSERT INTO feedback (received, course, unit, session, goal, kind, value, text, client, at) " +
+        `SELECT ?, ?, ?, ?, ?, ?, ?, '', ?, ? WHERE NOT EXISTS (SELECT 1 FROM feedback WHERE ${same})`
+      ).bind(received, course, unit, session, goal, f.kind, value, client, at, ...key),
+    ]);
     return reply(204, null, origin);
   },
 };

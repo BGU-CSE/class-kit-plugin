@@ -1919,7 +1919,8 @@ contract is open: any server that accepts this will do; the plugin carries a rea
 stage 3, their content Q-047.
 
 **The server — `classkit server`** (stage 3). `deploy` puts the plugin's own — `servers/cloudflare/`:
-a Worker and a D1 database, one row per like, rating or comment — on the teacher's own free Cloudflare
+a Worker and a D1 database: every comment a row of its own, and one like and one rating per browser
+(`client`) and Guiding Question, a new one replacing the last — on the teacher's own free Cloudflare
 account, through Cloudflare's `wrangler` (`npx --yes wrangler@4`, Node.js 22 or newer). The teacher
 creates the account and signs `wrangler` in; the plugin handles no token. It keeps an existing
 database, creates the table if missing, deploys the current Worker, then checks it, and prints what

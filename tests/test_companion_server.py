@@ -87,8 +87,9 @@ def deploy(root: Path, fake: Wrangler, **kwargs):
 def test_the_plugin_carries_the_worker_and_its_table():
     worker = (companion_server.SERVER_FILES / "worker.js").read_text(encoding="utf-8")
     assert "/v1/feedback" in worker and "ALLOWED_ORIGINS" in worker and "env.DB.prepare" in worker
-    assert "CREATE TABLE IF NOT EXISTS feedback" in (companion_server.SERVER_FILES / "schema.sql").read_text(
-        encoding="utf-8")
+    assert "WHERE NOT EXISTS" in worker and "env.DB.batch" in worker      # one like per browser and question
+    schema = (companion_server.SERVER_FILES / "schema.sql").read_text(encoding="utf-8")
+    assert "CREATE TABLE IF NOT EXISTS feedback" in schema and "feedback_by_browser" in schema
 
 
 def test_a_first_deploy_creates_the_database_its_table_and_the_worker(course_root):

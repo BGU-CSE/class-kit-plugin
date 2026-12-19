@@ -1835,3 +1835,11 @@ tested from its top branch, with the local marketplace following the clone's che
   what `check` cannot see — one new line or file per entry (a rewritten count loses likes sent
   together), a lasting disk (Workers, Vercel, Deno Deploy have none), the files outside what its web
   server serves. Prompt only; no code.
+- **One like and one rating per browser and Guiding Question** on the plugin's server: a new one
+  replaces the last (an UPDATE, then an INSERT where none exists, in one D1 batch — one transaction —
+  found by a new index `feedback_by_browser` on client, goal, kind; `CREATE INDEX IF NOT EXISTS`, so
+  a redeploy adds it to an existing database without touching its rows). Comments stay one row each.
+  Checked under `wrangler dev`: three likes from one browser leave one row, with the last value; two
+  ratings, one; two comments, two; another browser or question, its own row; two likes sent at the
+  same instant, one row. A browser that clears its storage, or another browser, votes again: this
+  stops repeated clicks, not a determined voter (only a sign-in would).
