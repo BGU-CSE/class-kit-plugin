@@ -1809,3 +1809,25 @@ tested from its top branch, with the local marketplace following the clone's che
   deploys it on the teacher's own account, asking first; a teacher with another server has it
   analysed against the contract, gets a recommendation, and decides. The contract stays open.
   Records only.
+- **Stage 3's server and publishing, built** (on the branch `companion/stage-3`, from
+  `companion/stage-1`). The plugin carries the server (`plugin/servers/cloudflare/`: the Worker, now
+  with an `ALLOWED_ORIGINS` filter, and its table). `classkit server deploy` runs `wrangler` through
+  npx on the teacher's account — Node.js 22+ checked, the sign-in checked (the teacher signs in), the
+  account picked, the database kept or created, the table created if missing, the Worker deployed with
+  a `wrangler.toml` made for the run, then checked — and prints the `companion` block to record:
+  `api_url` and `server` (name, database id, account, allowed sites). `classkit server check URL`
+  tests any server against the contract; a teacher's own is analysed with it. `classkit
+  publish-companion N` mirrors `exports/companion/UNN/` (not `notebooklm/`) into the students'
+  repository (`companion.repo`) from a clone in `exports/site/`, pushes, and turns on GitHub Pages;
+  it refuses a clone that would enter the course's git, a private repository, one the sign-in cannot
+  push to, a file over 100 MB, and creating a repository without `--create`. `course.yaml`
+  `companion` gained `repo` and `server`. `/build-companion` gained step 0a (the server) and step 5
+  (publishing), each asked first.
+- **Checked:** 837 tests pass (29 new: the deploy sequence against a fake `wrangler`, the check
+  against a local server keeping or breaking the contract, publishing with real git into a bare
+  repository and a fake `gh`). The Worker ran under `wrangler dev` with the origin filter: the pages'
+  site accepted, another site and a request with no origin refused, a wrong value refused; `classkit
+  server check` passed it and failed it from a refused site. **Not checked:** a real `wrangler
+  deploy` and a real `gh` publication — no Cloudflare or GitHub credentials here; they are the
+  teacher's test (the ledger). A new Cloudflare account's first deployment registers its
+  `workers.dev` subdomain; wrangler does it without asking when not interactive — not seen here.

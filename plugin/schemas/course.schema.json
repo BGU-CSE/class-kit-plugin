@@ -81,6 +81,27 @@
           "type": "string",
           "pattern": "^$|^https?://\\S+$",
           "description": "The server that receives the pages' likes, ratings and comments (and, later, the Companion Agent's logs). Empty: those parts of the page are hidden."
+        },
+        "repo": {
+          "type": "string",
+          "pattern": "^$|^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+$",
+          "description": "The students' public GitHub repository, as owner/name: `classkit publish-companion` publishes the pages into it and serves them with GitHub Pages (D-057, stage 3)."
+        },
+        "server": {
+          "type": "object",
+          "description": "The server `classkit server deploy` put up (provider cloudflare), or `provider: other` for the teacher's own. What differs from course to course; the code stays in the plugin.",
+          "additionalProperties": false,
+          "properties": {
+            "provider": { "enum": ["cloudflare", "other"] },
+            "name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,62}$", "description": "The Worker's name, and its database's." },
+            "database_id": { "type": "string" },
+            "account_id": { "type": "string" },
+            "allowed_origins": {
+              "type": "array",
+              "items": { "type": "string", "pattern": "^https?://[^/\\s]+$" },
+              "description": "The sites whose pages may send, e.g. https://bgu-cse.github.io. Empty: any site."
+            }
+          }
         }
       }
     },

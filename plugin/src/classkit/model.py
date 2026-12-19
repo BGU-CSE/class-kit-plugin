@@ -133,10 +133,19 @@ class Course:
     @property
     def companion_settings(self) -> dict:
         """The Home Session Companion's addresses (D-057): `course.yaml` `companion`, each key a
-        string — empty when not given."""
+        string — empty when not given. `repo` is the students' repository, as owner/name."""
         block = self.config.get("companion")
         block = block if isinstance(block, dict) else {}
-        return {key: str(block.get(key) or "").strip() for key in ("site_url", "agent_repo_url", "api_url")}
+        return {key: str(block.get(key) or "").strip()
+                for key in ("site_url", "agent_repo_url", "api_url", "repo")}
+
+    @property
+    def companion_server(self) -> dict:
+        """The server `classkit server deploy` put up for the companion (D-057): `course.yaml`
+        `companion.server` — provider, name, database_id, account_id, allowed_origins — or {}."""
+        block = self.config.get("companion")
+        server = block.get("server") if isinstance(block, dict) else None
+        return dict(server) if isinstance(server, dict) else {}
 
     def has_homework(self) -> bool:
         """Whether the course has any homework — a homework file, a homework item or an answers

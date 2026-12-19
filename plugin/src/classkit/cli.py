@@ -9,7 +9,17 @@ from pathlib import Path
 
 import yaml
 
-from . import approve, companion_export, doctor, ingest, log, quiz_export, status
+from . import (
+    approve,
+    companion_export,
+    companion_publish,
+    companion_server,
+    doctor,
+    ingest,
+    log,
+    quiz_export,
+    status,
+)
 from .frontmatter import FrontMatterError
 from .ingest import links as linkfile
 from .ingest.manifest import AUDIENCES, KINDS, ROLES, SOURCE_DIR, ManifestError
@@ -329,6 +339,44 @@ def build_parser() -> argparse.ArgumentParser:
     add_media.add_argument("--overwrite", action="store_true",
                            help="replace a file of that name — only if the teacher agrees")
     add_media.add_argument("--course", help="course directory (default: search upward)")
+
+    # The companion's server and publishing (D-057, stage 3). The command asks before each.
+    server_cmd = subcommands.add_parser(
+        "server",
+        help="the Home Session Companion's server: deploy the plugin's own on the teacher's Cloudflare "
+             "account, or check any server against the feedback contract",
+    )
+    server_actions = server_cmd.add_subparsers(dest="action", required=True)
+    deploy_cmd = server_actions.add_parser(
+        "deploy", help="deploy (or update) the plugin's Cloudflare server — Node.js and a signed-in "
+                       "`npx --yes wrangler@4 login` needed; only if the teacher agrees")
+    deploy_cmd.add_argument("--name", help="the Worker's and database's name (default: course.yaml's, "
+                                           "else companion-<course code>)")
+    deploy_cmd.add_argument("--origin", action="append", dest="origins",
+                            help="a site whose pages may send, e.g. https://bgu-cse.github.io (repeatable; "
+                                 "default: course.yaml's, else the students' repository's Pages site)")
+    deploy_cmd.add_argument("--any-origin", action="store_true", help="let pages on any site send")
+    deploy_cmd.add_argument("--account-id", help="the Cloudflare account, when the sign-in has several")
+    deploy_cmd.add_argument("--course", help="course directory (default: search upward)")
+    check_cmd = server_actions.add_parser(
+        "check", help="test a server against the feedback contract (it sends test likes, course "
+                      "'classkit-check')")
+    check_cmd.add_argument("url", nargs="?", help="the server's address (default: course.yaml "
+                                                  "companion.api_url)")
+    check_cmd.add_argument("--origin", help="the site the pages are served from (default: from the course)")
+    check_cmd.add_argument("--course", help="course directory (default: search upward)")
+
+    publish_cmd = subcommands.add_parser(
+        "publish-companion",
+        help="publish a unit's exported companion page to the students' GitHub repository, served by "
+             "GitHub Pages — `gh auth login` needed; only if the teacher agrees",
+    )
+    publish_cmd.add_argument("unit", type=int, help="the unit's number")
+    publish_cmd.add_argument("--repo", help="owner/name (default: course.yaml companion.repo)")
+    publish_cmd.add_argument("--create", action="store_true",
+                             help="create the repository, public, when it is not there — only if the "
+                                  "teacher agrees")
+    publish_cmd.add_argument("--course", help="course directory (default: search upward)")
 
     return parser
 
@@ -754,6 +802,98 @@ def run_add_media(args) -> int:
     return 0
 
 
+def _course(args):
+    course_root = find_course_root(Path(args.course) if args.course else None)
+    return load_course(course_root, find_framework_root(course_root))
+
+
+def _server_origin(course, given: str | None) -> str | None:
+    """The site a check sends from: the one given, else the first allowed, else the repository's."""
+    if given:
+        return given
+    allowed = course.companion_server.get("allowed_origins") or []
+    if allowed:
+        return str(allowed[0])
+    repo = course.companion_settings.get("repo")
+    return companion_server.pages_origin(repo) if repo else None
+
+
+def _report_findings(findings) -> bool:
+    mark = {True: "ok  ", False: "FAIL", None: "note"}
+    for finding in findings:
+        print(f"  {mark[finding.ok]}  {finding.text}")
+    return all(finding.ok is not False for finding in findings)
+
+
+def run_server(args) -> int:
+    if args.action == "check" and args.url and args.origin:
+        course = None             # a server and its site given: no course needed
+    else:
+        course = _course(args)
+    try:
+        if args.action == "check":
+            url = args.url or course.companion_settings.get("api_url")
+            if not url:
+                print("error: no server to check — give its address, or set course.yaml companion.api_url",
+                      file=sys.stderr)
+                return 2
+            print(f"Checking {url} against the feedback contract:")
+            origin = args.origin if course is None else _server_origin(course, args.origin)
+            good = _report_findings(companion_server.check(url, origin=origin))
+            print("\nIt accepts what the page sends." if good else
+                  "\nThe page could not use it as it is: see FAIL above.")
+            return 0 if good else 3
+        if args.any_origin:
+            origins = []
+        elif args.origins:
+            origins = args.origins
+        elif "allowed_origins" in course.companion_server:
+            origins = None
+        elif course.companion_settings.get("repo"):
+            origins = [companion_server.pages_origin(course.companion_settings["repo"])]
+        else:
+            origins = []
+        deployment = companion_server.deploy(course, name=args.name, origins=origins,
+                                             account_id=args.account_id)
+    except companion_server.ServerError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    for step in deployment.steps:
+        print(f"  {step}")
+    allowed = ", ".join(deployment.origins) or "any site"
+    print(f"\nPages may send from: {allowed}.")
+    print(f"Checking {deployment.url} against the feedback contract:")
+    good = _report_findings(companion_server.check(deployment.url, origin=(deployment.origins or [None])[0],
+                                                   attempts=6, wait=5))
+    print("\nRecord in course.yaml, under `companion:` (with the teacher's OK, through `classkit write`):")
+    block = yaml.safe_dump(deployment.settings(), sort_keys=False, allow_unicode=True)
+    print("".join(f"  {line}\n" for line in block.splitlines()), end="")
+    return 0 if good else 3
+
+
+def run_publish_companion(args) -> int:
+    course = _course(args)
+    try:
+        publication = companion_publish.publish(course, args.unit, repo=args.repo, create=args.create)
+    except companion_publish.PublishError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    for step in publication.steps:
+        print(f"  {step}")
+    print(f"\nThe page: {publication.page_url}")
+    if publication.notes:
+        print("\nNotes:")
+        for note in publication.notes:
+            print(f"  {note}")
+    settings = course.companion_settings
+    wanted = {"repo": publication.repo, "site_url": publication.site_url}
+    if any(settings.get(key) != value for key, value in wanted.items()):
+        print("\nRecord in course.yaml, under `companion:` (with the teacher's OK, through `classkit write`):")
+        for key, value in wanted.items():
+            print(f"  {key}: {value}")
+    return 0
+
+
 def use_utf8() -> None:
     """Read and write UTF-8 whatever the console's code page. On Windows a piped stream — the way
     Claude Code runs `classkit` — is otherwise in the code page (cp1252, cp1256, …): printing `→`
@@ -794,6 +934,10 @@ def main(argv: list[str] | None = None) -> int:
             return run_export_companion(args)
         if args.command == "add-media":
             return run_add_media(args)
+        if args.command == "server":
+            return run_server(args)
+        if args.command == "publish-companion":
+            return run_publish_companion(args)
         framework_root = find_framework_root()
         if args.command == "validate":
             return run_validate(args, framework_root)

@@ -69,7 +69,8 @@ as *built* — and `/class-kit:review-unit` are built, and have run end to end o
 on the board — and has run once in a real Google account, on a test course. **Homework** is built — planned, built and approved like a unit — and has run
 once end to end on a test course, not yet on a real one. **The Home Session Companion** —
 `/class-kit:build-companion`, a unit's student-facing page that teaches each guiding question — is
-built in its first stage and checked on a test course; its games and publishing come next. Not
+built — the page checked on a test course; its server on Cloudflare and its publishing to GitHub
+Pages tested, not yet run by a teacher; its games come next. Not
 built: exams, the Gem builder, slides for the class hour, Moodle sync.
 
 `dev/ROADMAP.md` carries the implementation plan and a ledger which is **authoritative for what

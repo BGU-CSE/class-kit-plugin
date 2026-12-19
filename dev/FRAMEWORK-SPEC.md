@@ -25,7 +25,7 @@ tested on a real course, and corrected before the next phase is specified (D-022
 | Exports | The class Gem builder, PPTX, **the rendered syllabus** (one human-readable document — e.g. PDF — combining `syllabus.md`, the identity fields from `course.yaml`, and a unit overview derived from the units). Every exporter **refuses, in code, to bundle or publish instructor-only or private material** (§8.7, D-040) | Deferred |
 | Metrics | Measures for improving a course or its activities | Deferred |
 | Lifecycle | Semester arc, revision, re-offering | Deferred |
-| Companion | The **Home Session Companion** (D-057): a unit's student-facing page that teaches each Guiding Question — videos with questions on them, short texts, prompts for the Companion Agent — with likes, ratings and comments sent to the course's server | **Stage 1 specified and built** (§8.11); games and publishing next |
+| Companion | The **Home Session Companion** (D-057): a unit's student-facing page that teaches each Guiding Question — videos with questions on them, short texts, prompts for the Companion Agent — with likes, ratings and comments sent to the course's server | **Stage 1 built; stage 3's server and publishing built** (§8.11); games, the Companion Agent's repository and its logs next |
 
 **This document currently specifies Core only** — and homework, the first part of Assessment, is
 specified in `dev/homework/HOMEWORK-SPEC.md`. Later phases are named here so their absence is
@@ -610,6 +610,8 @@ teacher sees what ran. Installing the plugin is the one step usually done outsid
 | `assessments/item-classes.yaml`, `homework-defaults.yaml`, `homework-document.yaml` | `classkit scaffold homework` (create-only), then the teacher and the homework commands | the homework agents, validator | Assessment — homework, optional (HW-D13) |
 | `exports/gems/**` | gem-builder | students, via Gemini | Exports (deferred); never bundles instructor-only or private material (D-040) |
 | `exports/quizzes/**` (beside `course/`) | `classkit export-quiz` (D-056) | the teacher: a forms script to run once; per version, slides for the room | Core. The script holds the answer key; the slides never do |
+| `exports/companion/UNN/` (beside `course/`) | `classkit export-companion` (D-057) | the teacher, in a browser; `classkit publish-companion` | Companion. Out of git, as all exports |
+| `exports/site/` (beside `course/`) | `classkit publish-companion` (D-057): a clone of the students' repository | GitHub Pages, students | Companion. Out of the course's git; what is pushed from it is public |
 
 Nothing downstream reads a methodology's *identity* — only the `goals[]` a session declares (§8.5).
 
@@ -709,7 +711,7 @@ exceptions to validation rules for that file (§8.4). It is not repeated in each
 | `time_constants` | object | | per-course overrides of `defaults/time-constants.yaml` (any subset) |
 | `in_class` | object | | **(D-031e)** per-course overrides of the methodology's in-class settings. Two keys: `max_unmapped_minutes` (integer ≥0) — the cap on in-class time spent on activities that reference no guiding question. Overrides the methodology default (10). Setting it to the full hour length disables the guardrail, which is the teacher's right (D-014). **`quiz`** (D-056) — the entry quiz's settings, key by key over the methodology's `in_class.quiz` (same keys); `/build-unit` writes the teacher's answer here, every key, the first time it builds a quiz |
 | `agents` | object | | course-local agent-role → replacement name (Q-007) |
-| `companion` | object | | **(D-057)** the Home Session Companion's addresses, each a URL or empty: `site_url` (where the pages are published), `agent_repo_url` (the Companion Agent's repository; the prompts link to it), `api_url` (the server likes, ratings and comments go to — empty: the page shows none of them). Asked once per course by `/build-companion` |
+| `companion` | object | | **(D-057)** the Home Session Companion's addresses, each a URL or empty: `site_url` (where the pages are published), `agent_repo_url` (the Companion Agent's repository; the prompts link to it), `api_url` (the server likes, ratings and comments go to — empty: the page shows none of them); `repo` (the students' public GitHub repository, owner/name, that `publish-companion` publishes into); `server` (`provider` cloudflare or other; for the plugin's: `name`, `database_id`, `account_id`, `allowed_origins` — what `classkit server deploy` printed). Settled once per course by `/build-companion` |
 | `rules` | object | | (D-037) rule-code → `error \| alert \| warn \| off`. The teacher's course-wide override of any validation rule; wins over the methodology (§8.4). A bare `off` is read as the severity, although YAML 1.1 parses it as boolean false |
 
 Deferred: a `gem` block (Exports phase).
@@ -1913,15 +1915,38 @@ paste it into any AI assistant, and `/build-companion` asks the teacher whether 
 `<api_url>/v1/feedback`, body JSON sent as `text/plain` (so no preflight), fields `v` (1), `course`
 (its code, else its title), `unit`, `session`, `goal`, `kind` (`vote` / `rating` / `comment`), `value`,
 `text`, `client` (a random id kept in the student's browser — not a person) and `at` (ISO time). The
-contract is open: any server that accepts this will do (stage 3 adds a ready one). The Companion Agent's logs are
+contract is open: any server that accepts this will do; the plugin carries a ready one (below). The Companion Agent's logs are
 stage 3, their content Q-047.
 
-**The flow** — `/class-kit:build-companion N`: (0) the addresses, once per course, each may be empty;
+**The server — `classkit server`** (stage 3). `deploy` puts the plugin's own — `servers/cloudflare/`:
+a Worker and a D1 database, one row per like, rating or comment — on the teacher's own free Cloudflare
+account, through Cloudflare's `wrangler` (`npx --yes wrangler@4`, Node.js 22 or newer). The teacher
+creates the account and signs `wrangler` in; the plugin handles no token. It keeps an existing
+database, creates the table if missing, deploys the current Worker, then checks it, and prints what
+`course.yaml` `companion` records: `api_url`, and `server` — the name, the database's id, the account,
+the sites whose pages may send (`allowed_origins`; by default the students' repository's
+`https://<owner>.github.io`; empty: any site — a filter for browsers, not against a forged request).
+The code stays in the plugin; only those settings are the course's. `check URL` tests any server
+against the contract — it sends test likes, course `classkit-check` — so a teacher's own server is
+analysed before it is chosen.
+
+**Publishing — `classkit publish-companion N`** (stage 3). The exported page goes into the students'
+public repository (`companion.repo`) under `companion/UNN/`, mirrored (a file the export no longer
+has is removed), and GitHub Pages serves it at `https://<owner>.github.io/<name>/companion/UNN/`.
+Through GitHub's `gh`, signed in by the teacher, from a clone in `exports/site/`. **It refuses, in
+code**: a clone that would enter the course's git, a private repository, one the teacher cannot push
+to, a file over GitHub's 100 MB, and a repository that is not there unless `--create` (the teacher's
+word). Never the NotebookLM sources. It turns on Pages when it is off, if the sign-in may.
+
+**The flow** — `/class-kit:build-companion N`: (0) once per course, the students' repository, the
+server — the plugin's own proposed, or the teacher's analysed with `server check` and recommended on —
+and the agent's address; (0a) on the teacher's yes, `server deploy`, its settings recorded;
 (1) the `companion-designer` drafts each part and proposes, per video, one of four ways — the teacher
 records it, one on YouTube (found and opened by the `topic-researcher`), one the teacher has, or one
 made in NotebookLM from a brief; (2) the videos are got, `companion.md` is written and validated;
 (3) the page is exported, the `course-critic` reviews the companion, the teacher goes through it in a
-browser; (4) the teacher approves. The standard is the `designing-companion-pages` skill.
+browser; (4) the teacher approves; (5) on the teacher's word, asked each time, `publish-companion`.
+The standard is the `designing-companion-pages` skill.
 
 **Stages.** 1 — this section. 2 — interactive games, written as code for each one (the teacher's
 choice over templates). 3 — the students' repository: the plugin builds the Companion Agent once per
@@ -1934,7 +1959,9 @@ every publication asked first. `site_url` and `agent_repo_url` then name one rep
 logs are stage 3 too (Q-047), and the server: the plugin proposes a Cloudflare one (a Worker and a
 D1 database on the teacher's free account, deployed with the teacher's consent, asked first); a
 teacher with another server describes it, and the plugin analyses it against the contract,
-recommends, and works on the teacher's choice.
+recommends, and works on the teacher's choice. **Built:** the server and the companion pages'
+publication (above). **Not yet:** the Companion Agent in the repository, the homeworks and sessions
+published there, the agent's logs.
 
 ## 9. Known weaknesses and open risks
 

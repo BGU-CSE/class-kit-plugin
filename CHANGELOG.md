@@ -12,8 +12,14 @@ One entry per release: what changed for a teacher, and what they must do, if any
   on YouTube, one you have, or one you make in NotebookLM from a source Claude writes. The page is
   checked against each session's minutes, reviewed by a critic, and exported as a folder that runs in
   any browser, with a light and dark switch. Likes, ratings and comments appear once you give the
-  course a server's address. Video files stay in `course/companion/media/`, out of git. Games and
-  publishing to GitHub Pages come later.
+  course a server's address. Video files stay in `course/companion/media/`, out of git. Games come
+  later.
+- **The companion's server and publishing.** `/class-kit:build-companion` now proposes a server for
+  the likes, ratings and comments — the plugin's own, on your own free Cloudflare account, set up for
+  you once you have created the account and signed in (it needs Node.js 22 or newer) — or checks the
+  one you already have against what the page sends, and recommends. When you say so, it publishes
+  the page to your students' public GitHub repository and turns on GitHub Pages (it needs `gh`, signed
+  in). Each deployment and each publication is asked first.
 
 ## 0.4.0 — 2026-12-10
 

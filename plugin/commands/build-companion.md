@@ -1,5 +1,5 @@
 ---
-description: Build a built unit's Home Session Companion — the student-facing page of its home study, where each Guiding Question is taught by a video, a short text or a prompt for the Companion Agent — with the teacher, step by step, then export it as a web page
+description: Build a built unit's Home Session Companion — the student-facing page of its home study, where each Guiding Question is taught by a video, a short text or a prompt for the Companion Agent — with the teacher, step by step; set up its server (the plugin's own on Cloudflare, or the teacher's), export it as a web page, and publish it to the students' GitHub repository
 argument-hint: "<unit number> [optional: what to change, or what to focus on]"
 ---
 
@@ -11,8 +11,10 @@ where in the book to read more. `classkit export-companion` makes it a web page 
 
 **How this command behaves.** In steps, as `/class-kit:build-unit` does: say what you are about to
 do, do only that, show the result, and **wait for the teacher** before the next. The agents return
-text; only `classkit write`, `classkit add-media` and `classkit export-companion` touch the disk, and
-none replaces a file without the teacher's OK (`--overwrite`). Every approved step is logged.
+text; only `classkit write`, `classkit add-media` and `classkit export-companion` touch the course, and
+none replaces a file without the teacher's OK (`--overwrite`). `classkit server deploy` and `classkit
+publish-companion` act outside it — on the teacher's Cloudflare account and GitHub repository — and
+run only on the teacher's yes, asked each time. Every approved step is logged.
 
 **Load the `class-kit:designing-companion-pages` and `class-kit:estimating-study-time` skills**
 before step 1's gate: the designer drafts to them, and you apply the teacher's corrections to the
@@ -20,7 +22,7 @@ same standard.
 
 ---
 
-## Step 0 — Where the unit stands, and the addresses.
+## Step 0 — Where the unit stands; the repository, the server and the agent.
 
 ```bash
 classkit status
@@ -36,15 +38,34 @@ Show it, then read `course/course.yaml`, the methodology file `status` names, th
 - **The unit has a companion already:** this run is a **revision** of what the teacher wants
   changed; rebuilding it only on their explicit word, and still through the diff.
 
-**The addresses** — `course.yaml` `companion`, asked **once per course** — when the block is not
-there. In one message, say what each is for and that each may be left empty for now:
+**The students' repository, the server and the agent** — `course.yaml` `companion`, settled **once
+per course** (when the block is not there, or the teacher asks to change it). In one message, say what
+each is for, that each may wait, and ask:
 
-1. **`site_url`** — where the pages will be published (a GitHub Pages address). Publishing comes in
-   a later version of the plugin; until then it is only recorded.
-2. **`agent_repo_url`** — the Companion Agent's public repository. Empty: the prompts say "your
+1. **The students' repository** (`repo`, as owner/name) — the public GitHub repository the pages are
+   published into, served by GitHub Pages (step 5); the Companion Agent, and the homeworks and study
+   sessions the teacher chooses, are to go there too. Ask whether they have one — its owner/name — or
+   want the plugin to create it at the first publication, with their GitHub sign-in. It must be
+   public; the plugin needs push access to it, and admin to turn on Pages.
+2. **The server** (`api_url`) — it receives the likes, ratings and comments. **Propose the plugin's
+   own**: a Cloudflare Worker and database on the teacher's own free Cloudflare account — no card, no
+   bill (on the free plan, too much traffic stops it until the next day; nothing is charged), and the
+   comments readable only by them, in Cloudflare's dashboard. It needs a Cloudflare account they create
+   themselves, Node.js 22 or newer on this computer, and their OK to deploy. Ask, too, whether only
+   their pages' site may send — the repository's `https://<owner>.github.io`, the default — or any
+   site; say the filter keeps other sites' pages out, not a determined sender, and that a page opened
+   from a file then cannot send.
+   **The teacher has another server:** ask its address and what it is — who runs it, where its data is
+   kept, who can read it, its limits and cost. Run `classkit server check <address> --origin <site>`
+   (it sends test likes, course `classkit-check`) and **analyse it against the contract**: `POST
+   <api_url>/v1/feedback`, a JSON body sent as `text/plain`; answered 2xx with
+   `Access-Control-Allow-Origin` set to `*` or the pages' site; wrong values refused; comments kept
+   from the public; not paused when idle (a free Supabase project pauses after a week); its cost; and
+   student data kept where the university allows. Say what fails or is missing and how it compares
+   with Cloudflare's, **recommend** one, and do what the teacher decides.
+   Empty: the page shows no likes, ratings or comments.
+3. **`agent_repo_url`** — the Companion Agent's public repository. Empty: the prompts say "your
    Companion Agent" without a link.
-3. **`api_url`** — the server that receives likes, ratings and comments (and later the agent's logs).
-   **Empty: the page shows none of them** — nothing is sent anywhere.
 
 **No Companion Agent yet** (`agent_repo_url` empty — now, or in a block written earlier): say so,
 and that the page will then tell students to paste its prompts into any AI assistant (Claude,
@@ -52,14 +73,32 @@ ChatGPT, Gemini). Ask whether to keep prompts on those terms, or to leave them o
 exists — and, when the block is already there with no agent, whether it exists now (then record its
 address the same way). Pass the answer to the designer in step 1.
 
-Also ask who will create the repository and turn on GitHub Pages when publishing comes — the
-plugin, with their GitHub sign-in (`gh`), or they themselves, giving the address — and say that
-either way the plugin will need permission to push to it. Record the answer in the log.
-
-Show `classkit write course/course.yaml --diff` with the block added, write it with `--overwrite` on
-the teacher's OK, and log it (`--changed "companion: site …, agent …, api none yet"`).
+Show `classkit write course/course.yaml --diff` with the block — `repo` and `agent_repo_url` as
+given, and for another server its `api_url` and `server: {provider: other}` — write it with
+`--overwrite` on the teacher's OK, and log it (`--changed "companion: repo …, server …, agent none
+yet"`).
 
 **Wait for the teacher's answer.** Nothing else happens in this turn.
+
+### Step 0a — the plugin's server, on the teacher's yes. (One check at a time; wait where it says.)
+
+1. `node --version` — missing, or older than 22: ask them to install Node.js (the LTS from
+   https://nodejs.org), then reopen Claude Code and run the command again. Stop here.
+2. `npx --yes wrangler@4 whoami` — not signed in: if they have no Cloudflare account, they create one
+   at https://dash.cloudflare.com/sign-up — never you. Then run `npx --yes wrangler@4 login` yourself:
+   a browser opens and **they** click *Allow*. Wait for it to finish.
+3. `classkit server deploy` — add `--any-origin` if they chose any site, and `--account-id` if it
+   says the sign-in has several accounts (ask which). It keeps an existing database, creates the
+   table if missing, deploys the Worker, checks it against the contract, and prints the block to
+   record. A *FAIL* in its check: show it, and do not record the address.
+4. Record what it printed under `companion` — `classkit write course/course.yaml --diff`, then
+   `--overwrite` on the OK — and log it (`--changed "companion server: Cloudflare Worker <name> at
+   <url>, pages from <site>"`).
+5. Tell them where the comments are: Cloudflare's dashboard → Storage & databases → D1 → the
+   database → *Console*, `SELECT * FROM feedback;`. Rows with course `classkit-check` are the check's.
+
+Running `deploy` again later is safe: it updates the Worker and keeps the data. When the server is
+recorded — or the teacher chose to do without one for now — go on to step 1.
 
 ## Step 1 — What teaches each Guiding Question.
 
@@ -163,7 +202,8 @@ finds — every finding, with what you would change. Apply what the teacher acce
 
 Tell the teacher to **open `exports/companion/U03/index.html`** in their browser and go through it
 as a student: the sessions, the light and dark switch, a question on a video. Opened from a file, a
-YouTube video shows as a link — it plays in the page once the page is on the web. **Wait** for their
+YouTube video shows as a link — it plays in the page once the page is on the web — and, when the
+server allows only the pages' site, a like is refused: both work once it is published (step 5). **Wait** for their
 corrections; each round is a revision (below).
 
 ## Step 4 — Approval, when the teacher says so.
@@ -177,11 +217,33 @@ classkit approve companion 3 --why "<in a line: what was approved, and what is k
 
 It records `approved: {date, hash}` in `companion.md` and logs it.
 
-- **Publishing.** The page is a folder — `exports/companion/U03/` — that runs on any web host. The
-  plugin will publish it to GitHub Pages in a later version; until then the teacher may put it on any
-  site, or share the folder.
+- **Publishing** is step 5: say so, and ask whether to publish now.
 - **Likes, ratings and comments** appear once `course.yaml` names a server (`companion.api_url`) and
   the page is exported again.
+
+## Step 5 — Publishing, when the teacher says so. (Every time: ask first.)
+
+Publishing is public, and git keeps every version. **Ask each time**, saying what goes — the page and
+its video files, with their total size — where (`companion.repo`, and the page's address
+`https://<owner>.github.io/<name>/companion/UNN/`), and that a published file stays in the
+repository's history after it is removed. An unapproved companion is published only on the teacher's
+explicit word (say it is unapproved).
+
+1. **Export it again** if `course.yaml` changed since the last export (the server's address above
+   all): `classkit export-companion N --overwrite`, on the teacher's OK.
+2. `gh auth status` — not signed in: ask the teacher to run, in a terminal (or typed after `!` here),
+   `gh auth login --hostname github.com --git-protocol https --web`; it shows a code and opens GitHub,
+   where they enter it. Never type a code or a password for them.
+3. `classkit publish-companion N` — add `--create` only when the teacher chose to have the plugin
+   create the repository and agreed now. It refuses when `exports/` is not kept out of git (add
+   `/exports/` to `.git/info/exclude`, as in step 3), when the repository is private or not theirs to
+   push to, and when a file is over GitHub's 100 MB. It publishes from a clone in `exports/site/`,
+   turns on GitHub Pages if it is off, and prints the page's address.
+4. Record `repo` and `site_url` if it says to (diff, `--overwrite` on the OK), and log
+   (`--changed "U03 companion published at <address>"`).
+5. Tell the teacher to open the address in a minute or two — Pages takes that long — and send a like
+   from it; it should appear in the database's console (step 0a). If the server allows only one site
+   and the pages are on another, deploy again with `--origin <that site>`.
 
 ## Revision — as many rounds as the teacher wants.
 

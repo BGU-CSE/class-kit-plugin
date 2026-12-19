@@ -1921,8 +1921,8 @@ forms were made needs new forms. A unit's quiz grows to six items for the teache
 built before this has no `quiz_group`, so the rules warn there until its quiz is rebuilt.
 
 ## D-057 — The Home Session Companion: a page that teaches each Guiding Question
-**Date:** 2026-12-17 · **Status:** stage 1 implemented, open to review · sources: a design meeting;
-`PLUGIN-LOG.md` session 30
+**Date:** 2026-12-17 · **Status:** stage 1 implemented; stage 3's server and publishing implemented
+(2026-12-19); open to review · sources: a design meeting; `PLUGIN-LOG.md` sessions 30–31
 
 A unit's study sessions say *where* each Guiding Question's answer is found — a slide, a page of the
 book. Students were asked to follow that alone, and a design meeting asked for a page that teaches
@@ -1968,6 +1968,9 @@ students to rate it. Decided:
    creates; the plugin signs in with the teacher's consent and deploys it, asking first. A teacher
    who has another server describes it; the plugin analyses it against the contract, recommends, and
    works on the teacher's choice. The contract stays open: whatever server, only `api_url` changes.
+   **Built (session 31):** the server (`classkit server deploy`, `check`) and the pages'
+   publication (`classkit publish-companion`); the agent in the repository, the homeworks and
+   sessions published there, and the agent's logs are still to come.
 
 **Costs, accepted.** A companion's text, prompts and questions replace the book for the student, so
 their correctness matters more than a locator's: the critic checks them against `rests_on`, and the
