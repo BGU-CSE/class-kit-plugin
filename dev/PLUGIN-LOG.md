@@ -1797,3 +1797,15 @@ tested from its top branch, with the local marketplace following the clone's che
   course, as the students' public repository, and the companion pages, the homeworks and, if the
   teacher wants, the study sessions are published into it — never an answer, a key, or instructor or
   private material. Records only; the `companion` block's fields are left as they are until stage 3.
+
+## Session 31 — 2026-12-19
+
+- **A trial server for the companion's feedback**, set up by hand outside the repository: a
+  Cloudflare Worker and a D1 database (one row per like, rating or comment) on a free account. The
+  contract of §8.11 was tested from another site: a like, a rating and a comment stored, a wrong value
+  refused. R2 was not used: enabling it asks for a payment card, and a file of counters loses votes
+  sent at the same time. The Worker's code is kept outside the repository until stage 3.
+- **Stage 3's server** (D-057, spec §8.11, the ledger): the plugin proposes a Cloudflare server and
+  deploys it on the teacher's own account, asking first; a teacher with another server has it
+  analysed against the contract, gets a recommendation, and decides. The contract stays open.
+  Records only.

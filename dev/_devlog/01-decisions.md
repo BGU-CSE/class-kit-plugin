@@ -1963,7 +1963,11 @@ students to rate it. Decided:
    way the plugin needs push access, and every publication asks first. `site_url` and
    `agent_repo_url` then name one repository; whether `course.yaml` keeps both fields is decided
    then. Stage 3 also has the agent's logs, whose content is Q-047. Until the agent exists, a page's
-   prompts tell students to use any AI assistant.
+   prompts tell students to use any AI assistant. **The server, too:** the plugin proposes a
+   Cloudflare one — a Worker and a D1 database on the teacher's free account, which the teacher
+   creates; the plugin signs in with the teacher's consent and deploys it, asking first. A teacher
+   who has another server describes it; the plugin analyses it against the contract, recommends, and
+   works on the teacher's choice. The contract stays open: whatever server, only `api_url` changes.
 
 **Costs, accepted.** A companion's text, prompts and questions replace the book for the student, so
 their correctness matters more than a locator's: the critic checks them against `rests_on`, and the
@@ -1974,4 +1978,6 @@ one must each be tested, and may break mid-semester. The feedback contract is fi
 exists. Student comments, and later logs, are student data: the teacher must tell students what is
 collected, and may need the university's agreement. The students' repository is public and keeps
 its history: a file published by mistake stays readable after it is deleted, so the export, not the
-teacher's care, must keep answers and private material out.
+teacher's care, must keep answers and private material out. A server the plugin deploys needs
+Node.js (for Cloudflare's `wrangler`), which the plugin did not need before, and ties a part of the
+plugin to one vendor's tools, to be kept working when they change.

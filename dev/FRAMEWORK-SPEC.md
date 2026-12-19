@@ -1913,7 +1913,7 @@ paste it into any AI assistant, and `/build-companion` asks the teacher whether 
 `<api_url>/v1/feedback`, body JSON sent as `text/plain` (so no preflight), fields `v` (1), `course`
 (its code, else its title), `unit`, `session`, `goal`, `kind` (`vote` / `rating` / `comment`), `value`,
 `text`, `client` (a random id kept in the student's browser — not a person) and `at` (ISO time). The
-server is not part of the plugin; any that accepts this will do. The Companion Agent's logs are
+contract is open: any server that accepts this will do (stage 3 adds a ready one). The Companion Agent's logs are
 stage 3, their content Q-047.
 
 **The flow** — `/class-kit:build-companion N`: (0) the addresses, once per course, each may be empty;
@@ -1931,7 +1931,10 @@ Only what is exported for students: never an answer or a key (HW-D35), never ins
 material (D-040), a session's locators turned into references a student can read. The repository is
 made by the plugin with the teacher's GitHub sign-in, or by the teacher; push access either way;
 every publication asked first. `site_url` and `agent_repo_url` then name one repository. The agent's
-logs are stage 3 too (Q-047).
+logs are stage 3 too (Q-047), and the server: the plugin proposes a Cloudflare one (a Worker and a
+D1 database on the teacher's free account, deployed with the teacher's consent, asked first); a
+teacher with another server describes it, and the plugin analyses it against the contract,
+recommends, and works on the teacher's choice.
 
 ## 9. Known weaknesses and open risks
 
