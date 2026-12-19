@@ -1831,3 +1831,7 @@ tested from its top branch, with the local marketplace following the clone's che
   deploy` and a real `gh` publication — no Cloudflare or GitHub credentials here; they are the
   teacher's test (the ledger). A new Cloudflare account's first deployment registers its
   `workers.dev` subdomain; wrangler does it without asking when not interactive — not seen here.
+- **A teacher's server that keeps files**, not a database: `/build-companion`'s analysis now names
+  what `check` cannot see — one new line or file per entry (a rewritten count loses likes sent
+  together), a lasting disk (Workers, Vercel, Deno Deploy have none), the files outside what its web
+  server serves. Prompt only; no code.

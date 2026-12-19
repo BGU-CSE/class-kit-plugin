@@ -61,7 +61,11 @@ each is for, that each may wait, and ask:
    <api_url>/v1/feedback`, a JSON body sent as `text/plain`; answered 2xx with
    `Access-Control-Allow-Origin` set to `*` or the pages' site; wrong values refused; comments kept
    from the public; not paused when idle (a free Supabase project pauses after a week); its cost; and
-   student data kept where the university allows. Say what fails or is missing and how it compares
+   student data kept where the university allows. **A server that keeps files, not a database:** one
+   new line (or file) per like, rating or comment — never a count read, changed and written back,
+   which loses likes sent at the same moment; a machine with a lasting disk (Cloudflare Workers,
+   Vercel and Deno Deploy have none); and the files outside any folder its web server serves, or the
+   comments are public. `check` sees none of these: ask, or read its code. Say what fails or is missing and how it compares
    with Cloudflare's, **recommend** one, and do what the teacher decides.
    Empty: the page shows no likes, ratings or comments.
 3. **`agent_repo_url`** — the Companion Agent's public repository. Empty: the prompts say "your
