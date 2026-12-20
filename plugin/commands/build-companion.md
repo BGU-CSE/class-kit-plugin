@@ -49,7 +49,8 @@ Show it, then read `course/course.yaml`, the methodology file `status` names, th
   changed; rebuilding it only on their explicit word, and still through the diff.
 
 Ask only this. **Wait.** When `course.yaml` already has a `companion` block, 0.2–0.5 are settled:
-go to step 1 (asking only whether a Companion Agent exists now, when the block names none).
+go to step 1 (asking only whether the Companion Agent is in the students' repository now, when the
+block names none).
 
 ### 0.2 — The students' repository (`repo`, as owner/name). Once per course.
 
@@ -102,12 +103,15 @@ page shows no likes, ratings or comments). **Wait.**
 
 Running `deploy` again later is safe: it updates the Worker and keeps the data.
 
-### 0.4 — The Companion Agent (`agent_repo_url`). Once per course.
+### 0.4 — The Companion Agent's prompts. Once per course.
 
-Ask whether its public repository exists — its address. **No Companion Agent yet:** the page then
-tells students to paste its prompts into any AI assistant (Claude, ChatGPT, Gemini); ask whether to
-keep prompts on those terms, or to leave them out until the agent exists. **Wait.** Pass the answer to
-the designer in step 1.
+The Companion Agent goes into the **students' repository** (0.2; D-057) — there is no other
+repository to ask about. The plugin does not build it yet, so normally it is not there: say so,
+leave `agent_repo_url` empty (once the agent is in the repository, it is
+`https://github.com/<repo>`), and ask only whether the page should carry **prompts** students paste
+into any AI assistant (Claude, ChatGPT, Gemini) until it exists, or leave them out until then.
+**Wait.** Pass the answer to the designer in step 1. (Only a teacher with no students' repository who
+says they have an agent elsewhere gives its address.)
 
 ### 0.5 — Record the answers.
 

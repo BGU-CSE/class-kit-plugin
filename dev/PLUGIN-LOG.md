@@ -1854,3 +1854,15 @@ tested from its top branch, with the local marketplace following the clone's che
   Step 0 is now 0.1–0.5, one question per message in a fixed order, each waited for; an unanswered
   question is asked again, never taken as "later"; nothing runs in the background while a question is
   open; the answers are recorded together at 0.5. The command's opening rule says the same.
+- **Second desktop test, the server.** `classkit server deploy` deployed (Worker
+  `companion-371-1-0341` on the test account), but its check failed: Cloudflare's filter answered 403
+  `error code: 1010` — it refuses Python's default `User-Agent` (`Python-urllib/…`) before the
+  Worker sees the request. Confirmed from the teacher's machine: the same request with a
+  `classkit/<version>` name reached the Worker (which then refused the foreign site it was sent
+  from, as it should). `check` now names itself `classkit/<version> (+repository)`, and says when a
+  refusal is Cloudflare's 1010 rather than the server's. The local tests ran against `wrangler dev`
+  and a Python server, with no Cloudflare edge in front: they could not catch it.
+- **The same test asked for the Companion Agent's repository after the students' repository was
+  created** — two questions for what D-057 makes one repository. 0.4 now asks only whether the page
+  carries prompts until the agent is in the students' repository; `agent_repo_url` stays empty until
+  then.

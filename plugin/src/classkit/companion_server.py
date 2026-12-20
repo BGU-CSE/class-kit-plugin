@@ -35,7 +35,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .model import Course
-from .version import PLUGIN_ROOT
+from .version import PLUGIN_ROOT, running
 
 #: The plugin's Cloudflare server: the Worker's code and its table.
 SERVER_FILES = PLUGIN_ROOT / "servers" / "cloudflare"
@@ -51,6 +51,9 @@ CHECK_COURSE = "classkit-check"
 NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
 ORIGIN = re.compile(r"^https?://[^/\s]+$")
 WORKERS_DEV = re.compile(r"https://[A-Za-z0-9.-]+\.workers\.dev")
+#: How `check` names itself. Cloudflare's filter refuses Python's default (`Python-urllib/…`) with its
+#: error 1010 before a request reaches the Worker; a browser — a student's — is not refused.
+USER_AGENT = f"classkit/{running() or 'dev'} (+https://github.com/BGU-CSE/class-kit-plugin)"
 
 Runner = Callable[..., subprocess.CompletedProcess]
 
@@ -260,7 +263,7 @@ def _feedback(value) -> bytes:
 
 
 def _post(endpoint: str, body: bytes, origin: str | None, opener, timeout: float):
-    headers = {"Content-Type": "text/plain"}
+    headers = {"Content-Type": "text/plain", "User-Agent": USER_AGENT}
     if origin:
         headers["Origin"] = origin
     request = urllib.request.Request(endpoint, data=body, headers=headers, method="POST")
@@ -268,7 +271,11 @@ def _post(endpoint: str, body: bytes, origin: str | None, opener, timeout: float
         with opener(request, timeout=timeout) as response:
             return response.status, {k.lower(): v for k, v in response.headers.items()}, ""
     except urllib.error.HTTPError as exc:
-        return exc.code, {k.lower(): v for k, v in (exc.headers or {}).items()}, ""
+        try:
+            said = exc.read(300).decode("utf-8", "replace").strip()
+        except OSError:
+            said = ""
+        return exc.code, {k.lower(): v for k, v in (exc.headers or {}).items()}, said
     except (urllib.error.URLError, OSError, ValueError) as exc:
         return None, {}, str(getattr(exc, "reason", exc))
 
@@ -288,8 +295,10 @@ def check(api_url: str, *, origin: str | None = None, opener=urllib.request.urlo
     findings: list[Finding] = []
     if status is None:
         return [Finding(False, f"no answer from {endpoint}: {error}")]
-    findings.append(Finding(200 <= status < 300, f"a like sent as the page sends it: HTTP {status}"
-                                                 + ("" if 200 <= status < 300 else " — not accepted")))
+    refused = "" if 200 <= status < 300 else f" — not accepted ({error.splitlines()[0][:120]})" if error else " — not accepted"
+    if "1010" in error:
+        refused += "; Cloudflare's filter refused it before it reached the server, not the server itself"
+    findings.append(Finding(200 <= status < 300, f"a like sent as the page sends it: HTTP {status}{refused}"))
     allow = headers.get("access-control-allow-origin")
     asked = origin or "any site"
     if allow == "*" or (origin and allow == origin):

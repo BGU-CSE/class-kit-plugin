@@ -149,12 +149,14 @@ class Contract(BaseHTTPRequestHandler):
     cors = True
     validates = True
     received: list = []
+    agents: list = []
 
     def log_message(self, *args):
         pass
 
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        type(self).agents.append(self.headers.get("User-Agent", ""))
         if self.path != "/v1/feedback":
             self.send_response(404)
         elif self.validates and body.get("value") not in (1, -1):
@@ -169,7 +171,7 @@ class Contract(BaseHTTPRequestHandler):
 
 @pytest.fixture
 def server(request):
-    handler = type("Handler", (Contract,), dict(request.param, received=[]))
+    handler = type("Handler", (Contract,), dict(request.param, received=[], agents=[]))
     httpd = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{httpd.server_address[1]}", handler
@@ -185,6 +187,8 @@ def test_check_passes_a_server_that_keeps_the_contract(server, monkeypatch):
     assert any("wrong value is refused" in f.text for f in findings)
     assert handler.received[0]["course"] == companion_server.CHECK_COURSE
     assert handler.received[0]["kind"] == "vote" and handler.received[0]["v"] == 1
+    # Cloudflare refuses Python's default name (error 1010) before the Worker sees the request.
+    assert all(agent.startswith("classkit/") for agent in handler.agents)
 
 
 @pytest.mark.parametrize("server", [{"cors": False, "validates": False}], indirect=True)
@@ -233,3 +237,28 @@ def test_a_site_with_a_path_is_not_an_allowed_origin(course_root):
     validator = Validator(load_course(course_root, FRAMEWORK_ROOT), FRAMEWORK_ROOT)
     validator.run()
     assert [f for f in validator.ordered() if f.level == "error" and "course.yaml" in str(f)]
+
+
+class Filtered(BaseHTTPRequestHandler):
+    """What Cloudflare's filter answers a refused client: 403, `error code: 1010`."""
+
+    def log_message(self, *args):
+        pass
+
+    def do_POST(self):
+        self.rfile.read(int(self.headers["Content-Length"]))
+        self.send_response(403)
+        self.end_headers()
+        self.wfile.write(b"error code: 1010")
+
+
+def test_check_says_when_cloudflares_filter_refused_it(monkeypatch):
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1")
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), Filtered)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        findings = companion_server.check(f"http://127.0.0.1:{httpd.server_address[1]}")
+    finally:
+        httpd.shutdown()
+    assert findings[0].ok is False and "error code: 1010" in findings[0].text
+    assert "Cloudflare's filter refused it" in findings[0].text
