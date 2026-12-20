@@ -1875,3 +1875,7 @@ tested from its top branch, with the local marketplace following the clone's che
   (`core.md`), the reference skill and `/build-companion` say how to ask for it.
 - **The page's new look in the style of the Unit 1 design** was built and shown, then set aside at the
   teacher's word ("design later"); it is kept outside this branch, not committed.
+- **Each part opens with its Guiding Question, labelled ("Guiding question N"), and asks only
+  helpful or not, and a comment** — the 1–5 rating is gone from the page, at the teacher's word: one
+  question is answered more often than two, and they measure the same thing. The server and
+  `classkit feedback` still take and count ratings (old pages, and the open contract). D-057 notes it.

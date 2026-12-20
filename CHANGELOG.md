@@ -11,18 +11,19 @@ One entry per release: what changed for a teacher, and what they must do, if any
   and the book is only *Read more*. For each video you choose how to get it: you record it, one found
   on YouTube, one you have, or one you make in NotebookLM from a source Claude writes. The page is
   checked against each session's minutes, reviewed by a critic, and exported as a folder that runs in
-  any browser, with a light and dark switch. Likes, ratings and comments appear once you give the
+  any browser, with a light and dark switch. Helpful / not helpful and comments appear once you give the
   course a server's address. Video files stay in `course/companion/media/`, out of git. Games come
   later.
 - **The companion's server and publishing.** `/class-kit:build-companion` now proposes a server for
-  the likes, ratings and comments — the plugin's own, on your own free Cloudflare account, set up for
+  the likes and comments — the plugin's own, on your own free Cloudflare account, set up for
   you once you have created the account and signed in (it needs Node.js 22 or newer) — or checks the
   one you already have against what the page sends, and recommends. When you say so, it publishes
   the page to your students' public GitHub repository and turns on GitHub Pages (it needs `gh`, signed
   in). Each deployment and each publication is asked first. The plugin's server keeps one like and
   one rating per browser for each guiding question — clicking again changes it, never adds one — and
   every comment. To read what students sent, ask Claude for the feedback on a unit (`classkit feedback
-  N`): likes, ratings and comments, question by question, with your own Cloudflare sign-in.
+  N`): likes and comments, question by question, with your own Cloudflare sign-in. Each part of the
+  page now opens with its guiding question, labelled, and asks only whether it helped, and for a comment.
 
 ## 0.4.0 — 2026-12-10
 

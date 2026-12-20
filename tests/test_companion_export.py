@@ -288,3 +288,13 @@ def test_the_teacher_approves_a_companion(course_root):
     assert "Home Session Companion approved" in (course_root / "LOG.md").read_text(encoding="utf-8")
     assert approve.approve_companion(course_root, 1).already
     assert main(["approve", "companion", "--course", str(course_root)]) == 2
+
+
+def test_each_part_opens_with_its_guiding_question_and_asks_only_helpful_or_not(course_root):
+    set_server = course_root / "course.yaml"
+    set_server.write_text(set_server.read_text(encoding="utf-8")
+                          + "companion:\n  api_url: https://feedback.example.org\n", encoding="utf-8")
+    html = companion_export.page_html(companion_export.load_page(course(course_root), 1))
+    assert html.count('<header class="gq"><span class="label">Guiding question ') == html.count('class="part"')
+    assert "Guiding question 1" in html and "Guiding question 2" in html
+    assert 'class="vote"' in html and 'class="star"' not in html and "Rate it" not in html

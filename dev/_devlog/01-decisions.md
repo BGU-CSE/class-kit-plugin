@@ -1947,7 +1947,8 @@ students to rate it. Decided:
 5. **Feedback without a server yet.** A like, a rating and a comment at the end of each part — sent
    to `course.yaml` `companion.api_url` by a fixed contract (spec §8.11), so any server will do.
    Without a server the page shows none of it. The addresses (`site_url`, `agent_repo_url`,
-   `api_url`) are asked once per course. Students never configure anything.
+   `api_url`) are asked once per course. Students never configure anything. *(2026-12-20, at the teacher's word: the page asks only
+   helpful or not, and a comment — not a rating too; the contract keeps `rating`.)*
 6. **The page**: one session at a time, light and dark (the student's system setting first, then
    their choice), the videos' language when they come in two, a copy button for prompts. Nothing is
    loaded from elsewhere but the videos it links to.

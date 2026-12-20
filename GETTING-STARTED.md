@@ -337,7 +337,7 @@ one you already have, or one you make in NotebookLM from a source Claude writes.
 against each session's minutes, reviewed by a critic, and exported to `exports/companion/U03/` — a
 folder that runs in any browser, light or dark. The first time, Claude asks about three things, each
 of which may wait: your students' public GitHub repository, the server that receives students'
-likes, ratings and comments (without one, the page shows none of them), and the Companion Agent's
+likes and comments (without one, the page shows none of them), and the Companion Agent's
 repository. For the server it proposes its own, on your own free Cloudflare account — you create the
 account; it sets the server up, with Node.js 22 or newer installed — or checks the one you have and
 recommends. When you say so, it publishes the page to the students' repository with GitHub Pages

@@ -62,12 +62,12 @@ to turn on Pages. **Wait.**
 
 ### 0.3 — The server (`api_url`). Once per course.
 
-It receives the likes, ratings and comments. **Propose the plugin's own**: a Cloudflare Worker and
+It receives the likes and comments. **Propose the plugin's own**: a Cloudflare Worker and
 database on the teacher's own free Cloudflare account — no card, no bill (on the free plan, too much
 traffic stops it until the next day; nothing is charged), the comments readable only by them, in
 Cloudflare's dashboard. It needs a Cloudflare account they create themselves, Node.js 22 or newer on
 this computer, and their OK to deploy. Ask: the plugin's, **their own server**, or later (then the
-page shows no likes, ratings or comments). **Wait.**
+page shows no likes or comments). **Wait.**
 
 - **The plugin's:** ask whether only their pages' site may send — the repository's
   `https://<owner>.github.io`, the default — or any site; say the filter keeps other sites' pages
@@ -80,7 +80,7 @@ page shows no likes, ratings or comments). **Wait.**
   `Access-Control-Allow-Origin` set to `*` or the pages' site; wrong values refused; comments kept
   from the public; not paused when idle (a free Supabase project pauses after a week); its cost; and
   student data kept where the university allows. **A server that keeps files, not a database:** one
-  new line (or file) per like, rating or comment — never a count read, changed and written back,
+  new line (or file) per like or comment — never a count read, changed and written back,
   which loses likes sent at the same moment; a machine with a lasting disk (Cloudflare Workers,
   Vercel and Deno Deploy have none); and the files outside any folder its web server serves, or the
   comments are public. `check` sees none of these: ask, or read its code. Say what fails or is
@@ -99,7 +99,7 @@ page shows no likes, ratings or comments). **Wait.**
    table if missing, deploys the Worker, checks it against the contract, and prints the block to
    record. A *FAIL* in its check: show it, and do not record the address.
 4. Tell them how they will read what students send: ask in Claude Code ("show me the feedback on
-   unit 3"), which runs `classkit feedback 3` — likes, ratings and comments, question by question,
+   unit 3"), which runs `classkit feedback 3` — likes and comments, question by question,
    with their own Cloudflare sign-in; nothing is made public for it. Or Cloudflare's dashboard →
    Storage & databases → D1 → the database → *Console*, `SELECT * FROM feedback;` (rows with course
    `classkit-check` are the check's).
@@ -214,8 +214,8 @@ classkit export-companion 3            # add --notebooklm for the NotebookLM sou
 ```
 
 It writes `exports/companion/U03/` — `index.html` and the video files beside it — and reports the
-time per session, the videos still pending, each video file's real length, and whether likes,
-ratings and comments are shown. **Keep the exports out of git** as `/class-kit:export-quiz` does:
+time per session, the videos still pending, each video file's real length, and whether likes
+and comments are shown. **Keep the exports out of git** as `/class-kit:export-quiz` does:
 `git check-ignore -q exports/x`; if not ignored, add `/exports/` to `.git/info/exclude`. A file
 already there is refused: export again with `--overwrite` only on the teacher's OK.
 
@@ -241,7 +241,7 @@ classkit approve companion 3 --why "<in a line: what was approved, and what is k
 It records `approved: {date, hash}` in `companion.md` and logs it.
 
 - **Publishing** is step 5: say so, and ask whether to publish now.
-- **Likes, ratings and comments** appear once `course.yaml` names a server (`companion.api_url`) and
+- **Likes and comments** appear once `course.yaml` names a server (`companion.api_url`) and
   the page is exported again.
 
 ## Step 5 — Publishing, when the teacher says so. (Every time: ask first.)

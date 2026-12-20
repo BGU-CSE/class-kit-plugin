@@ -9,7 +9,8 @@ server and nothing loaded from elsewhere except the videos it links to.
 
 * **One session at a time**, in the order of the unit's study sessions, each part under its Guiding
   Question. A pending video (`pending: true`) is left out and reported.
-* **Feedback** — a like, a rating and a comment at the end of each part — only when `course.yaml`
+* **Each part opens with its Guiding Question**, labelled, so the student knows what it is for.
+* **Feedback** — helpful or not, and a comment, at the end of each part — only when `course.yaml`
   names a server (`companion.api_url`); otherwise the page has none of it. What is sent is the contract
   in spec §8.11, so any server that implements it will do.
 * **Light and dark**, switchable; it starts from the student's system setting and remembers the choice.
@@ -389,7 +390,7 @@ def render_item(item: dict, key: str, settings: dict) -> str:
     return ""
 
 
-def render_part(page: Page, session: Session, part: Part) -> str:
+def render_part(page: Page, session: Session, part: Part, number: int = 1) -> str:
     key = part.goal_id
     items = "".join(render_item(item, f"{key}-{n}", page.settings) for n, item in enumerate(part.items, 1))
     more = ("<div class=\"more\"><b>Read more</b><ul>" + "".join(f"<li>{esc(s)}</li>" for s in part.see_also)
@@ -398,14 +399,12 @@ def render_part(page: Page, session: Session, part: Part) -> str:
                 '<div class="row"><span>Was this part helpful?</span>'
                 '<button type="button" class="vote" data-value="1" aria-label="Helpful">Helpful</button>'
                 '<button type="button" class="vote" data-value="-1" aria-label="Not helpful">Not helpful</button>'
-                '</div><div class="row stars" role="group" aria-label="Rate this part from 1 to 5">'
-                '<span>Rate it</span>'
-                + "".join(f'<button type="button" class="star" data-value="{n}" aria-label="{n} of 5">★</button>'
-                          for n in range(1, 6))
-                + '</div><label class="comment">A comment for your teacher (only they read it)'
+                '</div><label class="comment">A comment for your teacher (only they read it)'
                 '<textarea rows="2"></textarea></label><button type="button" class="send">Send</button>'
                 '<p class="sent" aria-live="polite"></p></div>')
-    return (f'<article class="part" id="{esc(key)}"><h3>{esc(part.prompt)}</h3>{items}{more}{feedback}</article>')
+    question = (f'<header class="gq"><span class="label">Guiding question {number}</span>'
+                f'<h3>{esc(part.prompt)}</h3></header>')
+    return f'<article class="part" id="{esc(key)}">{question}{items}{more}{feedback}</article>'
 
 
 def page_html(page: Page) -> str:
@@ -427,7 +426,7 @@ def page_html(page: Page) -> str:
         panels.append(f'<section class="session" id="{esc(session.session_id)}" data-number="{session.number}" hidden>'
                       f'<header><p class="eyebrow">Session {session.number} of {len(page.sessions)}'
                       f'{" · " + esc(time) if time else ""}</p><h2>{esc(session.title)}</h2></header>'
-                      + "".join(render_part(page, session, p) for p in session.parts) + nav + "</section>")
+                      + "".join(render_part(page, session, p, n) for n, p in enumerate(session.parts, 1)) + nav + "</section>")
     languages = sorted({str(i.get("language")) for s in sessions for p in s.parts for i in p.items
                         if i.get("kind") == "video" and i.get("language")})
     language_switch = ""
@@ -499,6 +498,8 @@ h1{font-size:40px;line-height:1.1;margin:28px 0 8px}
 .eyebrow{margin:0;color:var(--accent);font-weight:600;font-size:15px}
 h2{font-size:30px;line-height:1.15;margin:4px 0 16px}
 .part{border:1px solid var(--line);border-radius:16px;padding:22px;margin:0 0 20px;display:flex;flex-direction:column;gap:16px}
+.gq{background:var(--soft);border-left:4px solid var(--accent);border-radius:10px;padding:14px 18px}
+.gq .label{display:block;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
 .part h3{margin:0;font-size:21px;line-height:1.3}
 .video figcaption{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-bottom:8px}
 .video figcaption span,.meta{color:var(--muted);font-size:14px}
@@ -523,7 +524,6 @@ border:1px solid var(--line);border-radius:8px;padding:12px;margin:8px 0}
 .feedback{border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}
 .feedback .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .feedback [aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.star{padding:0 10px;font-size:20px}
 .comment{display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--muted)}
 .comment textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
 .send{align-self:flex-start}.sent{margin:0;color:var(--muted);font-size:14px}
@@ -640,7 +640,7 @@ if (C.api_url) {
     const said = (ok) => { note.textContent = ok ? "Sent — thank you." : "Could not send it; try again later."; };
     const pick = (selector, value) => box.querySelectorAll(selector).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.value === value)));
     const keyOf = kind => "companion-" + kind + "-" + box.dataset.goal;
-    const votes = [["vote", ".vote"], ["rating", ".star"]];
+    const votes = [["vote", ".vote"]];
     votes.forEach(([kind, selector]) => {
       const saved = store.get(keyOf(kind));
       if (saved) pick(selector, saved);

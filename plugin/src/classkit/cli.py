@@ -368,7 +368,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     feedback_cmd = subcommands.add_parser(
         "feedback",
-        help="what students sent on a unit's companion page — likes, ratings and comments, question by "
+        help="what students sent on a unit's companion page — likes and comments, question by "
              "question — read from the plugin's server with the teacher's Cloudflare sign-in",
     )
     feedback_cmd.add_argument("unit", type=int, help="the unit's number")

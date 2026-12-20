@@ -1910,8 +1910,10 @@ instructor-only material, a video file outside `companion/media/`, a reference i
 links to the Companion Agent when `agent_repo_url` is set; without it the page tells students to
 paste it into any AI assistant, and `/build-companion` asks the teacher whether to keep prompts.
 
-**Feedback — the contract.** At the end of each part a like (`vote`, 1 or -1), a rating (`rating`,
-1–5) and a comment, shown only when `course.yaml` `companion.api_url` is set. Each is one `POST` to
+**Feedback — the contract.** At the end of each part, helpful or not (`vote`, 1 or -1) and a comment,
+shown only when `course.yaml` `companion.api_url` is set. (The contract keeps `rating`, 1–5, which the
+page no longer asks: one question is answered more often than two, 2026-12-20.) Each part opens
+with its Guiding Question, labelled. Each is one `POST` to
 `<api_url>/v1/feedback`, body JSON sent as `text/plain` (so no preflight), fields `v` (1), `course`
 (its code, else its title), `unit`, `session`, `goal`, `kind` (`vote` / `rating` / `comment`), `value`,
 `text`, `client` (a random id kept in the student's browser — not a person) and `at` (ISO time). The
