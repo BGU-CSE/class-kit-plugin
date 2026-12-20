@@ -59,7 +59,7 @@ responsible for the course. **Code verifies; agents judge; the teacher decides.*
 
 ## Status
 
-**Version 0.4.0. Core is being implemented.** Starting a course, ingesting materials, the syllabus,
+**Version 0.5.0. Core is being implemented.** Starting a course, ingesting materials, the syllabus,
 planning units, approvals, `classkit status` and `classkit doctor` are built and have been used on a
 real course. **Building a unit** — `/class-kit:build-unit`: its study sessions (guiding questions,
 where each answer is found, study times), its entry quiz and its class hour, step by step, approved

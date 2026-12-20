@@ -3,7 +3,7 @@
 One entry per release: what changed for a teacher, and what they must do, if anything. The version is
 `plugin/.claude-plugin/plugin.json`'s; a teacher sees an update offered at the start of a session.
 
-## Unreleased
+## 0.5.0 — 2026-12-20
 
 - **A Home Session Companion for a unit** — `/class-kit:build-companion N`, once the unit is built: the
   page students follow at home, session by session, where each guiding question is taught — a video

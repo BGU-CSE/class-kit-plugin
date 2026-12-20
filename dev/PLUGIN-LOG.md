@@ -1843,3 +1843,7 @@ tested from its top branch, with the local marketplace following the clone's che
   ratings, one; two comments, two; another browser or question, its own row; two likes sent at the
   same instant, one row. A browser that clears its storage, or another browser, votes again: this
   stops repeated clicks, not a determined voter (only a sign-in would).
+- **Version 0.5.0**, on `companion/stage-3`: `plugin.json`, the `CHANGELOG.md` entry (the companion,
+  its server and publishing), the status in `README.md`. Raised before the release because an install
+  that follows `dev` gets a new copy only when the version changes; as with 0.4.0, the version reaches
+  teachers on `main` when `dev` is merged into it.
