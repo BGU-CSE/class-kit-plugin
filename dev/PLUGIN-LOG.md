@@ -1866,3 +1866,12 @@ tested from its top branch, with the local marketplace following the clone's che
   created** — two questions for what D-057 makes one repository. 0.4 now asks only whether the page
   carries prompts until the agent is in the students' repository; `agent_repo_url` stays empty until
   then.
+- **The teacher's view of the feedback: `classkit feedback N`.** Asked for "an easy way for the teacher
+  to see the ratings". It reads the unit's rows with the teacher's own `wrangler` sign-in (`d1 execute
+  --remote --json`; course and unit filtered, so the check's `classkit-check` rows are left out),
+  counts likes, ratings and comments per Guiding Question, and names each by its words from
+  `companion.md`, session by session. Nothing is published for it: showing totals on the page was
+  discussed and set aside (public totals, ratings biased by those already shown). Rules
+  (`core.md`), the reference skill and `/build-companion` say how to ask for it.
+- **The page's new look in the style of the Unit 1 design** was built and shown, then set aside at the
+  teacher's word ("design later"); it is kept outside this branch, not committed.

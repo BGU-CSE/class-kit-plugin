@@ -1929,7 +1929,10 @@ the sites whose pages may send (`allowed_origins`; by default the students' repo
 `https://<owner>.github.io`; empty: any site — a filter for browsers, not against a forged request).
 The code stays in the plugin; only those settings are the course's. `check URL` tests any server
 against the contract — it sends test likes, course `classkit-check` — so a teacher's own server is
-analysed before it is chosen.
+analysed before it is chosen. **`classkit feedback N`** is the teacher's view: the unit's likes,
+ratings and comments read from the plugin's server with the teacher's own sign-in (`wrangler d1
+execute --remote`), counted per Guiding Question and named by its words. The Worker still answers no
+reading: nothing about the feedback is public.
 
 **Publishing — `classkit publish-companion N`** (stage 3). The exported page goes into the students'
 public repository (`companion.repo`) under `companion/UNN/`, mirrored (a file the export no longer

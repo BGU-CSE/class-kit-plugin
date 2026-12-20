@@ -596,6 +596,7 @@ and commits: `PLUGIN-LOG.md`, `reviews/plugin-spike.md`.
 | ⬜ | — | stage 2: interactive games, written as code for each one |
 | ✅ | `servers/cloudflare/`, `src/classkit/companion_server.py`, `src/classkit/cli.py`, `tests/test_companion_server.py` | stage 3, the server: `classkit server deploy` (the plugin's Cloudflare Worker and D1 database on the teacher's account, `wrangler` through npx) and `classkit server check` (any server against the contract); `course.yaml` `companion.server` |
 | ✅ | `src/classkit/companion_publish.py`, `src/classkit/cli.py`, `tests/test_companion_publish.py`, `commands/build-companion.md` | stage 3, publishing: `classkit publish-companion N` into the students' repository (`companion.repo`), GitHub Pages turned on; the command's steps 0a and 5 |
+| ✅ | `src/classkit/companion_server.py`, `src/classkit/cli.py`, `tests/test_companion_server.py` | stage 3, reading the feedback: `classkit feedback N`, per Guiding Question, with the teacher's Cloudflare sign-in; nothing public |
 | ⬜ | — | stage 3, the rest: the Companion Agent built into the students' repository; homeworks and, if the teacher wants, study sessions published there; the agent's logs (Q-047) |
 | ⬜ | — | stage 3 run by a teacher: a real Cloudflare deployment and a real publication from the desktop app |
 | ⬜ | — | a teacher's test of stage 1 on a real unit, in the desktop app |

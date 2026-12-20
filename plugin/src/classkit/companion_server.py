@@ -325,3 +325,77 @@ def check(api_url: str, *, origin: str | None = None, opener=urllib.request.urlo
     findings.append(Finding(None, f"test likes were sent with course {CHECK_COURSE!r}: a stored one is "
                                   "not a student's"))
     return findings
+
+
+# -- reading the feedback: the teacher's view (`classkit feedback N`) -------------------------------
+
+@dataclass
+class GoalFeedback:
+    """What students sent about one Guiding Question's part."""
+    goal: str
+    helpful: int = 0
+    not_helpful: int = 0
+    ratings: list[int] = field(default_factory=list)
+    comments: list[tuple[str, str]] = field(default_factory=list)      # (when, text)
+
+    @property
+    def average(self) -> float | None:
+        return sum(self.ratings) / len(self.ratings) if self.ratings else None
+
+
+@dataclass
+class Feedback:
+    unit: str
+    goals: dict[str, GoalFeedback]
+    browsers: int
+
+
+def _sql_text(value: str) -> str:
+    return "'" + str(value).replace("'", "''") + "'"
+
+
+def course_name(course: Course) -> str:
+    """The `course` a page sends with its feedback: the course's code, else its title."""
+    return str(course.config.get("code") or course.config.get("title") or "Course")
+
+
+def read_feedback(course: Course, unit_id: str, *, runner: Runner = run) -> Feedback:
+    """The unit's feedback, read from the plugin's server with the teacher's own Cloudflare sign-in.
+    Nothing is published for it: the Worker still answers no reading (D-057)."""
+    server = course.companion_server
+    if server.get("provider") == "other":
+        raise ServerError("this course's server is the teacher's own (course.yaml companion.server): its "
+                          "feedback is read where that server keeps it.")
+    name = str(server.get("name") or "")
+    if server.get("provider") != "cloudflare" or not name:
+        raise ServerError("this course has no server set up by the plugin (course.yaml companion.server): "
+                          "`classkit server deploy` sets one up.")
+    require_node(runner)
+    with tempfile.TemporaryDirectory(prefix="classkit-server-", ignore_cleanup_errors=True) as tmp:
+        work = Path(tmp)
+        account = pick_account(accounts(runner, work), str(server.get("account_id") or ""))
+        (work / "wrangler.toml").write_text(config_text(name, account, []), encoding="utf-8")
+        database_id = str(server.get("database_id") or "") or find_database(runner, work, name)
+        if not database_id:
+            raise ServerError(f"the database {name} is not on this Cloudflare account.")
+        (work / "wrangler.toml").write_text(config_text(name, account, [], database_id), encoding="utf-8")
+        sql = ("SELECT goal, kind, value, text, client, at FROM feedback "
+               f"WHERE course = {_sql_text(course_name(course))} AND unit = {_sql_text(unit_id)} ORDER BY at")
+        result = _wrangler(runner, work, "d1", "execute", name, "--remote", "--json", "--command", sql,
+                           what="reading the feedback")
+    try:
+        rows = _json_in(result.stdout or "", "[", "]")[0].get("results") or []
+    except (ValueError, IndexError, AttributeError) as exc:
+        raise ServerError(f"could not read wrangler's answer:\n{_tail(result)}") from exc
+    goals: dict[str, GoalFeedback] = {}
+    for row in rows:
+        goal = goals.setdefault(str(row.get("goal")), GoalFeedback(str(row.get("goal"))))
+        kind, value = row.get("kind"), row.get("value")
+        if kind == "vote" and value in (1, -1):
+            goal.helpful += value == 1
+            goal.not_helpful += value == -1
+        elif kind == "rating" and isinstance(value, int) and 1 <= value <= 5:
+            goal.ratings.append(value)
+        elif kind == "comment" and row.get("text"):
+            goal.comments.append((str(row.get("at") or "")[:10], str(row["text"])))
+    return Feedback(unit_id, goals, len({row.get("client") for row in rows}))

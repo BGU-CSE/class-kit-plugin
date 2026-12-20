@@ -116,7 +116,7 @@ plugin/                    everything a teacher receives (FRAMEWORK-SPEC §8.10)
     status.py              `classkit status`: read-only overview (D-043, D-046)
     quiz_export.py         `classkit export-quiz`: the entry quiz's forms script and slides (D-056)
     companion_export.py    `classkit export-companion`, `add-media`: the Home Session Companion's page (D-057)
-    companion_server.py    `classkit server deploy | check`: the companion's server — the plugin's on Cloudflare, or any (D-057)
+    companion_server.py    `classkit server deploy | check`, `classkit feedback`: the companion's server — the plugin's on Cloudflare, or any (D-057)
     companion_publish.py   `classkit publish-companion`: the page into the students' repository, GitHub Pages (D-057)
     doctor.py              `classkit doctor`: this machine's copy — private files, .gitignore, deps (D-040)
     validate.py            schema layer + semantic rules; validate_homework.py, the homework rules

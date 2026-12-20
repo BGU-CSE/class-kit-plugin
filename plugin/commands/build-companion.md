@@ -98,8 +98,11 @@ page shows no likes, ratings or comments). **Wait.**
    says the sign-in has several accounts (ask which). It keeps an existing database, creates the
    table if missing, deploys the Worker, checks it against the contract, and prints the block to
    record. A *FAIL* in its check: show it, and do not record the address.
-4. Tell them where the comments are: Cloudflare's dashboard → Storage & databases → D1 → the
-   database → *Console*, `SELECT * FROM feedback;`. Rows with course `classkit-check` are the check's.
+4. Tell them how they will read what students send: ask in Claude Code ("show me the feedback on
+   unit 3"), which runs `classkit feedback 3` — likes, ratings and comments, question by question,
+   with their own Cloudflare sign-in; nothing is made public for it. Or Cloudflare's dashboard →
+   Storage & databases → D1 → the database → *Console*, `SELECT * FROM feedback;` (rows with course
+   `classkit-check` are the check's).
 
 Running `deploy` again later is safe: it updates the Worker and keeps the data.
 
@@ -262,7 +265,7 @@ explicit word (say it is unapproved).
 4. Record `repo` and `site_url` if it says to (diff, `--overwrite` on the OK), and log
    (`--changed "U03 companion published at <address>"`).
 5. Tell the teacher to open the address in a minute or two — Pages takes that long — and send a like
-   from it; it should appear in the database's console (step 0a). If the server allows only one site
+   from it; `classkit feedback N` should then show it. If the server allows only one site
    and the pages are on another, deploy again with `--origin <that site>`.
 
 ## Revision — as many rounds as the teacher wants.

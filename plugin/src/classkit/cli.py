@@ -366,6 +366,14 @@ def build_parser() -> argparse.ArgumentParser:
     check_cmd.add_argument("--origin", help="the site the pages are served from (default: from the course)")
     check_cmd.add_argument("--course", help="course directory (default: search upward)")
 
+    feedback_cmd = subcommands.add_parser(
+        "feedback",
+        help="what students sent on a unit's companion page — likes, ratings and comments, question by "
+             "question — read from the plugin's server with the teacher's Cloudflare sign-in",
+    )
+    feedback_cmd.add_argument("unit", type=int, help="the unit's number")
+    feedback_cmd.add_argument("--course", help="course directory (default: search upward)")
+
     publish_cmd = subcommands.add_parser(
         "publish-companion",
         help="publish a unit's exported companion page to the students' GitHub repository, served by "
@@ -871,6 +879,60 @@ def run_server(args) -> int:
     return 0 if good else 3
 
 
+def _short(text: str, width: int = 96) -> str:
+    text = " ".join(str(text).split())
+    return text if len(text) <= width else text[:width - 1].rstrip() + "…"
+
+
+def run_feedback(args) -> int:
+    course = _course(args)
+    try:
+        page = companion_export.load_page(course, args.unit)
+        unit_id, title, sessions = page.unit_id, page.title, page.sessions
+    except companion_export.ExportError:
+        unit_id, title, sessions = f"U{args.unit:02d}", "", []
+    try:
+        feedback = companion_server.read_feedback(course, unit_id)
+    except companion_server.ServerError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    print(f"Feedback on unit {args.unit}{', ' + title if title else ''} — from {feedback.browsers} "
+          f"browser{'' if feedback.browsers == 1 else 's'} (one like and one rating each, per question):")
+
+    def show(goal_id: str, label: str) -> None:
+        got = feedback.goals.get(goal_id)
+        print(f"\n  {label}  ({goal_id})")
+        if not got:
+            print("     nothing yet")
+            return
+        line = []
+        if got.helpful or got.not_helpful:
+            line.append(f"helpful {got.helpful} · not helpful {got.not_helpful}")
+        if got.ratings:
+            line.append(f"rated {got.average:.1f} of 5 by {len(got.ratings)}")
+        if line:
+            print("     " + " · ".join(line))
+        for when, text in got.comments:
+            print(f"     “{_short(text, 400)}” ({when})")
+
+    seen = set()
+    for session in sessions:
+        if not session.parts:
+            continue
+        print(f"\nSession {session.number} · {session.title}")
+        for number, part in enumerate(session.parts, 1):
+            show(part.goal_id, f"Q{number} {_short(part.prompt)}")
+            seen.add(part.goal_id)
+    others = sorted(set(feedback.goals) - seen)
+    if others:
+        print("\nOn questions no longer on the page:")
+        for goal_id in others:
+            show(goal_id, goal_id)
+    if not feedback.goals:
+        print("\nNo likes, ratings or comments yet.")
+    return 0
+
+
 def run_publish_companion(args) -> int:
     course = _course(args)
     try:
@@ -938,6 +1000,8 @@ def main(argv: list[str] | None = None) -> int:
             return run_server(args)
         if args.command == "publish-companion":
             return run_publish_companion(args)
+        if args.command == "feedback":
+            return run_feedback(args)
         framework_root = find_framework_root()
         if args.command == "validate":
             return run_validate(args, framework_root)

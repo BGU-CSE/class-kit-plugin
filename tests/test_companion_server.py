@@ -51,6 +51,7 @@ class Wrangler:
         self.databases = [{"name": name, "uuid": DB_ID} for name in databases]
         self.commands: list[list[str]] = []
         self.configs: list[str] = []
+        self.rows: list[dict] = []
 
     def __call__(self, command, *, cwd=None, timeout=None):
         self.commands.append(list(command))
@@ -69,6 +70,11 @@ class Wrangler:
         if args[:2] == ["d1", "create"]:
             self.databases.append({"name": args[2], "uuid": DB_ID})
             return done("✅ Successfully created DB")
+        if args[:2] == ["d1", "execute"] and "--command" in args:
+            assert "--remote" in args and "--json" in args
+            sql = args[args.index("--command") + 1]
+            rows = [r for r in self.rows if f"course = '{r['course']}'" in sql and f"unit = '{r['unit']}'" in sql]
+            return done(json.dumps([{"results": rows, "success": True}]))
         if args[:2] == ["d1", "execute"]:
             assert (Path(cwd) / "schema.sql").is_file() and "--remote" in args
             return done("🚣 1 command executed successfully.")
@@ -262,3 +268,68 @@ def test_check_says_when_cloudflares_filter_refused_it(monkeypatch):
         httpd.shutdown()
     assert findings[0].ok is False and "error code: 1010" in findings[0].text
     assert "Cloudflare's filter refused it" in findings[0].text
+
+
+# -- classkit feedback: the teacher's view ----------------------------------------------------------
+
+def feedback_course(tmp_path: Path, server: dict) -> Path:
+    from test_companion_export import PARTS  # noqa: PLC0415 — the same companion as the export tests
+    from classkit.scaffold import scaffold_unit  # noqa: PLC0415
+    root = tmp_path / "course"
+    scaffold_course(root, FRAMEWORK_ROOT, code="TEST-101", title="Test Course", institution="Test University",
+                    instructor="Test Instructor", units=13, methodology="question-driven-25")
+    scaffold_unit(root, FRAMEWORK_ROOT, 1, "First Unit")
+    (next(root.glob("units/01-*")) / "companion.md").write_text(
+        f"---\nunit: U01\ntitle: Growth beats speed\nparts:\n{PARTS}---\n", encoding="utf-8")
+    media = root / "companion" / "media"
+    media.mkdir(parents=True)
+    (media / "race.mp4").write_bytes(b"")
+    set_companion(root, {"server": server})
+    return root
+
+
+SERVER = {"provider": "cloudflare", "name": "companion-test-101", "database_id": DB_ID, "account_id": f"{1:032x}"}
+
+
+def row(goal, kind, value=None, text="", client="a", course="TEST-101", unit="U01", at="2026-12-21T10:00:00Z"):
+    return {"course": course, "unit": unit, "goal": goal, "kind": kind, "value": value, "text": text,
+            "client": client, "at": at}
+
+
+def test_feedback_is_read_and_counted_per_question(tmp_path):
+    root = feedback_course(tmp_path, SERVER)
+    fake = Wrangler()
+    fake.rows = [row("U01-S01-G1", "vote", 1, client="a"), row("U01-S01-G1", "vote", -1, client="b"),
+                 row("U01-S01-G1", "rating", 4, client="a"), row("U01-S01-G1", "rating", 5, client="b"),
+                 row("U01-S01-G1", "comment", None, "the video was too fast", client="b"),
+                 row("U01-S01-G2", "vote", 1, client="c"),
+                 row("U01-S01-G1", "vote", 1, course="classkit-check"), row("U02-S01-G1", "vote", 1, unit="U02")]
+    got = companion_server.read_feedback(load_course(root, FRAMEWORK_ROOT), "U01", runner=fake)
+    first = got.goals["U01-S01-G1"]
+    assert (first.helpful, first.not_helpful, first.average) == (1, 1, 4.5)
+    assert first.comments == [("2026-12-21", "the video was too fast")]
+    assert got.goals["U01-S01-G2"].helpful == 1 and got.browsers == 3
+    sql = [c for c in fake.commands if "--command" in c][0]
+    assert "course = 'TEST-101'" in sql[-1] and "unit = 'U01'" in sql[-1]
+
+
+def test_feedback_needs_the_plugins_server(tmp_path):
+    root = feedback_course(tmp_path, {"provider": "other"})
+    with pytest.raises(companion_server.ServerError, match="teacher's own"):
+        companion_server.read_feedback(load_course(root, FRAMEWORK_ROOT), "U01", runner=Wrangler())
+    root2 = feedback_course(tmp_path / "b", {})
+    with pytest.raises(companion_server.ServerError, match="server deploy"):
+        companion_server.read_feedback(load_course(root2, FRAMEWORK_ROOT), "U01", runner=Wrangler())
+
+
+def test_classkit_feedback_names_each_question_by_its_words(tmp_path, monkeypatch, capsys):
+    root = feedback_course(tmp_path, SERVER)
+    fake = Wrangler()
+    fake.rows = [row("U01-S01-G1", "rating", 3), row("U01-S01-G1", "comment", None, "more examples, please")]
+    real = companion_server.read_feedback
+    monkeypatch.setattr(companion_server, "read_feedback", lambda *a, **k: real(*a, **{**k, "runner": fake}))
+    assert main(["feedback", "1", "--course", str(root)]) == 0
+    out = capsys.readouterr().out
+    assert "Feedback on unit 1, Growth beats speed — from 1 browser" in out
+    assert "(U01-S01-G1)" in out and "rated 3.0 of 5 by 1" in out and "“more examples, please” (2026-12-21)" in out
+    assert "nothing yet" in out
