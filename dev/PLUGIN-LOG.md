@@ -1847,3 +1847,10 @@ tested from its top branch, with the local marketplace following the clone's che
   its server and publishing), the status in `README.md`. Raised before the release because an install
   that follows `dev` gets a new copy only when the version changes; as with 0.4.0, the version reaches
   teachers on `main` when `dev` is merged into it.
+- **The first desktop test of `/build-companion` (unit 2 of a test course) mixed its questions:**
+  where the unit stands, whether to rework the sessions first, and the three course settings came in
+  one message; "Companion now" was taken as answering all of them (the settings as "later"), the
+  designer was started in the background, and a server question was then handled while it drafted.
+  Step 0 is now 0.1–0.5, one question per message in a fixed order, each waited for; an unanswered
+  question is asked again, never taken as "later"; nothing runs in the background while a question is
+  open; the answers are recorded together at 0.5. The command's opening rule says the same.

@@ -10,7 +10,9 @@ it), a **short text**, a **prompt** they copy to the **Companion Agent** — and
 where in the book to read more. `classkit export-companion` makes it a web page that runs anywhere.
 
 **How this command behaves.** In steps, as `/class-kit:build-unit` does: say what you are about to
-do, do only that, show the result, and **wait for the teacher** before the next. The agents return
+do, do only that, show the result, and **wait for the teacher** before the next. **One question per
+message**; never take an unanswered question as answered, and never start the next step — or an
+agent in the background — while a question is open. The agents return
 text; only `classkit write`, `classkit add-media` and `classkit export-companion` touch the course, and
 none replaces a file without the teacher's OK (`--overwrite`). `classkit server deploy` and `classkit
 publish-companion` act outside it — on the teacher's Cloudflare account and GitHub repository — and
@@ -24,65 +26,65 @@ same standard.
 
 ## Step 0 — Where the unit stands; the repository, the server and the agent.
 
+**One question at a time.** Step 0 asks several things. Ask each in **its own message**, in the order
+below, and **wait for the answer** before the next. Only the teacher's words settle a question:
+"later" is an answer, silence is not — a question the teacher passed over is asked again, never
+taken as "later". Nothing runs in the background meanwhile: the designer (step 1) starts only once
+step 0 is done.
+
+### 0.1 — Where the unit stands.
+
 ```bash
 classkit status
 ```
 
 Show it, then read `course/course.yaml`, the methodology file `status` names, the unit's `unit.md`,
 `sessions/`, `in-class.md`, its `companion.md` if there is one, and the recent entries of
-`course/LOG.md`.
+`course/LOG.md`. Say, briefly, what matters for the companion.
 
-- **The unit is not built** (its sessions are placeholders, or `status` does not say *built*): the
-  companion teaches its Guiding Questions, which may still change — say so and **ask whether to go
-  on**. Do not refuse (D-043).
+- **The unit is not built** (its sessions are placeholders, or `status` does not say *built*), or its
+  Guiding Questions may still change: the companion teaches them — say so and **ask whether to go
+  on** or to finish the sessions first (`/class-kit:build-unit N`). Do not refuse (D-043).
 - **The unit has a companion already:** this run is a **revision** of what the teacher wants
   changed; rebuilding it only on their explicit word, and still through the diff.
 
-**The students' repository, the server and the agent** — `course.yaml` `companion`, settled **once
-per course** (when the block is not there, or the teacher asks to change it). In one message, say what
-each is for, that each may wait, and ask:
+Ask only this. **Wait.** When `course.yaml` already has a `companion` block, 0.2–0.5 are settled:
+go to step 1 (asking only whether a Companion Agent exists now, when the block names none).
 
-1. **The students' repository** (`repo`, as owner/name) — the public GitHub repository the pages are
-   published into, served by GitHub Pages (step 5); the Companion Agent, and the homeworks and study
-   sessions the teacher chooses, are to go there too. Ask whether they have one — its owner/name — or
-   want the plugin to create it at the first publication, with their GitHub sign-in. It must be
-   public; the plugin needs push access to it, and admin to turn on Pages.
-2. **The server** (`api_url`) — it receives the likes, ratings and comments. **Propose the plugin's
-   own**: a Cloudflare Worker and database on the teacher's own free Cloudflare account — no card, no
-   bill (on the free plan, too much traffic stops it until the next day; nothing is charged), and the
-   comments readable only by them, in Cloudflare's dashboard. It needs a Cloudflare account they create
-   themselves, Node.js 22 or newer on this computer, and their OK to deploy. Ask, too, whether only
-   their pages' site may send — the repository's `https://<owner>.github.io`, the default — or any
-   site; say the filter keeps other sites' pages out, not a determined sender, and that a page opened
-   from a file then cannot send.
-   **The teacher has another server:** ask its address and what it is — who runs it, where its data is
-   kept, who can read it, its limits and cost. Run `classkit server check <address> --origin <site>`
-   (it sends test likes, course `classkit-check`) and **analyse it against the contract**: `POST
-   <api_url>/v1/feedback`, a JSON body sent as `text/plain`; answered 2xx with
-   `Access-Control-Allow-Origin` set to `*` or the pages' site; wrong values refused; comments kept
-   from the public; not paused when idle (a free Supabase project pauses after a week); its cost; and
-   student data kept where the university allows. **A server that keeps files, not a database:** one
-   new line (or file) per like, rating or comment — never a count read, changed and written back,
-   which loses likes sent at the same moment; a machine with a lasting disk (Cloudflare Workers,
-   Vercel and Deno Deploy have none); and the files outside any folder its web server serves, or the
-   comments are public. `check` sees none of these: ask, or read its code. Say what fails or is missing and how it compares
-   with Cloudflare's, **recommend** one, and do what the teacher decides.
-   Empty: the page shows no likes, ratings or comments.
-3. **`agent_repo_url`** — the Companion Agent's public repository. Empty: the prompts say "your
-   Companion Agent" without a link.
+### 0.2 — The students' repository (`repo`, as owner/name). Once per course.
 
-**No Companion Agent yet** (`agent_repo_url` empty — now, or in a block written earlier): say so,
-and that the page will then tell students to paste its prompts into any AI assistant (Claude,
-ChatGPT, Gemini). Ask whether to keep prompts on those terms, or to leave them out until the agent
-exists — and, when the block is already there with no agent, whether it exists now (then record its
-address the same way). Pass the answer to the designer in step 1.
+The public GitHub repository the pages are published into, served by GitHub Pages (step 5); the
+Companion Agent, and the homeworks and study sessions the teacher chooses, are to go there too. Ask
+whether they have one — its owner/name — or want the plugin to create it at the first publication,
+with their GitHub sign-in, or later. It must be public; the plugin needs push access to it, and admin
+to turn on Pages. **Wait.**
 
-Show `classkit write course/course.yaml --diff` with the block — `repo` and `agent_repo_url` as
-given, and for another server its `api_url` and `server: {provider: other}` — write it with
-`--overwrite` on the teacher's OK, and log it (`--changed "companion: repo …, server …, agent none
-yet"`).
+### 0.3 — The server (`api_url`). Once per course.
 
-**Wait for the teacher's answer.** Nothing else happens in this turn.
+It receives the likes, ratings and comments. **Propose the plugin's own**: a Cloudflare Worker and
+database on the teacher's own free Cloudflare account — no card, no bill (on the free plan, too much
+traffic stops it until the next day; nothing is charged), the comments readable only by them, in
+Cloudflare's dashboard. It needs a Cloudflare account they create themselves, Node.js 22 or newer on
+this computer, and their OK to deploy. Ask: the plugin's, **their own server**, or later (then the
+page shows no likes, ratings or comments). **Wait.**
+
+- **The plugin's:** ask whether only their pages' site may send — the repository's
+  `https://<owner>.github.io`, the default — or any site; say the filter keeps other sites' pages
+  out, not a determined sender, and that a page opened from a file then cannot send. **Wait.** Then
+  step 0a.
+- **Their own server:** ask its address and what it is — who runs it, where its data is kept (a
+  database or files), who can read it, its limits and cost. **Wait.** Run `classkit server check
+  <address> --origin <site>` (it sends test likes, course `classkit-check`) and **analyse it against
+  the contract**: `POST <api_url>/v1/feedback`, a JSON body sent as `text/plain`; answered 2xx with
+  `Access-Control-Allow-Origin` set to `*` or the pages' site; wrong values refused; comments kept
+  from the public; not paused when idle (a free Supabase project pauses after a week); its cost; and
+  student data kept where the university allows. **A server that keeps files, not a database:** one
+  new line (or file) per like, rating or comment — never a count read, changed and written back,
+  which loses likes sent at the same moment; a machine with a lasting disk (Cloudflare Workers,
+  Vercel and Deno Deploy have none); and the files outside any folder its web server serves, or the
+  comments are public. `check` sees none of these: ask, or read its code. Say what fails or is
+  missing and how it compares with Cloudflare's, **recommend** one, and **wait** for the teacher's
+  choice.
 
 ### Step 0a — the plugin's server, on the teacher's yes. (One check at a time; wait where it says.)
 
@@ -95,14 +97,24 @@ yet"`).
    says the sign-in has several accounts (ask which). It keeps an existing database, creates the
    table if missing, deploys the Worker, checks it against the contract, and prints the block to
    record. A *FAIL* in its check: show it, and do not record the address.
-4. Record what it printed under `companion` — `classkit write course/course.yaml --diff`, then
-   `--overwrite` on the OK — and log it (`--changed "companion server: Cloudflare Worker <name> at
-   <url>, pages from <site>"`).
-5. Tell them where the comments are: Cloudflare's dashboard → Storage & databases → D1 → the
+4. Tell them where the comments are: Cloudflare's dashboard → Storage & databases → D1 → the
    database → *Console*, `SELECT * FROM feedback;`. Rows with course `classkit-check` are the check's.
 
-Running `deploy` again later is safe: it updates the Worker and keeps the data. When the server is
-recorded — or the teacher chose to do without one for now — go on to step 1.
+Running `deploy` again later is safe: it updates the Worker and keeps the data.
+
+### 0.4 — The Companion Agent (`agent_repo_url`). Once per course.
+
+Ask whether its public repository exists — its address. **No Companion Agent yet:** the page then
+tells students to paste its prompts into any AI assistant (Claude, ChatGPT, Gemini); ask whether to
+keep prompts on those terms, or to leave them out until the agent exists. **Wait.** Pass the answer to
+the designer in step 1.
+
+### 0.5 — Record the answers.
+
+Show `classkit write course/course.yaml --diff` with the `companion` block — `repo` and
+`agent_repo_url` as given; for the plugin's server, what `deploy` printed (`api_url` and `server`);
+for the teacher's own, its `api_url` and `server: {provider: other}` — write it with `--overwrite` on
+the teacher's OK, and log it (`--changed "companion: repo …, server …, agent none yet"`). Then step 1.
 
 ## Step 1 — What teaches each Guiding Question.
 
