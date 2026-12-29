@@ -20,10 +20,16 @@ A part has at least one **teaching item**:
 - **text** — a short explanation written for this page, in your own words;
 - **prompt** — a prompt the student copies to the **Companion Agent**, which then teaches it.
 
-A book reference goes in the part's `see_also`, shown as *Read more* — never as the part itself.
-Give the book's own section and printed page in its `note` ("CLRS §1.2, p. 11"): a locator like
-`M0005#page-23` means nothing to a student, and `page-23` is the PDF's page, often not the printed one.
-`classkit validate` warns about a part that teaches nothing (`companion_teaches`).
+**What goes further** — beyond what the question needs — is optional, under the part's `more`,
+shown as *Go further*: a **short text**, or a **prompt** for the AI assistant. **Never a bare book
+reference** ("read pp. 29–30"): the student gets the teaching, not an errand. A prompt may name the
+book's section so the assistant knows the topic ("as CLRS §2.2 presents it"), and may link slides or
+figures that are in the students' public repository; never a private material's file (D-040, D-042).
+`classkit validate` warns about a part that teaches nothing (`companion_teaches`) and about a bare
+reference left in `see_also`, which the page no longer shows (`companion_book_reference`).
+
+**No minutes on the page.** Every item still has its honest `minutes` — the teacher checks the
+session's time with them — but the student never sees a time: not per block, not per session.
 
 ## Choosing what teaches a question
 

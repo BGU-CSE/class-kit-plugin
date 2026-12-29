@@ -897,21 +897,35 @@ def run_feedback(args) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     print(f"Feedback on unit {args.unit}{', ' + title if title else ''} — from {feedback.browsers} "
-          f"browser{'' if feedback.browsers == 1 else 's'} (one like and one rating each, per question):")
+          f"browser{'' if feedback.browsers == 1 else 's'} (each rates a block once):")
 
-    def show(goal_id: str, label: str) -> None:
+    def blocks_of(part) -> dict[str, str]:
+        """item key → what the student saw: "Read: Cost times count" — as the page numbers them."""
+        names = {}
+        for prefix, items, extra in (("", part.items, ""), ("m", part.more, "Go further, ")):
+            for n, item in enumerate(items, 1):
+                kind = companion_export.KIND_LABEL.get(item.get("kind"), "Block")
+                title = item.get("title") or (item.get("text") or item.get("body") or "")
+                names[f"{part.goal_id}-{prefix}{n}"] = f"{extra}{kind}: {_short(title, 60)}"
+        return names
+
+    def show(goal_id: str, label: str, part=None) -> None:
         got = feedback.goals.get(goal_id)
         print(f"\n  {label}  ({goal_id})")
         if not got:
             print("     nothing yet")
             return
+        names = blocks_of(part) if part else {}
+        for item in sorted(got.blocks, key=lambda k: list(names).index(k) if k in names else 999):
+            ratings = got.blocks[item]
+            print(f"     {names.get(item, item)} — rated {sum(ratings) / len(ratings):.1f} of 5 by {len(ratings)}")
         line = []
         if got.helpful or got.not_helpful:
             line.append(f"helpful {got.helpful} · not helpful {got.not_helpful}")
         if got.ratings:
-            line.append(f"rated {got.average:.1f} of 5 by {len(got.ratings)}")
+            line.append(f"the whole part rated {got.average:.1f} of 5 by {len(got.ratings)}")
         if line:
-            print("     " + " · ".join(line))
+            print("     " + " · ".join(line) + " (an earlier page)")
         for when, text in got.comments:
             print(f"     “{_short(text, 400)}” ({when})")
 
@@ -921,7 +935,7 @@ def run_feedback(args) -> int:
             continue
         print(f"\nSession {session.number} · {session.title}")
         for number, part in enumerate(session.parts, 1):
-            show(part.goal_id, f"Q{number} {_short(part.prompt)}")
+            show(part.goal_id, f"Q{number} {_short(part.prompt)}", part)
             seen.add(part.goal_id)
     others = sorted(set(feedback.goals) - seen)
     if others:

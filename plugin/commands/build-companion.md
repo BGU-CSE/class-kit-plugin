@@ -6,8 +6,9 @@ argument-hint: "<unit number> [optional: what to change, or what to focus on]"
 Build the **Home Session Companion** of unit **N** — `/class-kit:build-companion 3` — once its study
 sessions and class hour are built (D-057). The companion is the page students follow at home,
 session by session: under each **Guiding Question**, what teaches it — a **video** (with questions on
-it), a **short text**, a **prompt** they copy to the **Companion Agent** — and, as a supplement only,
-where in the book to read more. `classkit export-companion` makes it a web page that runs anywhere.
+it), a **short text**, a **prompt** they copy to the **Companion Agent** — and, optionally, a text or
+a prompt to *go further* (never a bare book reference). `classkit export-companion` makes it a web
+page that runs anywhere, in the course's colour theme.
 
 **How this command behaves.** In steps, as `/class-kit:build-unit` does: say what you are about to
 do, do only that, show the result, and **wait for the teacher** before the next. **One question per
@@ -62,12 +63,12 @@ to turn on Pages. **Wait.**
 
 ### 0.3 — The server (`api_url`). Once per course.
 
-It receives the likes and comments. **Propose the plugin's own**: a Cloudflare Worker and
+It receives the ratings and comments. **Propose the plugin's own**: a Cloudflare Worker and
 database on the teacher's own free Cloudflare account — no card, no bill (on the free plan, too much
 traffic stops it until the next day; nothing is charged), the comments readable only by them, in
 Cloudflare's dashboard. It needs a Cloudflare account they create themselves, Node.js 22 or newer on
 this computer, and their OK to deploy. Ask: the plugin's, **their own server**, or later (then the
-page shows no likes or comments). **Wait.**
+page shows no ratings or comments). **Wait.**
 
 - **The plugin's:** ask whether only their pages' site may send — the repository's
   `https://<owner>.github.io`, the default — or any site; say the filter keeps other sites' pages
@@ -80,8 +81,8 @@ page shows no likes or comments). **Wait.**
   `Access-Control-Allow-Origin` set to `*` or the pages' site; wrong values refused; comments kept
   from the public; not paused when idle (a free Supabase project pauses after a week); its cost; and
   student data kept where the university allows. **A server that keeps files, not a database:** one
-  new line (or file) per like or comment — never a count read, changed and written back,
-  which loses likes sent at the same moment; a machine with a lasting disk (Cloudflare Workers,
+  new line (or file) per rating or comment — never a count read, changed and written back,
+  which loses ratings sent at the same moment; a machine with a lasting disk (Cloudflare Workers,
   Vercel and Deno Deploy have none); and the files outside any folder its web server serves, or the
   comments are public. `check` sees none of these: ask, or read its code. Say what fails or is
   missing and how it compares with Cloudflare's, **recommend** one, and **wait** for the teacher's
@@ -99,7 +100,7 @@ page shows no likes or comments). **Wait.**
    table if missing, deploys the Worker, checks it against the contract, and prints the block to
    record. A *FAIL* in its check: show it, and do not record the address.
 4. Tell them how they will read what students send: ask in Claude Code ("show me the feedback on
-   unit 3"), which runs `classkit feedback 3` — likes and comments, question by question,
+   unit 3"), which runs `classkit feedback 3` — ratings and comments, question by question,
    with their own Cloudflare sign-in; nothing is made public for it. Or Cloudflare's dashboard →
    Storage & databases → D1 → the database → *Console*, `SELECT * FROM feedback;` (rows with course
    `classkit-check` are the check's).
@@ -133,7 +134,7 @@ what the teacher wants — **in their own words**.
 Show the teacher, session by session:
 
 1. under each Guiding Question (by its words, with its id) — **what teaches it**: each item, its
-   minutes, and the book reference shown as *Read more*;
+   minutes (for you: the page shows none), and what goes further;
 2. **the time** — per session, the companion's minutes against the budget;
 3. **each video, and the four ways to get it** — the designer's proposal marked:
    - **you record it** — it waits on the page until you add the file;
@@ -214,7 +215,7 @@ classkit export-companion 3            # add --notebooklm for the NotebookLM sou
 ```
 
 It writes `exports/companion/U03/` — `index.html` and the video files beside it — and reports the
-time per session, the videos still pending, each video file's real length, and whether likes
+time per session, the videos still pending, each video file's real length, and whether ratings
 and comments are shown. **Keep the exports out of git** as `/class-kit:export-quiz` does:
 `git check-ignore -q exports/x`; if not ignored, add `/exports/` to `.git/info/exclude`. A file
 already there is refused: export again with `--overwrite` only on the teacher's OK.
@@ -226,7 +227,7 @@ finds — every finding, with what you would change. Apply what the teacher acce
 Tell the teacher to **open `exports/companion/U03/index.html`** in their browser and go through it
 as a student: the sessions, the light and dark switch, a question on a video. Opened from a file, a
 YouTube video shows as a link — it plays in the page once the page is on the web — and, when the
-server allows only the pages' site, a like is refused: both work once it is published (step 5). **Wait** for their
+server allows only the pages' site, a rating is refused: both work once it is published (step 5). **Wait** for their
 corrections; each round is a revision (below).
 
 ## Step 4 — Approval, when the teacher says so.
@@ -241,7 +242,7 @@ classkit approve companion 3 --why "<in a line: what was approved, and what is k
 It records `approved: {date, hash}` in `companion.md` and logs it.
 
 - **Publishing** is step 5: say so, and ask whether to publish now.
-- **Likes and comments** appear once `course.yaml` names a server (`companion.api_url`) and
+- **Ratings and comments** appear once `course.yaml` names a server (`companion.api_url`) and
   the page is exported again.
 
 ## Step 5 — Publishing, when the teacher says so. (Every time: ask first.)
@@ -264,7 +265,7 @@ explicit word (say it is unapproved).
    turns on GitHub Pages if it is off, and prints the page's address.
 4. Record `repo` and `site_url` if it says to (diff, `--overwrite` on the OK), and log
    (`--changed "U03 companion published at <address>"`).
-5. Tell the teacher to open the address in a minute or two — Pages takes that long — and send a like
+5. Tell the teacher to open the address in a minute or two — Pages takes that long — and send a rating
    from it; `classkit feedback N` should then show it. If the server allows only one site
    and the pages are on another, deploy again with `--origin <that site>`.
 

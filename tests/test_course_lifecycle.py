@@ -1751,6 +1751,28 @@ def test_companion_teaches_warns_on_a_part_with_nothing_to_teach(course_root):
     assert {f.level for f in found} == {"warn"} and found[0].item == "U01-S01-G2"
 
 
+def test_companion_book_reference_warns_on_a_bare_reference_the_page_no_longer_shows(course_root):
+    companion(course_root, all_parts().replace(
+        "  - goal: U01-S01-G3\n    items:\n      - kind: text\n        body: \"Why.\"\n        minutes: 5\n",
+        "  - goal: U01-S01-G3\n    items:\n      - kind: text\n        body: \"Why.\"\n        minutes: 5\n"
+        "    see_also:\n      - ref: M0001#page-3\n        note: \"CLRS §1.1, p. 5\"\n"))
+    found = companion_findings(course_root, "companion_book_reference")
+    assert {f.level for f in found} == {"warn"} and found[0].item == "U01-S01-G3"
+
+
+def test_a_companion_may_go_further_with_a_text_or_a_prompt(course_root):
+    companion(course_root, all_parts().replace(
+        "  - goal: U01-S01-G3\n    items:\n      - kind: text\n        body: \"Why.\"\n        minutes: 5\n",
+        "  - goal: U01-S01-G3\n    items:\n      - kind: text\n        body: \"Why.\"\n        minutes: 5\n"
+        "    more:\n      - kind: prompt\n        text: Ask me one more.\n"))
+    assert not [f for f in findings(course_root) if f.code.startswith("companion_") or f.code == "schema"]
+    companion(course_root, all_parts().replace(
+        "  - goal: U01-S01-G3\n    items:\n      - kind: text\n        body: \"Why.\"\n        minutes: 5\n",
+        "  - goal: U01-S01-G3\n    items:\n      - kind: text\n        body: \"Why.\"\n        minutes: 5\n"
+        "    more:\n      - kind: video\n        src: https://www.youtube.com/watch?v=abc\n"))
+    assert [f for f in errors(course_root) if f.code == "schema" and f.where.endswith("companion.md")]
+
+
 def test_companion_question_key_warns_on_a_question_the_page_cannot_check(course_root):
     video = ("  - goal: U01-S01-G1\n    items:\n      - kind: video\n        title: Why\n"
              "        src: https://www.youtube.com/watch?v=abc\n        minutes: 5\n        questions:\n"

@@ -1879,3 +1879,61 @@ tested from its top branch, with the local marketplace following the clone's che
   helpful or not, and a comment** — the 1–5 rating is gone from the page, at the teacher's word: one
   question is answered more often than two, and they measure the same thing. The server and
   `classkit feedback` still take and count ratings (old pages, and the open contract). D-057 notes it.
+- **The page, after the teacher's look at a session's own version** (a theme it applied by hand over
+  the export, in the test course's `drafts/`): kept from it, the line at the side of each part's
+  blocks; not kept, the bordered cards and the animated game at the top. In the plugin now: the Unit 1
+  design's layout without borders; each block under its kind (*Watch*, *Read*, *Ask an AI*) on a line
+  with a node; **a rating under each block** (the contract's optional `item`; the Worker stores it and
+  dedupes by it; `upgrade.sql` adds the column to an existing table, "duplicate column" expected on
+  later runs) and **a comment per part**, no like; **Go further** — `more`, a text or a prompt — in place
+  of *Read more*'s bare book references (`see_also` no longer shown; `companion_book_reference`
+  warns); **no times shown** (minutes stay in the file for the time check); **four colour themes**
+  (`companion.theme`), each light and dark, contrast-checked (4.5:1 for text). `classkit feedback`
+  shows ratings per block, by the block's kind and title. Checked: the Worker under `wrangler dev` —
+  an old table upgraded, a block's second rating replacing its first, old rows kept; `server check`
+  passes. The student-guide PDFs the teacher mentioned are not the plugin's (made by hand in a
+  session); nothing to change here.
+- **The page, 2026-12-29: progress and a calm theme**, after the teacher found it neither pleasant nor
+  attractive and asked for elements of linear progress, white space, and a font that does not tire.
+  Grounded in what was found on progress indicators (goal gradient; long bars backfire, so per session),
+  segmenting, white space and line length (50–75 characters), emotional design (small, real effects) and
+  fonts (no single best; x-height, no condensed or extreme weights). Built: a station per guiding
+  question on one line, *I can answer this question* at each part's end, a rail of the session's
+  questions in place of the dark aside, per-session bars in the path, a finished-session note; the text
+  column held to ~34em; theme `clay` (warm ivory, terracotta) as the default, contrast-checked. Found and
+  fixed on the way: `[hidden]` was overridden by `display:flex`, so every session showed at once and the
+  ratings showed without a server.
+- **The page, the same day: one question at a time**, from a canvas of themes the teacher made and chose
+  from. Its "Course workspace" layout replaces the hero, the tabs and the long scroll: a sidebar of
+  sessions and questions (the line of stations moved there), one question on a card, notes at the right.
+  Eight themes replace the earlier ones, their light colours from the canvas, their dark ones in the
+  manner of its "Interactive lab"; text contrast 4.5:1 or more in all sixteen. Cost: a session is no
+  longer seen whole; the sidebar stands in for that. Not taken, being new content to write and approve:
+  *key idea*, *common mistake*, highlighted phrases, *predict before you read on*. The lab with its
+  *next step* is a model for the first interactive game.
+  Then, at the teacher's word: the dark themes brought to one recipe — near-black surfaces with a trace
+  of the hue, one vivid accent, the note in the theme's own hue instead of yellow — and the reading
+  column opened up: a lighter, smaller question title set off by a rule, 1.8 line height, clear space
+  between paragraphs, list items and blocks, prompts in the text's font.
+  The sidebar, too large, became a drawer; the session's line of stations stays above the question.
+  The question and its button stay in view at the side once the title has scrolled away.
+  The drawer then became a rail that never leaves: numbers when thin, titles when wide, every session
+  opened and closed on its own; the line above the question is kept for small screens only.
+  The rail widens under the pointer. A quieter look, at the teacher's word: a serif for the titles,
+  hairlines and space in place of boxes, the progress a thin line under the header, warm greys.
+  On a phone the pinned bar lifts to show the whole question, and its button is a tick alone.
+- **The page reviewed as a whole**, not patched: the question took half the first screen and then left;
+  two strong buttons competed; the notes repeated the headings; the comment box stood open; a checked
+  answer had no sign. Now two panes, the question still and the material moving; one strong button at a
+  time; the notes gone; the comment closed until wanted; answers told right or wrong by sign and colour;
+  Source Sans 3 for the text beside Source Serif 4 for the questions. No scrolling box inside the page:
+  a long prompt opens in place (Windows draws thick scrollbars, which a headless browser hides).
+  The question's type made smaller; once it is marked, *Next* is beside the mark, and in the phone's bar.
+  Nothing in the header can widen the page any more (checked from 280 px, all the questions); the hint
+  under the button gone; a marked question shows a tick alone.
+  The comment stands open again at the end of each question, at the teacher's word: closed, it was not seen.
+  Students may change the colour: a circle beside light and dark, opening on the eight.
+  On a large screen *Back* and *Next* are round arrows fixed at the foot of the page, at the right.
+  The ratings left the blocks for one tinted section at the question's end, with the comment.
+  The phone's question bar set apart by the theme's tint and a strong upper edge.
+  On a phone *Back* and *Next* are always in the bar at the foot; the tick shows there only when the question is opened.

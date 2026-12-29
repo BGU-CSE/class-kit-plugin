@@ -82,6 +82,10 @@
           "pattern": "^$|^https?://\\S+$",
           "description": "The server that receives the pages' likes, ratings and comments (and, later, the Companion Agent's logs). Empty: those parts of the page are hidden."
         },
+        "theme": {
+          "enum": ["terracotta", "indigo", "teal", "violet", "forest", "burgundy", "ocean", "amber"],
+          "description": "The pages' colour theme, each light and dark (default terracotta)."
+        },
         "repo": {
           "type": "string",
           "pattern": "^$|^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+$",

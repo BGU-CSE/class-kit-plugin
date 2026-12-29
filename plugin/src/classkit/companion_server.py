@@ -220,7 +220,7 @@ def deploy(course: Course, *, name: str | None = None, origins: Sequence[str] | 
         work = Path(tmp)
         account = pick_account(accounts(runner, work), account_id or str(recorded.get("account_id") or ""))
         steps.append(f"signed in to Cloudflare, account {account}")
-        for file in ("worker.js", "schema.sql"):
+        for file in ("worker.js", "schema.sql", "upgrade.sql"):
             shutil.copyfile(SERVER_FILES / file, work / file)
         (work / "wrangler.toml").write_text(config_text(name, account, allowed), encoding="utf-8")
         database_id = find_database(runner, work, name)
@@ -235,7 +235,11 @@ def deploy(course: Course, *, name: str | None = None, origins: Sequence[str] | 
         (work / "wrangler.toml").write_text(config_text(name, account, allowed, database_id), encoding="utf-8")
         _wrangler(runner, work, "d1", "execute", name, "--remote", "--file", "schema.sql",
                   what="creating the feedback table")
-        steps.append("table feedback ready")
+        # A table made before blocks were rated gains `item`; one that has it answers "duplicate column".
+        upgrade = runner([*WRANGLER, "d1", "execute", name, "--remote", "--file", "upgrade.sql"], cwd=work)
+        if upgrade.returncode != 0 and "duplicate column" not in f"{upgrade.stdout}\n{upgrade.stderr}":
+            raise ServerError(f"bringing the feedback table up to date failed:\n{_tail(upgrade)}")
+        steps.append("table feedback ready" + (", item column added" if upgrade.returncode == 0 else ""))
         result = _wrangler(runner, work, "deploy", what=f"deploying the Worker {name}")
     match = WORKERS_DEV.search(f"{result.stdout}\n{result.stderr}")
     if not match:
@@ -331,11 +335,13 @@ def check(api_url: str, *, origin: str | None = None, opener=urllib.request.urlo
 
 @dataclass
 class GoalFeedback:
-    """What students sent about one Guiding Question's part."""
+    """What students sent about one Guiding Question's part: ratings per block (`item`), comments,
+    and — from pages before 2026-12-20 — likes and ratings of the whole part."""
     goal: str
     helpful: int = 0
     not_helpful: int = 0
-    ratings: list[int] = field(default_factory=list)
+    ratings: list[int] = field(default_factory=list)                  # of the whole part (old pages)
+    blocks: dict[str, list[int]] = field(default_factory=dict)        # item → its ratings
     comments: list[tuple[str, str]] = field(default_factory=list)      # (when, text)
 
     @property
@@ -379,7 +385,7 @@ def read_feedback(course: Course, unit_id: str, *, runner: Runner = run) -> Feed
         if not database_id:
             raise ServerError(f"the database {name} is not on this Cloudflare account.")
         (work / "wrangler.toml").write_text(config_text(name, account, [], database_id), encoding="utf-8")
-        sql = ("SELECT goal, kind, value, text, client, at FROM feedback "
+        sql = ("SELECT goal, item, kind, value, text, client, at FROM feedback "
                f"WHERE course = {_sql_text(course_name(course))} AND unit = {_sql_text(unit_id)} ORDER BY at")
         result = _wrangler(runner, work, "d1", "execute", name, "--remote", "--json", "--command", sql,
                            what="reading the feedback")
@@ -395,7 +401,10 @@ def read_feedback(course: Course, unit_id: str, *, runner: Runner = run) -> Feed
             goal.helpful += value == 1
             goal.not_helpful += value == -1
         elif kind == "rating" and isinstance(value, int) and 1 <= value <= 5:
-            goal.ratings.append(value)
+            if row.get("item"):
+                goal.blocks.setdefault(str(row["item"]), []).append(value)
+            else:
+                goal.ratings.append(value)
         elif kind == "comment" and row.get("text"):
             goal.comments.append((str(row.get("at") or "")[:10], str(row["text"])))
     return Feedback(unit_id, goals, len({row.get("client") for row in rows}))

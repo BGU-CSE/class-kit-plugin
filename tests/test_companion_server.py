@@ -52,6 +52,7 @@ class Wrangler:
         self.commands: list[list[str]] = []
         self.configs: list[str] = []
         self.rows: list[dict] = []
+        self.upgraded = False
 
     def __call__(self, command, *, cwd=None, timeout=None):
         self.commands.append(list(command))
@@ -75,6 +76,11 @@ class Wrangler:
             sql = args[args.index("--command") + 1]
             rows = [r for r in self.rows if f"course = '{r['course']}'" in sql and f"unit = '{r['unit']}'" in sql]
             return done(json.dumps([{"results": rows, "success": True}]))
+        if args[:2] == ["d1", "execute"] and args[-1] == "upgrade.sql":
+            assert (Path(cwd) / "upgrade.sql").is_file() and "--remote" in args
+            if self.upgraded:
+                return done(code=1, err="✘ [ERROR] duplicate column name: item: SQLITE_ERROR")
+            return done("🚣 1 command executed successfully.")
         if args[:2] == ["d1", "execute"]:
             assert (Path(cwd) / "schema.sql").is_file() and "--remote" in args
             return done("🚣 1 command executed successfully.")
@@ -103,7 +109,8 @@ def test_a_first_deploy_creates_the_database_its_table_and_the_worker(course_roo
     done = deploy(course_root, fake, origins=["https://bgu-cse.github.io/"])
     wrangler = [c[len(companion_server.WRANGLER):] for c in fake.commands if c[0] == "npx"]
     assert [w[:2] for w in wrangler] == [["whoami", "--json"], ["d1", "list"], ["d1", "create"], ["d1", "list"],
-                                         ["d1", "execute"], ["deploy"]]
+                                         ["d1", "execute"], ["d1", "execute"], ["deploy"]]
+    assert [w[-1] for w in wrangler if w[:2] == ["d1", "execute"]] == ["schema.sql", "upgrade.sql"]
     assert done.url == "https://companion-ds-27.shira.workers.dev"
     assert done.name == "companion-ds-27" and done.database_id == DB_ID and done.created_database
     assert done.origins == ["https://bgu-cse.github.io"]
@@ -120,7 +127,9 @@ def test_a_second_deploy_keeps_the_database_and_the_recorded_settings(course_roo
     set_companion(course_root, {"server": {"provider": "cloudflare", "name": "my-feedback",
                                            "allowed_origins": ["https://bgu-cse.github.io"]}})
     fake = Wrangler(databases=["my-feedback"])
+    fake.upgraded = True               # the table has `item` already: SQLite says so, and that is fine
     done = deploy(course_root, fake)
+    assert "table feedback ready" in done.steps
     assert not done.created_database and done.name == "my-feedback"
     assert not [c for c in fake.commands if "create" in c]
     assert done.origins == ["https://bgu-cse.github.io"]
@@ -325,11 +334,15 @@ def test_feedback_needs_the_plugins_server(tmp_path):
 def test_classkit_feedback_names_each_question_by_its_words(tmp_path, monkeypatch, capsys):
     root = feedback_course(tmp_path, SERVER)
     fake = Wrangler()
-    fake.rows = [row("U01-S01-G1", "rating", 3), row("U01-S01-G1", "comment", None, "more examples, please")]
+    fake.rows = [row("U01-S01-G1", "rating", 3), row("U01-S01-G1", "comment", None, "more examples, please"),
+                 {**row("U01-S01-G1", "rating", 5, client="b"), "item": "U01-S01-G1-1"},
+                 {**row("U01-S01-G1", "rating", 4, client="c"), "item": "U01-S01-G1-1"}]
     real = companion_server.read_feedback
     monkeypatch.setattr(companion_server, "read_feedback", lambda *a, **k: real(*a, **{**k, "runner": fake}))
     assert main(["feedback", "1", "--course", str(root)]) == 0
     out = capsys.readouterr().out
-    assert "Feedback on unit 1, Growth beats speed — from 1 browser" in out
-    assert "(U01-S01-G1)" in out and "rated 3.0 of 5 by 1" in out and "“more examples, please” (2026-12-21)" in out
+    assert "Feedback on unit 1, Growth beats speed — from 3 browsers" in out
+    assert "(U01-S01-G1)" in out and "“more examples, please” (2026-12-21)" in out
+    assert "Watch: Why tests are not proof — rated 4.5 of 5 by 2" in out
+    assert "the whole part rated 3.0 of 5 by 1 (an earlier page)" in out
     assert "nothing yet" in out

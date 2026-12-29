@@ -171,7 +171,7 @@ still a copy. `classkit doctor` flags 12+ consecutive shared words; you catch th
 
 Read the unit's `companion.md`, its `sessions/*.md` (the Guiding Questions, their `answer` locators
 and `est_minutes`), its entry-quiz and homework items, the methodology's numbers and the time
-constants, and the material each part's `rests_on` and `see_also` point to (`course/materials/ingested/`;
+constants, and the material each part's `rests_on` points to (`course/materials/ingested/`;
 a private material's full text in `course/materials/private-text/` where this machine has it). If
 `exports/companion/UNN/index.html` exists, read it too: it is what students get. **Judge by the
 `designing-companion-pages` skill** — the standard the companion was designed to.

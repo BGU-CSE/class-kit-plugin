@@ -113,13 +113,16 @@ def test_the_page_carries_every_part_under_its_guiding_question(course_root):
     assert text.count('class="part"') == 3
     assert 'id="U01-S01-G1"' in text and 'id="U01-S02-G1"' in text
     assert "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ" in text
-    assert '<video src="media/race.mp4" controls preload="none" playsinline>' in text
+    assert '<video src="media/race.mp4#t=0.1" controls preload="metadata" playsinline>' in text
     assert (out / "media" / "race.mp4").read_bytes() == (course_root / "companion" / "media" / "race.mp4").read_bytes()
     assert "<strong>one</strong>" in text and "<em>all</em>" in text
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in text and "<script>alert(1)" not in text
     assert "Teach me what an instance of a problem is" in text and "Copy the prompt" in text
     assert "Ask an AI assistant to teach you" in text and "your Companion Agent" not in text
-    assert "CLRS §1.1, p. 5" in text
+    # A bare book reference is no longer shown: what goes further is a text or a prompt (`more`)
+    assert "CLRS §1.1, p. 5" not in text and "Read more" not in text
+    # No minutes for the student: the time is the teacher's to check
+    assert " min<" not in text and "minutes each" not in text
 
 
 def test_questions_are_checked_on_the_page(course_root):
@@ -184,7 +187,7 @@ def test_prompts_link_to_the_companion_agent_once_there_is_one(course_root):
 def test_the_page_has_a_light_and_dark_switch(course_root):
     _, _, out = export(course_root)
     text = (out / "index.html").read_text(encoding="utf-8")
-    assert 'id="theme"' in text and ":root[data-theme=dark]" in text
+    assert 'id="theme"' in text and ':root[data-palette="ocean"][data-theme=dark]' in text
     assert "prefers-color-scheme:dark" in text and "companion-theme" in text
 
 
@@ -290,11 +293,37 @@ def test_the_teacher_approves_a_companion(course_root):
     assert main(["approve", "companion", "--course", str(course_root)]) == 2
 
 
-def test_each_part_opens_with_its_guiding_question_and_asks_only_helpful_or_not(course_root):
+def test_each_part_opens_with_its_guiding_question_rates_each_block_and_takes_a_comment(course_root):
     set_server = course_root / "course.yaml"
     set_server.write_text(set_server.read_text(encoding="utf-8")
                           + "companion:\n  api_url: https://feedback.example.org\n", encoding="utf-8")
     html = companion_export.page_html(companion_export.load_page(course(course_root), 1))
-    assert html.count('<header class="gq"><span class="label">Guiding question ') == html.count('class="part"')
+    parts, blocks = html.count('class="part"'), html.count('<section class="block"')
+    assert html.count('<header class="gq"><span class="label">Guiding question ') == parts
     assert "Guiding question 1" in html and "Guiding question 2" in html
-    assert 'class="vote"' in html and 'class="star"' not in html and "Rate it" not in html
+    assert html.count('<div class="rate" data-item=') == blocks and html.count('class="feedback"') == parts
+    assert 'class="vote"' not in html and "Was this part helpful" not in html
+    assert 'data-item="U01-S01-G1-1"' in html and "item, kind, value" in html
+
+
+def test_go_further_is_a_text_or_a_prompt_and_the_theme_is_the_courses(course_root):
+    path = next(course_root.glob("units/01-*")) / "companion.md"
+    path.write_text(path.read_text(encoding="utf-8").replace(
+        "    see_also:\n      - ref: M0005#page-11\n        note: \"CLRS §1.1, p. 5\"\n",
+        "    more:\n      - kind: prompt\n        text: Ask me why a loop invariant needs all three steps.\n"
+        "      - kind: text\n        title: Beyond the book\n        body: A proof by **induction** is the same idea.\n"), encoding="utf-8")
+    yaml_path = course_root / "course.yaml"
+    yaml_path.write_text(yaml_path.read_text(encoding="utf-8") + "companion:\n  theme: forest\n", encoding="utf-8")
+    html = companion_export.page_html(companion_export.load_page(course(course_root), 1))
+    assert "Go further · optional" in html and "Ask me why a loop invariant needs all three steps." in html
+    assert "<strong>induction</strong>" in html and 'data-item="U01-S01-G1-m2"' in html
+    assert '<html lang="en" data-palette="forest">' in html
+
+
+def test_the_student_marks_each_question_and_one_question_shows_at_a_time(course_root):
+    html = companion_export.page_html(companion_export.load_page(course(course_root), 1))
+    parts = html.count('<article class="part"')
+    assert parts and html.count('class="can"') == parts and html.count('class="can pinned"') == parts
+    assert html.count('<li data-goal=') == parts and 'By the end, answer these' not in html
+    assert '[hidden]{display:none!important}' in html     # a hidden session or rating stays hidden
+    assert 'data-palette="terracotta"' in html                   # the default theme

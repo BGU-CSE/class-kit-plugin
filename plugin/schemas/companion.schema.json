@@ -95,9 +95,19 @@
           },
           "description": "What teaches it, in the order the student meets it."
         },
+        "more": {
+          "type": "array",
+          "description": "Go further, optional: a short text or a prompt for the AI assistant beyond what the part needs — never a bare book reference. A prompt may name the book's section, and link slides or figures that are in the students' public repository (D-057).",
+          "items": {
+            "allOf": [
+              {"$ref": "#/$defs/item"},
+              {"properties": {"kind": {"enum": ["text", "prompt"]}}}
+            ]
+          }
+        },
         "see_also": {
           "type": "array",
-          "description": "Where in the course's material the student can read more — a supplement, never the teaching itself (D-057).",
+          "description": "Where in the course's material the teacher keeps the part's book reference. Not shown to students any more (2026-12-20): what goes further is a text or a prompt in `more` (D-057).",
           "items": {
             "type": "object",
             "required": [

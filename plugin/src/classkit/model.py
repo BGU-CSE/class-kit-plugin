@@ -137,7 +137,7 @@ class Course:
         block = self.config.get("companion")
         block = block if isinstance(block, dict) else {}
         return {key: str(block.get(key) or "").strip()
-                for key in ("site_url", "agent_repo_url", "api_url", "repo")}
+                for key in ("site_url", "agent_repo_url", "api_url", "repo", "theme")}
 
     @property
     def companion_server(self) -> dict:

@@ -711,7 +711,7 @@ exceptions to validation rules for that file (§8.4). It is not repeated in each
 | `time_constants` | object | | per-course overrides of `defaults/time-constants.yaml` (any subset) |
 | `in_class` | object | | **(D-031e)** per-course overrides of the methodology's in-class settings. Two keys: `max_unmapped_minutes` (integer ≥0) — the cap on in-class time spent on activities that reference no guiding question. Overrides the methodology default (10). Setting it to the full hour length disables the guardrail, which is the teacher's right (D-014). **`quiz`** (D-056) — the entry quiz's settings, key by key over the methodology's `in_class.quiz` (same keys); `/build-unit` writes the teacher's answer here, every key, the first time it builds a quiz |
 | `agents` | object | | course-local agent-role → replacement name (Q-007) |
-| `companion` | object | | **(D-057)** the Home Session Companion's addresses, each a URL or empty: `site_url` (where the pages are published), `agent_repo_url` (the Companion Agent's repository; the prompts link to it), `api_url` (the server likes, ratings and comments go to — empty: the page shows none of them); `repo` (the students' public GitHub repository, owner/name, that `publish-companion` publishes into); `server` (`provider` cloudflare or other; for the plugin's: `name`, `database_id`, `account_id`, `allowed_origins` — what `classkit server deploy` printed). Settled once per course by `/build-companion` |
+| `companion` | object | | **(D-057)** the Home Session Companion's addresses, each a URL or empty: `site_url` (where the pages are published), `agent_repo_url` (the Companion Agent's repository; the prompts link to it), `api_url` (the server likes, ratings and comments go to — empty: the page shows none of them); `repo` (the students' public GitHub repository, owner/name, that `publish-companion` publishes into); `theme` (the pages' colours: terracotta — the default — indigo, teal, violet, forest, burgundy, ocean or amber); `server` (`provider` cloudflare or other; for the plugin's: `name`, `database_id`, `account_id`, `allowed_origins` — what `classkit server deploy` printed). Settled once per course by `/build-companion` |
 | `rules` | object | | (D-037) rule-code → `error \| alert \| warn \| off`. The teacher's course-wide override of any validation rule; wins over the methodology (§8.4). A bare `off` is read as the severity, although YAML 1.1 parses it as boolean false |
 
 Deferred: a `gem` block (Exports phase).
@@ -1910,19 +1910,40 @@ instructor-only material, a video file outside `companion/media/`, a reference i
 links to the Companion Agent when `agent_repo_url` is set; without it the page tells students to
 paste it into any AI assistant, and `/build-companion` asks the teacher whether to keep prompts.
 
-**Feedback — the contract.** At the end of each part, helpful or not (`vote`, 1 or -1) and a comment,
-shown only when `course.yaml` `companion.api_url` is set. (The contract keeps `rating`, 1–5, which the
-page no longer asks: one question is answered more often than two, 2026-12-20.) Each part opens
-with its Guiding Question, labelled. Each is one `POST` to
+**The page** (2026-12-20). Each part opens with its Guiding Question, labelled; its blocks — *Watch*,
+*Read*, *Ask an AI* — run down a line at its side; what goes further is optional, *Go further*: a text
+or a prompt in the part's `more`, **never a bare book reference** (a prompt may name the book's
+section, and link slides or figures in the students' public repository; `see_also` is no longer shown,
+and `companion_book_reference` warns about one). **No times are shown** — the items' minutes are the
+teacher's, for the session's time check. The colours are the course's theme, `companion.theme`
+(terracotta, the default, indigo, teal, violet, forest, burgundy, ocean or amber), each light and dark; it is where the page starts, and a student may pick
+another, kept in their browser.
+
+**One guiding question at a time** (2026-12-29). Two panes: at the left the question, which holds still,
+with its *I can answer this question*; at the right what teaches it, which scrolls by, each block's sign
+standing on a line, with *Back* and *Next* as arrows at the foot (*Next* takes the colour once the question is marked) and,
+in a section of another colour, *Tell your teacher*: a rating for each block and a comment. Beside them the sessions, each opening and closing on its questions,
+numbered stations on a line: a thin rail of numbers, wide with the titles under the pointer or by its
+button. On a small screen, one column: the rail slides over the page, the session's line stands above
+the question, and a bar at the foot keeps *Back* and *Next* always, and the question once it has scrolled away (opened, it shows the whole of it and its tick). The student marks
+*I can answer this question*: its station fills, and the bar at the top counts the unit's questions; a
+finished session says so. The place and the marks are kept in the student's browser only — nothing is
+sent, and a mark is the student's own judgement, not a grade.
+
+**Feedback — the contract.** A rating (`rating`, 1–5) for each block and a comment, together at the end of
+each part, shown only when `course.yaml` `companion.api_url` is set. (The contract keeps `vote`, 1 or
+-1, which the page no longer sends.) Each is one `POST` to
 `<api_url>/v1/feedback`, body JSON sent as `text/plain` (so no preflight), fields `v` (1), `course`
-(its code, else its title), `unit`, `session`, `goal`, `kind` (`vote` / `rating` / `comment`), `value`,
+(its code, else its title), `unit`, `session`, `goal`, `item` (the rated block, e.g. `U02-S01-G1-2` — empty
+for a comment; optional), `kind` (`vote` / `rating` / `comment`), `value`,
 `text`, `client` (a random id kept in the student's browser — not a person) and `at` (ISO time). The
 contract is open: any server that accepts this will do; the plugin carries a ready one (below). The Companion Agent's logs are
 stage 3, their content Q-047.
 
 **The server — `classkit server`** (stage 3). `deploy` puts the plugin's own — `servers/cloudflare/`:
 a Worker and a D1 database: every comment a row of its own, and one like and one rating per browser
-(`client`) and Guiding Question, a new one replacing the last — on the teacher's own free Cloudflare
+(`client`), Guiding Question and block (`item`), a new one replacing the last (a table made before
+blocks were rated gains `item` at the next deployment) — on the teacher's own free Cloudflare
 account, through Cloudflare's `wrangler` (`npx --yes wrangler@4`, Node.js 22 or newer). The teacher
 creates the account and signs `wrangler` in; the plugin handles no token. It keeps an existing
 database, creates the table if missing, deploys the current Worker, then checks it, and prints what

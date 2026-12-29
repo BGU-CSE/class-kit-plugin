@@ -8,22 +8,28 @@ One entry per release: what changed for a teacher, and what they must do, if any
 - **A Home Session Companion for a unit** — `/class-kit:build-companion N`, once the unit is built: the
   page students follow at home, session by session, where each guiding question is taught — a video
   with a few questions on it, a short text, or a prompt they copy to the course's Companion Agent —
-  and the book is only *Read more*. For each video you choose how to get it: you record it, one found
+  and what goes further is a text or a prompt too. For each video you choose how to get it: you record it, one found
   on YouTube, one you have, or one you make in NotebookLM from a source Claude writes. The page is
   checked against each session's minutes, reviewed by a critic, and exported as a folder that runs in
-  any browser, with a light and dark switch. Helpful / not helpful and comments appear once you give the
+  any browser, with a light and dark switch. Ratings and comments appear once you give the
   course a server's address. Video files stay in `course/companion/media/`, out of git. Games come
   later.
 - **The companion's server and publishing.** `/class-kit:build-companion` now proposes a server for
-  the likes and comments — the plugin's own, on your own free Cloudflare account, set up for
+  the ratings and comments — the plugin's own, on your own free Cloudflare account, set up for
   you once you have created the account and signed in (it needs Node.js 22 or newer) — or checks the
   one you already have against what the page sends, and recommends. When you say so, it publishes
   the page to your students' public GitHub repository and turns on GitHub Pages (it needs `gh`, signed
-  in). Each deployment and each publication is asked first. The plugin's server keeps one like and
-  one rating per browser for each guiding question — clicking again changes it, never adds one — and
+  in). Each deployment and each publication is asked first. The plugin's server keeps one
+  rating per browser for each block — clicking again changes it, never adds one — and
   every comment. To read what students sent, ask Claude for the feedback on a unit (`classkit feedback
-  N`): likes and comments, question by question, with your own Cloudflare sign-in. Each part of the
-  page now opens with its guiding question, labelled, and asks only whether it helped, and for a comment.
+  N`): ratings and comments, question by question, with your own Cloudflare sign-in. The page
+  shows one guiding question at a time: beside it a thin rail of the sessions and their
+  questions, which widens to show their titles and fills as the student marks each one they can answer; the question stays in view
+  while its blocks scroll by; a rating for each block and a comment to the teacher come at the end. The marks stay in the student's browser. What goes further is
+  a short text or a prompt for the AI assistant — never a bare book reference — and the page shows no
+  times. Eight colour themes, each light and dark: terracotta (the default), indigo, teal, violet,
+  forest, burgundy, ocean and amber (`companion.theme` in
+  `course.yaml`); a student may switch to another.
 
 ## 0.4.0 — 2026-12-10
 

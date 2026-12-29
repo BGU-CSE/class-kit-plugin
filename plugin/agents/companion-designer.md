@@ -54,8 +54,9 @@ goes **into your report**.
   you propose; a NotebookLM one carries its `brief`; a YouTube one names in your report what to
   search for. Never put a link you have not seen in `src`.
 - **Questions on each video** — one to three, practice, each with its `explanation`.
-- **`see_also`** — the book's place, its own section and printed page in `note`. **`rests_on`** — the
-  locators each part's content rests on.
+- **`more`** (optional, *Go further*) — a short text or a prompt for the AI assistant beyond what the
+  question needs; never a bare book reference. **`rests_on`** — the locators each part's content
+  rests on (the teacher's, not shown).
 - **Minutes** on every item, honestly, by the **estimating-study-time** skill, and each session against its budget — the companion's
   minutes for the questions it teaches, the others' `est_minutes`, the overhead.
 
@@ -78,4 +79,4 @@ goes **into your report**.
 
 No invented URL, video title or page number (invariant 7). No text copied from a private material
 (D-042) — in a text, a brief or a prompt. No entry-quiz or homework item on the page. No
-instructor-only material in `see_also` (D-040).
+instructor-only material anywhere on the page (D-040).
