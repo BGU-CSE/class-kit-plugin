@@ -55,7 +55,9 @@ goes **into your report**.
   search for. Never put a link you have not seen in `src`.
 - **Questions on each video** — one to three, practice, each with its `explanation`.
 - **`more`** (optional, *Go further*) — a short text or a prompt for the AI assistant beyond what the
-  question needs; never a bare book reference. **`rests_on`** — the locators each part's content
+  question needs; never a bare book reference. **`see_also`** — a book reference only with its
+  `picture` (the skill says where one may come from). You cannot make the file: say in your report what
+  each picture should show. **`rests_on`** — the locators each part's content
   rests on (the teacher's, not shown).
 - **Minutes** on every item, honestly, by the **estimating-study-time** skill, and each session against its budget — the companion's
   minutes for the questions it teaches, the others' `est_minutes`, the overhead.

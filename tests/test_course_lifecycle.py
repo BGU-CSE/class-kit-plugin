@@ -1760,6 +1760,16 @@ def test_companion_book_reference_warns_on_a_bare_reference_the_page_no_longer_s
     assert {f.level for f in found} == {"warn"} and found[0].item == "U01-S01-G3"
 
 
+def test_a_book_reference_with_its_picture_is_accepted(course_root):
+    companion(course_root, all_parts().replace(
+        "  - goal: U01-S01-G3\n    items:\n      - kind: text\n        body: \"Why.\"\n        minutes: 5\n",
+        "  - goal: U01-S01-G3\n    items:\n      - kind: text\n        body: \"Why.\"\n        minutes: 5\n"
+        "    see_also:\n      - ref: M0001#page-3\n        note: \"CLRS §1.1, p. 5\"\n"
+        "        picture: {src: media/proof.svg, title: A proof, alt: A full square}\n"))
+    assert not companion_findings(course_root, "companion_book_reference")
+    assert not [f for f in findings(course_root) if f.code == "schema"]
+
+
 def test_a_companion_may_go_further_with_a_text_or_a_prompt(course_root):
     companion(course_root, all_parts().replace(
         "  - goal: U01-S01-G3\n    items:\n      - kind: text\n        body: \"Why.\"\n        minutes: 5\n",

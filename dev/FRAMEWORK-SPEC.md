@@ -1891,7 +1891,7 @@ teacher wants one.
 | `goal` | the Guiding Question, one of the unit's (`companion_goal_reference`) |
 | `items[]` | what teaches it, in order. `kind`: **`video`** (`src` — a link, or `media/NAME`; `source` — teacher, youtube, notebooklm, other; `pending: true` until it exists; `brief` — the NotebookLM source text; `questions[]`), **`text`** (`body`, a little Markdown), **`prompt`** (`text`, copied to the Companion Agent). Each with `minutes`, and optionally `title`, `language` |
 | `questions[]` | on a video, checked on the page: `multiple-choice` (`choices` with one `correct: true`) or `numeric` (`answer`, `tolerance`), each with an `explanation`. **Practice, never an assessed item**: its key is readable in the page |
-| `see_also[]` | `{ref, note}` — where in the course's material to read more: a supplement, shown as *Read more*, never the teaching itself. Student-facing (`instructor_material_cited`) |
+| `see_also[]` | `{ref, note, picture}` — where the book treats the question, with its `picture` (`src` as `media/NAME`, `title`, `alt`): the page shows the picture and the reference under it. A reference without one is not shown (`companion_book_reference`). Student-facing (`instructor_material_cited`) |
 | `rests_on[]` | the locators a part's content rests on — the critic's to check, not shown |
 
 It may carry `accepted:` and the teacher's `approved: {date, hash}` (`classkit approve companion N`),
@@ -1905,7 +1905,7 @@ starting from the student's system setting, their choice remembered; the videos'
 come in two; a YouTube video embedded (from a page opened as a file it is a link — YouTube refuses to
 play there). A pending video is left out and reported, with each session's minutes and each video
 file's real length. **It refuses, in code** (§1.1's exporter rule, D-040): a `see_also` to
-instructor-only material, a video file outside `companion/media/`, a reference it cannot name.
+instructor-only material, a video or picture outside `companion/media/`, a reference it cannot name.
 `classkit add-media FILE` copies a video into `companion/media/` through the write path. A prompt
 links to the Companion Agent when `agent_repo_url` is set; without it the page tells students to
 paste it into any AI assistant, and `/build-companion` asks the teacher whether to keep prompts.
@@ -1913,8 +1913,9 @@ paste it into any AI assistant, and `/build-companion` asks the teacher whether 
 **The page** (2026-12-20). Each part opens with its Guiding Question, labelled; its blocks — *Watch*,
 *Read*, *Ask an AI* — run down a line at its side; what goes further is optional, *Go further*: a text
 or a prompt in the part's `more`, **never a bare book reference** (a prompt may name the book's
-section, and link slides or figures in the students' public repository; `see_also` is no longer shown,
-and `companion_book_reference` warns about one). **No times are shown** — the items' minutes are the
+section, and link slides or figures in the students' public repository). A reference in `see_also` is
+shown only under its `picture` (2026-12-29) — drawn for the page, or from a material that is not
+private; `companion_book_reference` warns about a bare one. **No times are shown** — the items' minutes are the
 teacher's, for the session's time check. The colours are the course's theme, `companion.theme`
 (terracotta, the default, indigo, teal, violet, forest, burgundy, ocean or amber), each light and dark; it is where the page starts, and a student may pick
 another, kept in their browser.

@@ -107,7 +107,7 @@
         },
         "see_also": {
           "type": "array",
-          "description": "Where in the course's material the teacher keeps the part's book reference. Not shown to students any more (2026-12-20): what goes further is a text or a prompt in `more` (D-057).",
+          "description": "Where the book treats the question, each with its `picture`: the page shows the picture and, under it, the reference. A reference without a picture is not shown, and `companion_book_reference` warns about it (D-057).",
           "items": {
             "type": "object",
             "required": [
@@ -123,6 +123,31 @@
               "note": {
                 "type": "string",
                 "description": "What the student sees: for a book, its own section and printed page, e.g. 'CLRS §1.2, p. 11'."
+              },
+              "picture": {
+                "type": "object",
+                "description": "The picture shown with the reference: drawn for the page, or taken from a material that is not private — the page is public (D-040, D-042).",
+                "required": [
+                  "src",
+                  "alt"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "src": {
+                    "type": "string",
+                    "pattern": "^media/[^/\\\\]+\\.([pP][nN][gG]|[jJ][pP][eE]?[gG]|[wW][eE][bB][pP]|[gG][iI][fF]|[sS][vV][gG])$",
+                    "description": "Its file, added with `classkit add-media`, as media/NAME."
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "One line above it: what the picture shows."
+                  },
+                  "alt": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "What it shows, in words, for a student who cannot see it."
+                  }
+                }
               }
             }
           }

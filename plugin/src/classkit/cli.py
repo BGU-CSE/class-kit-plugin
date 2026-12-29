@@ -331,10 +331,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     add_media = subcommands.add_parser(
         "add-media",
-        help="copy a video file into the course's companion/media/ (kept out of git), for a companion "
+        help="copy a video or picture file into the course's companion/media/ (kept out of git), for a companion "
              "to show as media/NAME",
     )
-    add_media.add_argument("file", help="the video file")
+    add_media.add_argument("file", help="the video or picture file")
     add_media.add_argument("--as", dest="name", help="its name in companion/media/ (default: its own)")
     add_media.add_argument("--overwrite", action="store_true",
                            help="replace a file of that name — only if the teacher agrees")

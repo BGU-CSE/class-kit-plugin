@@ -1937,3 +1937,12 @@ tested from its top branch, with the local marketplace following the clone's che
   The ratings left the blocks for one tinted section at the question's end, with the comment.
   The phone's question bar set apart by the theme's tint and a strong upper edge.
   On a phone *Back* and *Next* are always in the bar at the foot; the tick shows there only when the question is opened.
+- **A book reference comes with its picture** (2026-12-29, at the teacher's word: no more *Read more*
+  sections that only name pages). `see_also` is shown again, but only an entry with a `picture` (`src` as
+  `media/NAME`, `title`, `alt`): the picture, and the reference under it. A bare one is still not shown and
+  `companion_book_reference` warns. The skill says where a picture may come from: a material that is not
+  private, another source the teacher may publish, or a drawing made for the page. No code checks that a
+  file was not copied from a private book: that is the teacher's and the critic's to see. A picture file
+  sits on white in the dark theme, and does not take the page's colours.
+- **A long formula no longer runs out of its column**: `code` never broke, so a whole formula in it left the
+  page's column on a wide phone. Code over 24 characters may now break at its spaces.

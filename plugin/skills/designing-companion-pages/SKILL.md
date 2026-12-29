@@ -26,7 +26,20 @@ reference** ("read pp. 29–30"): the student gets the teaching, not an errand. 
 book's section so the assistant knows the topic ("as CLRS §2.2 presents it"), and may link slides or
 figures that are in the students' public repository; never a private material's file (D-040, D-042).
 `classkit validate` warns about a part that teaches nothing (`companion_teaches`) and about a bare
-reference left in `see_also`, which the page no longer shows (`companion_book_reference`).
+reference left in `see_also`, which the page does not show (`companion_book_reference`).
+
+**A book reference comes with its picture.** There is no *Read more* section that only names pages.
+A part may say where the book treats its question — `see_also`, with `ref` and `note` — when it also
+shows a **`picture`** of it: `src` (a file added with `classkit add-media`, as `media/NAME`), `title`
+(one line: what it shows) and `alt` (the same in words, for a student who cannot see it). The page
+shows the picture, and the reference in one line under it. Where the picture comes from:
+
+- **the ingested material**, when that material is **not private** — the page is public (D-040, D-042);
+- **another source** the teacher may publish, or one **drawn for the page** — always so for a figure
+  of a private or copyrighted book: draw the idea anew, never a copy or a tracing.
+
+A picture shows what the part teaches, with the same numbers and notation, and never the answer to a
+question the student is still to work out: use another example.
 
 **No minutes on the page.** Every item still has its honest `minutes` — the teacher checks the
 session's time with them — but the student never sees a time: not per block, not per session.

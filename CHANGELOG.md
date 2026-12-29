@@ -26,8 +26,8 @@ One entry per release: what changed for a teacher, and what they must do, if any
   shows one guiding question at a time: beside it a thin rail of the sessions and their
   questions, which widens to show their titles and fills as the student marks each one they can answer; the question stays in view
   while its blocks scroll by; a rating for each block and a comment to the teacher come at the end. The marks stay in the student's browser. What goes further is
-  a short text or a prompt for the AI assistant — never a bare book reference — and the page shows no
-  times. Eight colour themes, each light and dark: terracotta (the default), indigo, teal, violet,
+  a short text or a prompt for the AI assistant; a book reference appears only under a picture of what
+  it treats, never alone; and the page shows no times. Eight colour themes, each light and dark: terracotta (the default), indigo, teal, violet,
   forest, burgundy, ocean and amber (`companion.theme` in
   `course.yaml`); a student may switch to another.
 

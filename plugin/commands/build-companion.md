@@ -7,7 +7,7 @@ Build the **Home Session Companion** of unit **N** — `/class-kit:build-compani
 sessions and class hour are built (D-057). The companion is the page students follow at home,
 session by session: under each **Guiding Question**, what teaches it — a **video** (with questions on
 it), a **short text**, a **prompt** they copy to the **Companion Agent** — and, optionally, a text or
-a prompt to *go further* (never a bare book reference). `classkit export-companion` makes it a web
+a prompt to *go further*, and a **picture** with where the book treats it (never a bare book reference). `classkit export-companion` makes it a web
 page that runs anywhere, in the course's colour theme.
 
 **How this command behaves.** In steps, as `/class-kit:build-unit` does: say what you are about to

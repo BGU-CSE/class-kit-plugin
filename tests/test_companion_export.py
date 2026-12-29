@@ -327,3 +327,35 @@ def test_the_student_marks_each_question_and_one_question_shows_at_a_time(course
     assert html.count('<li data-goal=') == parts and 'By the end, answer these' not in html
     assert '[hidden]{display:none!important}' in html     # a hidden session or rating stays hidden
     assert 'data-palette="terracotta"' in html                   # the default theme
+
+
+def with_picture(root: Path, src: str) -> None:
+    path = next(root.glob("units/01-*")) / "companion.md"
+    path.write_text(path.read_text(encoding="utf-8").replace(
+        '        note: "CLRS §1.1, p. 5"\n',
+        '        note: "CLRS §1.1, p. 5"\n        picture:\n'
+        f'          src: {src}\n          title: One input, all inputs\n          alt: A dot & a full square\n'), encoding="utf-8")
+
+
+def test_a_book_reference_is_shown_under_its_picture(course_root):
+    (course_root / "companion" / "media" / "proof.svg").write_text("<svg/>", encoding="utf-8")
+    with_picture(course_root, "media/proof.svg")
+    _, _, out = export(course_root)
+    text = (out / "index.html").read_text(encoding="utf-8")
+    assert text.count('<figure class="picture">') == 1
+    assert '<img src="media/proof.svg" alt="A dot &amp; a full square"' in text
+    assert "One input, all inputs" in text and "In the book: CLRS §1.1, p. 5" in text and "Read more" not in text
+    assert (out / "media" / "proof.svg").is_file()
+
+
+@pytest.mark.parametrize("src", ["media/absent.png", "media/race.mp4", "https://example.org/a.png"])
+def test_a_picture_that_is_not_a_picture_in_the_course_is_refused(course_root, src):
+    with_picture(course_root, src)
+    with pytest.raises(companion_export.ExportError, match="picture"):
+        companion_export.load_page(course(course_root), 1)
+
+
+def test_a_long_formula_may_break_and_a_short_one_may_not():
+    text = companion_export.inline("`A[1:i-1]` and `T(n) = a·n + b·(n - 1) + c·(t_2 + … + t_n)`")
+    assert "<code>A[1:i-1]</code>" in text and '<code class="long">T(n) = ' in text
+    assert "code.long{white-space:normal}" in companion_export.STYLE

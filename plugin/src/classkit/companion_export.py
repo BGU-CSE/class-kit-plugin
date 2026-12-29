@@ -14,7 +14,8 @@ server and nothing loaded from elsewhere except the videos it links to.
   names a server (`companion.api_url`); otherwise the page has none of it. What is sent is the contract
   in spec §8.11, so any server that implements it will do.
 * **Light and dark**, switchable; it starts from the student's system setting and remembers the choice.
-* **Refusals, in code** (D-040): a book reference to instructor-only material, a video file that is not
+* **A book reference is shown only under its picture**; a bare one is left out.
+* **Refusals, in code** (D-040): a book reference to instructor-only material, a video or picture that is not
   in the course's `companion/media/`, a reference the page cannot name.
 
 Every file is written through the write path (invariant 5): an existing one is replaced only with
@@ -35,6 +36,10 @@ from .write import WriteOutcome, write
 
 #: Languages written right to left: a text in one of them is shown so.
 RTL = {"he", "ar", "fa", "ur", "yi"}
+#: What a part's picture may be: a file a browser shows.
+PICTURES = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"}
+#: Code longer than this may break at its spaces; a shorter piece stays on one line.
+LONG_CODE = 24
 
 
 class ExportError(Exception):
@@ -47,9 +52,11 @@ class Part:
     prompt: str
     est_minutes: float | None
     items: list[dict]
-    see_also: list[str]  # a bare book reference: no longer shown (a text or a prompt goes in `more`)
+    see_also: list[str]  # the book references as a student reads them; a bare one is not shown
     #: "Go further": optional texts and prompts beyond what the part needs (D-057)
     more: list[dict] = field(default_factory=list)
+    #: the references that have a picture: src, title, alt, and `ref` — the reference's own words
+    pictures: list[dict] = field(default_factory=list)
 
 
 @dataclass
@@ -97,7 +104,7 @@ def media_file(course: Course, src: str) -> Path | None:
         return None
     name = src[len("media/"):]
     if not name or "/" in name or "\\" in name or name in (".", ".."):
-        raise ExportError(f"{src!r}: a video file is named media/NAME — one file in the course's "
+        raise ExportError(f"{src!r}: a video or picture file is named media/NAME — one file in the course's "
                           f"{COMPANION_MEDIA.as_posix()}/, added with `classkit add-media`.")
     return course.root / COMPANION_MEDIA / name
 
@@ -130,6 +137,24 @@ def reference_text(course: Course, materials: dict, ref: dict) -> str:
                           "instead. Run `classkit validate`.")
     place = anchor.replace("-", " ") if anchor else ""
     return f"{record.get('title') or material_id}" + (f", {place}" if place else "")
+
+
+def picture_of(course: Course, page: Page, goal_id: str, ref: dict, words: str) -> dict | None:
+    """A book reference's picture, its file noted for copying — None for a bare reference, which the
+    page does not show."""
+    picture = ref.get("picture")
+    if not isinstance(picture, dict):
+        return None
+    src = str(picture.get("src") or "")
+    local = media_file(course, src)
+    if local is None or local.suffix.lower() not in PICTURES:
+        raise ExportError(f"{goal_id}: the picture's src {src!r} is not a picture in "
+                          f"{COMPANION_MEDIA.as_posix()}/ ({', '.join(sorted(PICTURES))}), as media/NAME.")
+    if not local.is_file():
+        raise ExportError(f"{goal_id}: the picture {src} is not on this machine ({COMPANION_MEDIA.as_posix()}/ "
+                          "is kept out of git). Add it with `classkit add-media FILE`.")
+    page.media[src] = local
+    return {"src": src, "title": str(picture.get("title") or ""), "alt": str(picture.get("alt") or ""), "ref": words}
 
 
 def load_page(course: Course, unit_number: int) -> Page:
@@ -177,7 +202,7 @@ def load_page(course: Course, unit_number: int) -> Page:
             if not raws:
                 total = None if total is None or est is None else total + est
                 continue
-            items, see_also, more = [], [], []
+            items, see_also, more, pictures = [], [], [], []
             for raw in raws:
                 more += [m for m in raw.get("more") or [] if isinstance(m, dict) and m.get("kind") in ("text", "prompt")]
                 for item in raw.get("items") or []:
@@ -209,9 +234,14 @@ def load_page(course: Course, unit_number: int) -> Page:
                             raise ExportError(f"{goal_id}: the video's src {src!r} is neither a link nor "
                                               "media/NAME.")
                     items.append(item)
-                see_also += [reference_text(course, materials, r) for r in raw.get("see_also") or []
-                             if isinstance(r, dict)]
-            session.parts.append(Part(goal_id, str(goal.get("prompt") or ""), est, items, see_also, more))
+                for ref in raw.get("see_also") or []:
+                    if isinstance(ref, dict):
+                        words = reference_text(course, materials, ref)
+                        see_also.append(words)
+                        picture = picture_of(course, page, goal_id, ref, words)
+                        if picture:
+                            pictures.append(picture)
+            session.parts.append(Part(goal_id, str(goal.get("prompt") or ""), est, items, see_also, more, pictures))
         session.minutes = total
         page.sessions.append(session)
     if not any(s.parts for s in page.sessions):
@@ -304,7 +334,8 @@ def inline(text: str) -> str:
     codes: list[str] = []
 
     def keep_code(match):
-        codes.append(f"<code>{match.group(1)}</code>")
+        long = ' class="long"' if len(html.unescape(match.group(1))) > LONG_CODE else ""
+        codes.append(f"<code{long}>{match.group(1)}</code>")
         return f"\x00{len(codes) - 1}\x00"
 
     out = re.sub(r"`([^`]+)`", keep_code, out)
@@ -332,6 +363,7 @@ def sign(path: str) -> str:
 
 KIND_SIGN = {"video": sign('<path d="M6 4.2v9.6l7.6-4.8z"/>'),
              "text": sign('<path d="M3.5 5h11M3.5 9h11M3.5 13h6.5"/>'),
+             "picture": sign('<rect x="2.5" y="3.5" width="13" height="11" rx="1.5"/><path d="M3 12.5L6.5 9l3 3 2-2 3.5 3"/>'),
              "prompt": sign('<path d="M3 4.5h12v8H8.5L5.5 15v-2.500H3z"/>')}
 KIND_LABEL = {"video": "Watch", "text": "Read", "prompt": "Ask an AI"}
 
@@ -420,6 +452,14 @@ def render_item(item: dict, key: str, settings: dict) -> str:
             f'{body}</section>')
 
 
+def render_picture(picture: dict) -> str:
+    """A picture, and under it where the book treats it — never the reference alone (D-057)."""
+    title = f'<figcaption>{esc(picture["title"])}</figcaption>' if picture["title"] else ""
+    return (f'<figure class="picture"><p class="kind">{KIND_SIGN["picture"]}Picture</p>{title}'
+            f'<img src="{esc(picture["src"])}" alt="{esc(picture["alt"] or picture["title"])}" loading="lazy">'
+            f'<p class="ref">In the book: {esc(picture["ref"])}</p></figure>')
+
+
 def whole_slices(text: str) -> str:
     """Keep `A[1:i-1]` on one line: a browser would break it at its hyphen."""
     return re.sub(r"\w+\[[^\]\s]*\]", r'<span class="whole">\g<0></span>', text)
@@ -429,6 +469,7 @@ def render_part(page: Page, session: Session, part: Part, number: int = 1) -> st
     """One guiding question, alone on the page: its card, and beside it what the card holds."""
     key = part.goal_id
     blocks = "".join(render_item(item, f"{key}-{n}", page.settings) for n, item in enumerate(part.items, 1))
+    blocks += "".join(render_picture(picture) for picture in part.pictures)
     further = ""
     if part.more:
         further = ('<div class="further"><p class="kind">Go further · optional</p>'
@@ -625,6 +666,7 @@ html{scrollbar-color:var(--edge) transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 var(--sans)}
 a{color:var(--accent)}
 code{font-family:var(--mono);font-size:.86em;color:var(--deep);white-space:nowrap}
+code.long{white-space:normal}   /* a whole formula: it breaks at its spaces, never out of its column */
 .whole{white-space:nowrap}
 button{font:500 16px/1.2 var(--sans);color:var(--ink);min-height:44px;padding:0 20px;border-radius:8px;border:1px solid var(--edge);
 background:transparent;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
@@ -716,7 +758,7 @@ border:1.5px solid var(--edge);color:var(--muted)}
 /* what teaches it, down a line; each block's sign stands on the line */
 .track{position:relative;display:flex;flex-direction:column;gap:76px;padding-left:44px}
 .track::before{content:"";position:absolute;left:15px;top:16px;bottom:0;width:1px;background:var(--line)}
-.block,.further{position:relative}
+.block,.further,.picture{position:relative}
 .kind{margin:0 0 10px;font-size:16px;line-height:32px;color:var(--muted)}
 .sign{position:absolute;left:-44px;top:0;width:32px;height:32px;padding:7px;border-radius:50%;background:var(--accent-soft);color:var(--deep)}
 .further{display:flex;flex-direction:column;gap:56px}.further > .kind{margin-bottom:-36px;font-weight:600;color:var(--ink)}
@@ -730,6 +772,11 @@ border:1.5px solid var(--edge);color:var(--muted)}
 .player{position:relative;aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden}
 .player :is(iframe,video){position:absolute;inset:0;width:100%;height:100%;border:0}
 .player .offline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;color:#fff}
+
+/* a picture, on white in the dark too: a drawing made for paper stays readable */
+.picture figcaption{margin-bottom:14px;font-weight:600;line-height:1.45;max-width:34em}
+.picture img{display:block;max-width:100%;height:auto;background:#fff;border-radius:8px}
+.picture .ref{margin:14px 0 0;font-size:15px;line-height:1.5;color:var(--muted)}
 
 /* questions on a video: one list, told right from wrong by sign and colour */
 .question{margin-top:40px}

@@ -152,7 +152,7 @@ DEFAULT_SEVERITY = {
     # for a Guiding Question the unit does not have is integrity; the rest is advice.
     "companion_goal_reference": "error",
     "companion_teaches": "warn",          # a part that only points to the book, teaching nothing
-    "companion_book_reference": "warn",   # a bare book reference, which the page no longer shows
+    "companion_book_reference": "warn",   # a book reference with no picture, which the page does not show
     "companion_question_key": "warn",     # a question on a video the page cannot check
     "companion_time": "warn",             # a session's companion against the session's budget
     "companion_goal_missing": "warn",     # a Guiding Question the companion does not teach
@@ -825,11 +825,12 @@ class Validator(HomeworkChecks):
                             + ("it only points to the book. " if part.get("see_also") else "it has no item. ")
                             + "A companion teaches every question it takes on: a video, a short text, or a "
                             "prompt for the Companion Agent; the book is a supplement (D-057).", item=goal_id)
-            if part.get("see_also"):
+            if any(isinstance(r, dict) and not r.get("picture") for r in part.get("see_also") or []):
                 self.report("companion_book_reference", doc.path,
-                            f"{goal_id}: `see_also` holds a bare book reference, which the page no longer "
-                            "shows (2026-12-20). What goes further is a short text or a prompt for the AI "
-                            "assistant, under `more` — a prompt may name the book's section (D-057).",
+                            f"{goal_id}: `see_also` holds a bare book reference, which the page does not "
+                            "show. Give it a `picture` — drawn for the page, or from a material that is not "
+                            "private — or put a short text or a prompt for the AI assistant under `more` "
+                            "(D-057).",
                             item=goal_id)
             for item in items:
                 for number, question in enumerate(item.get("questions") or [], start=1):

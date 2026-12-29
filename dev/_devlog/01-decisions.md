@@ -1949,7 +1949,8 @@ students to rate it. Decided:
    Without a server the page shows none of it. The addresses (`site_url`, `agent_repo_url`,
    `api_url`) are asked once per course. Students never configure anything. *(2026-12-20, at the teacher's word: a rating under each
    block and a comment on each question — no like; the contract keeps `vote`. What goes further is
-   a text or a prompt, never a bare book reference; no times shown; a colour theme per course.)*
+   a text or a prompt, never a bare book reference; no times shown; a colour theme per course.
+   2026-12-29: a book reference may stand on the page with its picture, never alone.)*
 6. **The page**: one session at a time, light and dark (the student's system setting first, then
    their choice), the videos' language when they come in two, a copy button for prompts. Nothing is
    loaded from elsewhere but the videos it links to.
