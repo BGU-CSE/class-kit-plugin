@@ -29,7 +29,7 @@ Ideas were taken from these; the rules are written in our own words.
 - Jane Street, `socratic-tutor`: https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 - `learn-x`: https://github.com/dimayip/learn-x
 - `learning-opportunities`, Cat Hicks: https://github.com/DrCatHicks/learning-opportunities
-- AI tutor prompt, Ethan and Lilach Mollick: https://ai-analytics.wharton.upenn.edu/?p=13483
+- AI tutor prompt, Ethan and Lilach Mollick, *Assigning AI*, "AI as Tutor": https://arxiv.org/abs/2306.10052
 - ChatGPT study mode: https://openai.com/index/chatgpt-study-mode/
 
 ## The two commands
