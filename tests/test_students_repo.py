@@ -68,6 +68,7 @@ def test_the_readme_has_a_row_for_each_unit_with_its_links(course_dir):
     push(root, fake)
     text = show(remote, "README.md")
     assert "[U01 study guide](sessions/U01-study-guide.pdf)" in text
+    assert f"Clone https://github.com/{REPO} into a folder" in text and "as a project" in text
     assert "[Open](https://bgu-cse.github.io/Data-structures-27-students-/companion/U01/)" in text
     assert "[HW01 student.pdf](homework/HW01/HW01%20student.pdf)" in text
     assert "`sessions/U01-study-guide.pdf`" in show(remote, "materials.md")

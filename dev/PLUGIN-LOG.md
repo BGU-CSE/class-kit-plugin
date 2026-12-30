@@ -1958,3 +1958,5 @@ stand-in for `gh`: not yet run by a teacher with a real sign-in, and the mentor 
 carries the style and the exercises, the command describes the defaults in one brief, and builds on the teacher's approval.
 The brief was still too long and explained itself: now two lines and one question, and a
 syllabus's "course Gem" is read as the mentor. The word *Gem* is still in several skills and in the syllabus writer (D-058, open).
+Published for the first time by a teacher's session, with a real sign-in. The README now says how to start from the
+repository's address alone, and to keep the semester's chats in one project.

@@ -70,9 +70,10 @@ companion pages link to the mentor, once they are exported again.
 
 ## Tell the teacher
 
-- How students start: the README in the repository says it. **Claude Code, Codex, Cursor, Copilot and
-  Antigravity** read `AGENTS.md` from a copy of the repository; `CLAUDE.md` and `.gemini/settings.json`
-  point the others to it. **A chat in a browser does not read a repository by itself**: for it, the
-  teacher makes a Gem or a custom GPT once, with these rules pasted in and the PDFs uploaded.
+- How students start: the README in the repository says it — paste one line with the repository's address, then
+  **open that folder as a project** and keep every chat of the course there. Giving the address alone is
+  enough once, not every time: the rules load by themselves only when the folder is open. A chat in a browser
+  does not read a repository by itself: a student makes a project there with the files, or the teacher makes a
+  Gem or a custom GPT once.
 - `/class-kit:update-mentor` publishes what is new, whenever they like.
 - The mentor can be wrong, and a student can get round its rules. It is help, not a guard.

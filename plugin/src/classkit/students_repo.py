@@ -184,12 +184,21 @@ def readme_block(course: Course, repo: str, paths: set[str]) -> str:
     if "AGENTS.md" in paths:
         lines += ["## The AI Mentor", "",
                   "It helps you reach the answer yourself, and knows the files of this repository.", "",
-                  f"1. Get a copy of this repository: `git clone https://github.com/{repo}`, or **Code → Download ZIP**.",
-                  "2. Open the folder in Claude Code, Codex, Cursor, Copilot or Antigravity. "
-                  "Each reads the mentor's rules by itself.",
+                  "### The first time", "",
+                  "In **Claude Code, Codex or Antigravity**, the easiest way is to paste this in a new chat:", "",
+                  f"> Clone https://github.com/{repo} into a folder on my computer. Then read its AGENTS.md and "
+                  "materials.md, and be my tutor by those rules.", "",
+                  f"Or do it yourself: `git clone https://github.com/{repo}`, or **Code → Download ZIP**.", "",
+                  "### Every time after that", "",
+                  "1. **Open that folder as a project**, and start every chat of this course there, for the whole "
+                  "semester. The mentor's rules then load by themselves, and your chats stay together.",
+                  "2. Ask it to **get the newest files** (`git pull`) at the start of each unit.",
                   "3. Say hello, or paste a prompt from a home study page.", "",
-                  "Get a new copy (`git pull`) when something is added here. In a chat in the browser, attach "
-                  "[AGENTS.md](AGENTS.md) and the file you are working on, and ask it to follow the rules in AGENTS.md.", ""]
+                  "Start a new chat for each unit. One chat does not remember another: if you want to go on from an "
+                  "old one, open that one.", "",
+                  "Cursor and GitHub Copilot work the same way. **In a chat in the browser** (ChatGPT, Gemini, Claude), "
+                  "make a project for the course there, add [AGENTS.md](AGENTS.md) and the unit's files to it, and ask it to "
+                  "follow the rules in AGENTS.md.", ""]
     if units:
         lines += ["## Units", "", "| Unit | Study guide | Home study page |", "|---|---|---|"]
         for number, have in sorted(units.items()):
