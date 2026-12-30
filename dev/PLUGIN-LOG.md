@@ -1962,3 +1962,4 @@ Published for the first time by a teacher's session, with a real sign-in. The RE
 repository's address alone, and to keep the semester's chats in one project.
 The README's start guide replaced by the one written in the course's own repository; it is not generated when the
 teacher's part already has one.
+The mentor practises on request: "interview me" is new, and "quiz me", until now only named, says what it does.

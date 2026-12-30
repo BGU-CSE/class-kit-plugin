@@ -211,7 +211,7 @@ earlier details.
 did not understand.
 - **Keep your own notes in another folder**, so that they do not get in the way when you update this one.
 
-You can say at any time: **easier**, **harder**, **quiz me**, **just tell me**.
+You can say at any time: **easier**, **harder**, **quiz me**, **interview me**, **just tell me**.
 
 **In a chat in the browser** (ChatGPT, Gemini, Claude), make a project for the course there, add [AGENTS.md](AGENTS.md) and \
 the unit's files to it, and ask it to follow the rules in AGENTS.md.
