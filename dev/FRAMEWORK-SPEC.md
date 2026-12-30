@@ -1923,7 +1923,7 @@ another, kept in their browser.
 **One guiding question at a time** (2026-12-29). Two panes: at the left the question, which holds still,
 with its *I can answer this question*; at the right what teaches it, which scrolls by, each block's sign
 standing on a line, with *Back* and *Next* as arrows at the foot (*Next* takes the colour once the question is marked) and,
-in a section of another colour, *Tell your teacher*: a rating for each block and a comment. Beside them the sessions, each opening and closing on its questions,
+in a section of another colour, *Tell your teacher*: a rating for each block and a comment, said there to be anonymous (no name is asked or sent; a random id per browser is). Beside them the sessions, each opening and closing on its questions,
 numbered stations on a line: a thin rail of numbers, wide with the titles under the pointer or by its
 button. On a small screen, one column: the rail slides over the page, the session's line stands above
 the question, and a bar at the foot keeps *Back* and *Next* always, and the question once it has scrolled away (opened, it shows the whole of it and its tick). The student marks

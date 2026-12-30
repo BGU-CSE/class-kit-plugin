@@ -477,8 +477,8 @@ def render_part(page: Page, session: Session, part: Part, number: int = 1) -> st
                    + "</div>")
     ratings = ("".join(rating(item, f"{key}-{n}") for n, item in enumerate(part.items, 1))
                + "".join(rating(item, f"{key}-m{n}") for n, item in enumerate(part.more, 1)))
-    comment = ('<div class="feedback" hidden><h3>Tell your teacher</h3><p class="why">How well did each part help you? Only your '
-               f'teacher sees this.</p>{ratings}'
+    comment = ('<div class="feedback" hidden><h3>Tell your teacher</h3><p class="why">How well did each part help you? Your ratings '
+               f'and comments are anonymous, and only your teacher sees them.</p>{ratings}'
                '<label class="comment">What was unclear, or helped?<textarea rows="3"></textarea></label>'
                '<button type="button" class="send">Send</button><p class="sent" aria-live="polite"></p></div>')
     # the student's own check, kept in their browser: it moves the line on (no server, no mark)

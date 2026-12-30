@@ -1946,3 +1946,6 @@ tested from its top branch, with the local marketplace following the clone's che
   sits on white in the dark theme, and does not take the page's colours.
 - **A long formula no longer runs out of its column**: `code` never broke, so a whole formula in it left the
   page's column on a wide phone. Code over 24 characters may now break at its spaces.
+
+**2026-12-30.** *Tell your teacher* says that ratings and comments are anonymous. It holds: the page sends no
+name, only a random id per browser, and the Worker stores no address.
