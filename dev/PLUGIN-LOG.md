@@ -1956,3 +1956,5 @@ steps moved into functions both use. Tried on the test course against a clone of
 stand-in for `gh`: not yet run by a teacher with a real sign-in, and the mentor itself not yet tried by a student.
 **The first real run** stopped to ask about name and style, whose places in the template were empty. Now the template
 carries the style and the exercises, the command describes the defaults in one brief, and builds on the teacher's approval.
+The brief was still too long and explained itself: now eight short lines, no source of the style, no advice, and a
+syllabus's "course Gem" is read as the mentor. The word *Gem* is still in several skills and in the syllabus writer (D-058, open).

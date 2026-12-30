@@ -23,20 +23,22 @@ course/mentor/AGENTS.md --diff`, write with `--overwrite` on the OK, then step 3
 
 Read `${CLAUDE_PLUGIN_ROOT}/templates/mentor/AGENTS.md` — the mentor's default rules — and what the
 teacher gave, in the command or as an earlier assistant's instructions: that comes before the defaults.
-Then describe the mentor, in a brief the teacher reads in a minute. Write no file yet.
+Then describe the mentor. Write no file yet. **At most eight short lines**, in plain words, like this — nothing
+about how the rules were made, which defaults they come from, or what the style is modelled on:
 
-- **What it is:** an AI tutor students open in their own AI assistant; it helps them reach the answer
-- **Name:** one you chose from the course ("Big-O AI Mentor" for an algorithms course)
-- **Style:** the default is laid-back, in the spirit of *The Big Lebowski*, one light touch a message at
-  most — with one example line in its voice
-- **How it helps:** one question at a time; the student tries first; a hint, a stronger hint, then the
-  explanation; it ends with the student's own written answer
-- **Homework and code:** what it will and will not do, from the syllabus's AI policy
-- **What it knows:** the units, the book, and what is published in the students' repository
-- **To check:** what the syllabus does not say, or what disagrees with what the teacher gave
+> **Big-O AI Mentor**: a tutor students open in their own AI assistant.
+> - **Style:** calm, relaxed, a little funny.
+> - **Helps** with one question at a time: a hint, a stronger hint, then the explanation.
+> - **Homework:** hints only, never a solution to hand in. **Code:** <what the syllabus allows>.
+> - **Knows** your 12 units, the book, and what is published for students.
+>
+> Build it like this, or change something?
 
-Ask one thing: build it like this, or what to change? **Wait.** A change: say it back in a line, and
-build on the yes.
+Choose the name from the course. Add a line only for something **the teacher must decide now** — a fact the
+syllabus contradicts, a rule that is missing. Not advice, not second thoughts about a choice already made,
+not work for later. A syllabus that says "course Gem" means this mentor: read it so, and do not raise it.
+
+**Wait.** A change: say it back in a line, and build on the yes.
 
 ## Step 2 — Build it.
 
