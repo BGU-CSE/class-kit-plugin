@@ -2000,8 +2000,8 @@ The Companion Agent is built, under the name students see: the course's **AI Men
    Codex, Cursor, Copilot, Antigravity and Claude Code; a one-line `CLAUDE.md` and
    `.gemini/settings.json` point older Claude Code and Gemini CLI to it. No `GEMINI.md`: Antigravity adds up every
    rules file it finds, and would read the rules twice.
-2. **Two commands.** `/class-kit:build-mentor`, once: name, style, rules from a template, a trial, the
-   repository (created on the teacher's word). `/class-kit:update-mentor`, as often as wanted: look, list, ask, push.
+2. **Two commands.** `/class-kit:build-mentor`, once: the rules written from a template with no interview, a
+   trial, one brief for the teacher to approve, the repository (created on the teacher's word). `/class-kit:update-mentor`, as often as wanted: look, list, ask, push.
    Commands, not an agent: every step is a gate in the teacher's conversation (D-044).
 3. **Folders by type** — `companion/`, `sessions/`, `homework/` — not by unit: a homework may cover several
    units, and the published companion addresses stay.
