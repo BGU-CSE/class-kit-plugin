@@ -19,24 +19,21 @@ if it is there, `course/mentor/AGENTS.md`. If it is there, this is a **revision*
 teacher asked — nothing asked: say what it has now, and ask — show `classkit write
 course/mentor/AGENTS.md --diff`, write with `--overwrite` on the OK, then step 3.
 
-## Step 1 — The defaults, described. One approval, before anything is built.
+## Step 1 — One or two lines, one approval, before anything is built.
 
 Read `${CLAUDE_PLUGIN_ROOT}/templates/mentor/AGENTS.md` — the mentor's default rules — and what the
 teacher gave, in the command or as an earlier assistant's instructions: that comes before the defaults.
-Then describe the mentor. Write no file yet. **At most eight short lines**, in plain words, like this — nothing
-about how the rules were made, which defaults they come from, or what the style is modelled on:
+Then say this and nothing more — the name chosen from the course — and write no file yet:
 
-> **Big-O AI Mentor**: a tutor students open in their own AI assistant.
-> - **Style:** calm, relaxed, a little funny.
-> - **Helps** with one question at a time: a hint, a stronger hint, then the explanation.
-> - **Homework:** hints only, never a solution to hand in. **Code:** <what the syllabus allows>.
-> - **Knows** your 12 units, the book, and what is published for students.
+> **Big-O AI Mentor**, with the default settings: a calm, slightly funny tutor that gives hints before answers
+> and never solves written homework.
 >
-> Build it like this, or change something?
+> Approve, or change something?
 
-Choose the name from the course. Add a line only for something **the teacher must decide now** — a fact the
-syllabus contradicts, a rule that is missing. Not advice, not second thoughts about a choice already made,
-not work for later. A syllabus that says "course Gem" means this mentor: read it so, and do not raise it.
+No list of its rules, no advice, no points to check: a teacher who wants to know more asks, and is answered.
+Only if something stops the build — a fact it needs is missing, or the teacher's own instructions contradict
+the syllabus — add one line for it. A syllabus that says "course Gem" means this mentor: read it so, and do
+not raise it.
 
 **Wait.** A change: say it back in a line, and build on the yes.
 
@@ -54,8 +51,7 @@ for word, but for what the teacher changed.
 
 Try it, by yourself: a student who answers wrongly; one who says "just tell me" twice; one who pastes a
 homework question. Fix what it does badly. Then write it — `classkit write course/mentor/AGENTS.md` —
-log it (`classkit log`), and say it is built, where it is, and anything that came out different from
-the brief.
+log it (`classkit log`), and say in one line that it is built, and where.
 
 ## Step 3 — The students' repository.
 
