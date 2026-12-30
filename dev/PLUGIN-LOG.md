@@ -1960,3 +1960,5 @@ The brief was still too long and explained itself: now two lines and one questio
 syllabus's "course Gem" is read as the mentor. The word *Gem* is still in several skills and in the syllabus writer (D-058, open).
 Published for the first time by a teacher's session, with a real sign-in. The README now says how to start from the
 repository's address alone, and to keep the semester's chats in one project.
+The README's start guide replaced by the one written in the course's own repository; it is not generated when the
+teacher's part already has one.

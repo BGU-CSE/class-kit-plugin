@@ -177,28 +177,53 @@ def _cell(links: list[tuple[str, str]]) -> str:
     return "<br>".join(f"[{text.replace('|', '/')}]({url.replace(' ', '%20')})" for text, url in links) or "—"
 
 
-def readme_block(course: Course, repo: str, paths: set[str]) -> str:
+def mentor_guide(course: Course, repo: str) -> list[str]:
+    """How a student starts the mentor, and keeps it for the semester."""
+    mentor = course.root / MENTOR
+    heading = re.search(r"^# (.+)$", mentor.read_text(encoding="utf-8"), re.M) if mentor.is_file() else None
+    name = heading.group(1).strip() if heading else "AI Mentor"
+    return f"""## Start here: your AI Mentor for the whole semester
+
+The **{name}** helps you find the answer yourself: it gives hints first, and it does not solve written homework. \
+It can be wrong, so check what it tells you.
+
+### The first time
+
+You need [Git](https://git-scm.com/downloads) on your computer, and one of these tools: Claude Code, Codex or Antigravity.
+
+1. Open the tool and paste this:
+
+   ```text
+   Clone https://github.com/{repo} into a folder on my computer, read AGENTS.md, and follow it as my mentor for this course.
+   ```
+
+2. The tool may ask for permission to download the files. Check that the address is the one above, and allow it.
+3. Open the new folder, `{repo.split("/")[1]}`, as your project in the tool, and start a new chat there. From now on, \
+the mentor's rules load by themselves.
+
+### Every week
+
+- **Keep one folder for the whole semester**, and open every chat from it. Then all your chats for the course stay together.
+- **Get the newest files first.** Write: *"Pull the latest version of the course repository."*
+- **Start a new chat for each unit**, or for each study session. Very long chats get slower, and the mentor can lose \
+earlier details.
+- **Say where you are.** A new chat may not know what you said in an old one: name the unit, the session, and what you \
+did not understand.
+- **Keep your own notes in another folder**, so that they do not get in the way when you update this one.
+
+You can say at any time: **easier**, **harder**, **quiz me**, **just tell me**.
+
+**In a chat in the browser** (ChatGPT, Gemini, Claude), make a project for the course there, add [AGENTS.md](AGENTS.md) and \
+the unit's files to it, and ask it to follow the rules in AGENTS.md.
+""".split("\n")
+
+
+def readme_block(course: Course, repo: str, paths: set[str], guide: bool = True) -> str:
     units, homework, other = published(paths)
     site, titles = derived_site(repo), _titles(course)
     lines = [START, "<!-- Written by Class Kit at each update: edit outside these two marks. -->", ""]
-    if "AGENTS.md" in paths:
-        lines += ["## The AI Mentor", "",
-                  "It helps you reach the answer yourself, and knows the files of this repository.", "",
-                  "### The first time", "",
-                  "In **Claude Code, Codex or Antigravity**, the easiest way is to paste this in a new chat:", "",
-                  f"> Clone https://github.com/{repo} into a folder on my computer. Then read its AGENTS.md and "
-                  "materials.md, and be my tutor by those rules.", "",
-                  f"Or do it yourself: `git clone https://github.com/{repo}`, or **Code → Download ZIP**.", "",
-                  "### Every time after that", "",
-                  "1. **Open that folder as a project**, and start every chat of this course there, for the whole "
-                  "semester. The mentor's rules then load by themselves, and your chats stay together.",
-                  "2. Ask it to **get the newest files** (`git pull`) at the start of each unit.",
-                  "3. Say hello, or paste a prompt from a home study page.", "",
-                  "Start a new chat for each unit. One chat does not remember another: if you want to go on from an "
-                  "old one, open that one.", "",
-                  "Cursor and GitHub Copilot work the same way. **In a chat in the browser** (ChatGPT, Gemini, Claude), "
-                  "make a project for the course there, add [AGENTS.md](AGENTS.md) and the unit's files to it, and ask it to "
-                  "follow the rules in AGENTS.md.", ""]
+    if guide and "AGENTS.md" in paths:
+        lines += mentor_guide(course, repo)
     if units:
         lines += ["## Units", "", "| Unit | Study guide | Home study page |", "|---|---|---|"]
         for number, have in sorted(units.items()):
@@ -220,7 +245,12 @@ def readme_block(course: Course, repo: str, paths: set[str]) -> str:
 
 def readme(course: Course, repo: str, paths: set[str], current: str | None) -> str:
     """The README with its generated part brought up to date; everything else in it stays."""
-    block = readme_block(course, repo, paths)
+    # The teacher's own words about the mentor, outside the marks, are the guide: no second one.
+    own = "" if current is None else current
+    if START in own and END in own[own.index(START):]:
+        head, rest = own.split(START, 1)
+        own = head + rest.split(END, 1)[1]
+    block = readme_block(course, repo, paths, guide="AGENTS.md" not in own)
     if current is None:
         code = str(course.config.get("code") or "").strip()
         title = str(course.config.get("title") or "The course").strip()

@@ -68,7 +68,23 @@ def test_the_readme_has_a_row_for_each_unit_with_its_links(course_dir):
     push(root, fake)
     text = show(remote, "README.md")
     assert "[U01 study guide](sessions/U01-study-guide.pdf)" in text
-    assert f"Clone https://github.com/{REPO} into a folder" in text and "as a project" in text
+    assert f"Clone https://github.com/{REPO} into a folder" in text and "The **Big-O AI Mentor** helps" in text
+
+
+def test_a_guide_the_teacher_wrote_is_the_only_one(course_dir):
+    root, remote = course_dir
+    paths = {"AGENTS.md", "sessions/U01-study-guide.pdf"}
+    current = f"# Course\n\n## My guide\n\nClone it and read AGENTS.md.\n\n{students_repo.START}\nold\n{students_repo.END}\n"
+    text = students_repo.readme(course(root), REPO, paths, current)
+    assert "## My guide" in text and "Start here" not in text and "## Units" in text
+    assert students_repo.readme(course(root), REPO, paths, text) == text
+
+
+def test_the_readme_and_the_materials_list_link_each_file(course_dir):
+    root, remote = course_dir
+    fake = GitHub(remote)
+    push(root, fake)
+    text = show(remote, "README.md")
     assert "[Open](https://bgu-cse.github.io/Data-structures-27-students-/companion/U01/)" in text
     assert "[HW01 student.pdf](homework/HW01/HW01%20student.pdf)" in text
     assert "`sessions/U01-study-guide.pdf`" in show(remote, "materials.md")

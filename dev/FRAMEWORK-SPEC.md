@@ -2002,7 +2002,7 @@ agent's logs.
 | `sessions/<file>` | `exports/students/sessions/<file>`; the unit is the name's `UNN` |
 | `homework/HWNN/…` | `exports/students/homework/HWNN/…` |
 | `materials.md` | generated whole: what is published, for the mentor |
-| `README.md` | generated between `<!-- class-kit:start -->` and `<!-- class-kit:end -->`; the rest is the teacher's |
+| `README.md` | generated between `<!-- class-kit:start -->` and `<!-- class-kit:end -->`; the rest is the teacher's, and when it explains the mentor itself (it names `AGENTS.md`) no guide is generated |
 
 `classkit students list` compares and prints: new, changed, what a companion's folder would lose, what is
 refused, what is only in the repository, and the plan's number — a digest of every file it would write or
