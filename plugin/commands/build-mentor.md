@@ -7,11 +7,10 @@ Build the course's **AI Mentor** — the Companion Agent (D-057, D-058): one set
 that any AI assistant follows when a student opens the students' repository in it. It helps a student
 reach the answer; it does not hand it over. Once per course; run it again to change it.
 
-**How this command behaves.** Do the work, then ask once: write the rules yourself from the plugin's
-template, and show the teacher **a brief** to approve — never an interview about name, style or rules.
-Only `classkit write` touches the course, and none of its files is replaced without the teacher's OK.
-What is pushed is public and stays in git's history: `classkit students push` runs only on the
-teacher's yes to the list they were shown.
+**How this command behaves.** Say what the mentor will be by default, get one approval, then build it —
+never an interview about name, style or rules. Only `classkit write` touches the course, and none of its
+files is replaced without the teacher's OK. What is pushed is public and stays in git's history:
+`classkit students push` runs only on the teacher's yes to the list they were shown.
 
 ## Step 0 — What there is.
 
@@ -20,36 +19,41 @@ if it is there, `course/mentor/AGENTS.md`. If it is there, this is a **revision*
 teacher asked — nothing asked: say what it has now, and ask — show `classkit write
 course/mentor/AGENTS.md --diff`, write with `--overwrite` on the OK, then step 3.
 
-## Step 1 — Write the rules. No questions.
+## Step 1 — The defaults, described. One approval, before anything is built.
 
-Copy `${CLAUDE_PLUGIN_ROOT}/templates/mentor/AGENTS.md` and fill each `{{…}}`, which says what goes
-there. Everything outside them stays word for word: it is how the mentor teaches, and its style.
+Read `${CLAUDE_PLUGIN_ROOT}/templates/mentor/AGENTS.md` — the mentor's default rules — and what the
+teacher gave, in the command or as an earlier assistant's instructions: that comes before the defaults.
+Then describe the mentor, in a brief the teacher reads in a minute. Write no file yet.
 
-- **Its name:** choose one from the course ("Big-O AI Mentor" for an algorithms course).
+- **What it is:** an AI tutor students open in their own AI assistant; it helps them reach the answer
+- **Name:** one you chose from the course ("Big-O AI Mentor" for an algorithms course)
+- **Style:** the default is laid-back, in the spirit of *The Big Lebowski*, one light touch a message at
+  most — with one example line in its voice
+- **How it helps:** one question at a time; the student tries first; a hint, a stronger hint, then the
+  explanation; it ends with the student's own written answer
+- **Homework and code:** what it will and will not do, from the syllabus's AI policy
+- **What it knows:** the units, the book, and what is published in the students' repository
+- **To check:** what the syllabus does not say, or what disagrees with what the teacher gave
+
+Ask one thing: build it like this, or what to change? **Wait.** A change: say it back in a line, and
+build on the yes.
+
+## Step 2 — Build it.
+
+Copy the template and fill each `{{…}}`, which says what goes there. Everything outside them stays word
+for word, but for what the teacher changed.
+
 - **Facts** come from the syllabus and `course.yaml` only. What is not there, leave out — never a grade,
   a date or a rule from memory.
-- **What the teacher gave** — in the command, or an earlier assistant's instructions — comes before the
-  template. Check its facts against the syllabus.
+- Leave no `{{` in it (it is refused at publishing), and keep it under 12,000 characters, or some tools
+  cut it.
+- Put in no answer, quiz question or misconception list, and nothing from private materials: every
+  student can read it.
 
-Leave no `{{` in it (it is refused at publishing), and keep it under 12,000 characters, or some tools
-cut it. Put in no answer, quiz question or misconception list, and nothing from private materials:
-every student can read it.
-
-Then try it, by yourself: a student who answers wrongly; one who says "just tell me" twice; one who
-pastes a homework question. Fix what it does badly.
-
-## Step 2 — The brief. One approval.
-
-Show a brief the teacher reads in a minute, not the file:
-
-- **Name and style**, with one line in its voice
-- **How it helps:** one question at a time; a hint, a stronger hint, then the explanation
-- **Homework and code:** what it will and will not do
-- **What it knows:** the units, the book, the published files
-- **To check:** what the syllabus did not say, or what disagreed with what the teacher gave
-
-Offer the whole text for whoever wants it. Ask one thing: approve, or what to change? **Wait.** On the
-yes, write it — `classkit write course/mentor/AGENTS.md` — and log it (`classkit log`).
+Try it, by yourself: a student who answers wrongly; one who says "just tell me" twice; one who pastes a
+homework question. Fix what it does badly. Then write it — `classkit write course/mentor/AGENTS.md` —
+log it (`classkit log`), and say it is built, where it is, and anything that came out different from
+the brief.
 
 ## Step 3 — The students' repository.
 
