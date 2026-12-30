@@ -126,6 +126,7 @@ tests/                     scaffold → validate round-trip and the rest (fixtur
 .claude/                   this repository's own settings — never shipped
 dev/                       never shipped
   VISION.md, FRAMEWORK-SPEC.md, ROADMAP.md, MANUAL-TESTING.md
+  AI-MENTOR.md             how the AI Mentor behaves, and the sources of its rules (D-058)
   PLUGIN-MIGRATION.md, PLUGIN-LOG.md   the migration: plan and log
   homework/                homework's specification, plan, ledger and design history (HW-D…)
   reviews/                 assessments, reviews, the plugin trial's measurements
