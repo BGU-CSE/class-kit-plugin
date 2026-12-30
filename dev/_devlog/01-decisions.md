@@ -1987,3 +1987,38 @@ its history: a file published by mistake stays readable after it is deleted, so 
 teacher's care, must keep answers and private material out. A server the plugin deploys needs
 Node.js (for Cloudflare's `wrangler`), which the plugin did not need before, and ties a part of the
 plugin to one vendor's tools, to be kept working when they change.
+
+---
+
+## D-058 — The AI Mentor and the students' repository: list, approve, push
+**Status:** locked · 2026-12-30 · Builds on D-057 (stage 3), D-040, HW-D35
+
+The Companion Agent is built, under the name students see: the course's **AI Mentor**.
+
+1. **One set of rules**, `course/mentor/AGENTS.md`, for every unit — not a file per unit. A prompt from a
+   companion carries its own question, and `materials.md` lists what is published. `AGENTS.md` is read by
+   Codex, Cursor, Copilot, Antigravity and Claude Code; a one-line `CLAUDE.md` and
+   `.gemini/settings.json` point older Claude Code and Gemini CLI to it. No `GEMINI.md`: Antigravity adds up every
+   rules file it finds, and would read the rules twice.
+2. **Two commands.** `/class-kit:build-mentor`, once: name, style, rules from a template, a trial, the
+   repository (created on the teacher's word). `/class-kit:update-mentor`, as often as wanted: look, list, ask, push.
+   Commands, not an agent: every step is a gate in the teacher's conversation (D-044).
+3. **Folders by type** — `companion/`, `sessions/`, `homework/` — not by unit: a homework may cover several
+   units, and the published companion addresses stay.
+4. **One door for documents**, `exports/students/`. Nothing is picked up from the rest of `exports/`,
+   where answers and teacher guides are too; a name that says teacher, answers, solution, quiz, exam … is
+   refused even there. Claude reads each document before it goes in.
+5. **What is pushed is what was approved.** `classkit students list` gives its list a number, a digest of the
+   contents; `push` takes the number and refuses when anything has changed.
+6. **The README is the teacher's**, but for the part between two marks, generated from what the repository
+   holds: how to start the mentor, a table of units with links, the homeworks. Nothing is removed but
+   inside a companion's own folder, and the list says what.
+
+**Costs, accepted.** A name check does not read a file: a wrong document under a good name goes out if
+Claude and the teacher both miss it, and git keeps it. Students on a chat in the browser must be given
+the rules by hand. A student can get round the rules; the mentor is help, not a guard. The clone in
+`exports/site/` holds a `CLAUDE.md` meant for students, which the teacher's own Claude could load by
+opening files there: the command says not to. `publish-companion` stays, for one page alone.
+
+**Open:** the agent's logs (Q-047); a short prompt for the mentor beside the full one on the companion's pages;
+whether `/class-kit:build-gem` is retired.

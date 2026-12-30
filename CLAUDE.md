@@ -86,7 +86,7 @@ plugin/                    everything a teacher receives (FRAMEWORK-SPEC §8.10)
   .claude-plugin/plugin.json   name and version — the version changes only at a release
   commands/                /class-kit:<name> — new-course, ingest, build-syllabus, review-syllabus,
                            plan-unit, build-unit, export-quiz, build-companion, review-unit,
-                           write-items, build-gem;
+                           write-items, build-mentor, update-mentor, build-gem;
                            homework: plan-homework, build-homework, new-item-class
   agents/                  syllabus-designer, curriculum-architect, study-session-designer,
                            lesson-planner, assessment-writer, topic-researcher, gem-builder,
@@ -118,6 +118,7 @@ plugin/                    everything a teacher receives (FRAMEWORK-SPEC §8.10)
     companion_export.py    `classkit export-companion`, `add-media`: the Home Session Companion's page (D-057)
     companion_server.py    `classkit server deploy | check`, `classkit feedback`: the companion's server — the plugin's on Cloudflare, or any (D-057)
     companion_publish.py   `classkit publish-companion`: the page into the students' repository, GitHub Pages (D-057)
+    students_repo.py       `classkit students list | push`: the AI Mentor and all that is for students, into their repository (D-058)
     doctor.py              `classkit doctor`: this machine's copy — private files, .gitignore, deps (D-040)
     validate.py            schema layer + semantic rules; validate_homework.py, the homework rules
     cli.py                 argparse entry point

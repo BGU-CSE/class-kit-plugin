@@ -1988,8 +1988,26 @@ logs are stage 3 too (Q-047), and the server: the plugin proposes a Cloudflare o
 D1 database on the teacher's free account, deployed with the teacher's consent, asked first); a
 teacher with another server describes it, and the plugin analyses it against the contract,
 recommends, and works on the teacher's choice. **Built:** the server and the companion pages'
-publication (above). **Not yet:** the Companion Agent in the repository, the homeworks and sessions
-published there, the agent's logs.
+publication (above). The Companion Agent, the homeworks and the study guides: §8.12. **Not yet:** the
+agent's logs.
+
+### 8.12 The students' repository and the AI Mentor (D-058)
+
+`course.yaml` `companion.repo` names one public repository per course. What it holds, and from where:
+
+| In the repository | From |
+|---|---|
+| `AGENTS.md`; `CLAUDE.md` (`@AGENTS.md`), `.gemini/settings.json` | `course/mentor/AGENTS.md`, filled from `templates/mentor/AGENTS.md`; refused while a `{{` is in it |
+| `companion/UNN/` | `exports/companion/UNN/`, mirrored |
+| `sessions/<file>` | `exports/students/sessions/<file>`; the unit is the name's `UNN` |
+| `homework/HWNN/…` | `exports/students/homework/HWNN/…` |
+| `materials.md` | generated whole: what is published, for the mentor |
+| `README.md` | generated between `<!-- class-kit:start -->` and `<!-- class-kit:end -->`; the rest is the teacher's |
+
+`classkit students list` compares and prints: new, changed, what a companion's folder would lose, what is
+refused, what is only in the repository, and the plan's number — a digest of every file it would write or
+remove. `classkit students push --plan <number>` does exactly that plan, or refuses; `--only <ids>` narrows
+both; `--create` makes a missing repository. A page that only forwards to another is kept and not listed.
 
 ## 9. Known weaknesses and open risks
 

@@ -434,7 +434,7 @@ def render_item(item: dict, key: str, settings: dict) -> str:
     elif kind == "prompt":
         agent = settings.get("agent_repo_url")
         # No Companion Agent yet: the prompt stands on its own, so any AI assistant can take it (D-057)
-        lead = (f'Ask <a href="{esc(agent)}" target="_blank" rel="noopener">your Companion Agent</a> to '
+        lead = (f'Ask <a href="{esc(agent)}" target="_blank" rel="noopener">the course\'s AI Mentor</a> to '
                 'teach you — copy this prompt and paste it there:' if agent else
                 'Ask an AI assistant to teach you — Claude, ChatGPT or Gemini: copy this prompt and '
                 'paste it there:')

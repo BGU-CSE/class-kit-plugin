@@ -101,38 +101,23 @@ def _kept_out_of_git(runner: Runner, repo_root: Path, clone: Path) -> None:
                            "(this clone only), then publish again.")
 
 
-def publish(course: Course, unit_number: int, *, repo: str | None = None, create: bool = False,
-            runner: Runner = run, clone_dir: Path | None = None) -> Publication:
-    """Publish the unit's exported companion page; see the module's docstring."""
-    settings = course.companion_settings
-    repo = (repo or settings.get("repo") or "").strip().removeprefix("https://github.com/").rstrip("/")
+class NoRepository(PublishError):
+    """The students' repository is not there, or this sign-in cannot see it."""
+
+
+def students_repo(course: Course, repo: str | None = None) -> str:
+    repo = (repo or course.companion_settings.get("repo") or "").strip().removeprefix("https://github.com/").rstrip("/")
     if not REPO.match(repo):
         raise PublishError("no students' repository — set course.yaml `companion.repo` (owner/name), or "
                            "pass --repo owner/name.")
-    repo_root = course.root.parent
-    unit = f"U{unit_number:02d}"
-    export_dir = repo_root / "exports" / "companion" / unit
-    page = export_dir / "index.html"
-    if not page.is_file():
-        raise PublishError(f"no page to publish: run `classkit export-companion {unit_number}` first.")
-    notes: list[str] = []
-    sent_to = re.search(r'"api_url": "([^"]*)"', page.read_text(encoding="utf-8"))
-    sent_to = sent_to.group(1) if sent_to else ""
-    if sent_to != settings.get("api_url", ""):
-        notes.append(f"the page was exported with api_url {sent_to or '(none)'}, but course.yaml now names "
-                     f"{settings.get('api_url') or '(none)'} — export it again, then publish")
-    elif not sent_to:
-        notes.append("the page has no server (companion.api_url): students see no likes, ratings or comments")
-    files = export_files(export_dir)
-    for file in files:
-        size = file.stat().st_size
-        if size > MAX_FILE:
-            raise PublishError(f"{file.relative_to(export_dir).as_posix()} is {size / 2**20:.0f} MB: GitHub "
-                               "refuses files over 100 MB. Make it smaller, or link it from YouTube instead.")
-        if size > LARGE_FILE:
-            notes.append(f"{file.relative_to(export_dir).as_posix()} is {size / 2**20:.0f} MB — GitHub "
-                         "warns above 50 MB, and the repository grows with every version of it")
+    return repo
 
+
+def open_clone(course: Course, publication: Publication, *, create: bool, runner: Runner,
+               clone_dir: Path | None = None) -> tuple[Path, str]:
+    """The students' repository, checked (there, public, writable) and cloned or brought up to date in
+    `exports/site/`. Returns the clone and its branch."""
+    repo_root = course.root.parent
     clone = Path(clone_dir) if clone_dir else repo_root / SITE_DIR
     _kept_out_of_git(runner, repo_root, clone)
     for tool, url in (("git", "https://git-scm.com"), ("gh", "https://cli.github.com")):
@@ -141,13 +126,13 @@ def publish(course: Course, unit_number: int, *, repo: str | None = None, create
     if runner(["gh", "auth", "status"]).returncode != 0:
         raise PublishError("GitHub's tool is not signed in on this computer: the teacher runs "
                            "`gh auth login` (GitHub.com, HTTPS, sign in with a browser) and publishes again.")
-    publication = Publication(repo, "", "", notes=notes)
+    repo = publication.repo
 
     fields = "visibility,isEmpty,defaultBranchRef,viewerPermission,url"
     view = runner(["gh", "repo", "view", repo, "--json", fields])
     if view.returncode != 0:
         if not create:
-            raise PublishError(f"{repo} is not there, or this GitHub sign-in cannot see it. Create it "
+            raise NoRepository(f"{repo} is not there, or this GitHub sign-in cannot see it. Create it "
                                "(public), or publish with --create to have it created — only if the "
                                "teacher agrees.")
         made = runner(["gh", "repo", "create", repo, "--public", "--description", DESCRIPTION])
@@ -186,6 +171,62 @@ def publish(course: Course, unit_number: int, *, repo: str | None = None, create
         publication.steps.append(f"cloned into {clone}")
         if empty:
             _git(runner, clone, "checkout", "-B", branch, what="starting the first branch")
+    return clone, branch
+
+
+def turn_on_pages(publication: Publication, branch: str, runner: Runner) -> None:
+    """GitHub Pages on, from the branch's root; `publication.site_url` set."""
+    repo, notes = publication.repo, publication.notes
+    pages = runner(["gh", "api", f"repos/{repo}/pages"])
+    if pages.returncode != 0:
+        turned = runner(["gh", "api", "-X", "POST", f"repos/{repo}/pages",
+                         "-f", f"source[branch]={branch}", "-f", "source[path]=/"])
+        if turned.returncode == 0:
+            pages = turned
+            publication.pages_turned_on = True
+            publication.steps.append(f"GitHub Pages turned on, from {branch} /")
+        else:
+            notes.append(f"GitHub Pages could not be turned on from here ({_tail(turned, 2)}). The "
+                         f"repository's admin does it once: Settings → Pages → Deploy from a branch → "
+                         f"{branch}, / (root) → Save.")
+    try:
+        site = json.loads(pages.stdout or "{}").get("html_url") or ""
+    except json.JSONDecodeError:
+        site = ""
+    publication.site_url = (site or derived_site(repo)).rstrip("/") + "/"
+
+
+def publish(course: Course, unit_number: int, *, repo: str | None = None, create: bool = False,
+            runner: Runner = run, clone_dir: Path | None = None) -> Publication:
+    """Publish the unit's exported companion page; see the module's docstring."""
+    settings = course.companion_settings
+    repo = students_repo(course, repo)
+    repo_root = course.root.parent
+    unit = f"U{unit_number:02d}"
+    export_dir = repo_root / "exports" / "companion" / unit
+    page = export_dir / "index.html"
+    if not page.is_file():
+        raise PublishError(f"no page to publish: run `classkit export-companion {unit_number}` first.")
+    notes: list[str] = []
+    sent_to = re.search(r'"api_url": "([^"]*)"', page.read_text(encoding="utf-8"))
+    sent_to = sent_to.group(1) if sent_to else ""
+    if sent_to != settings.get("api_url", ""):
+        notes.append(f"the page was exported with api_url {sent_to or '(none)'}, but course.yaml now names "
+                     f"{settings.get('api_url') or '(none)'} — export it again, then publish")
+    elif not sent_to:
+        notes.append("the page has no server (companion.api_url): students see no likes, ratings or comments")
+    files = export_files(export_dir)
+    for file in files:
+        size = file.stat().st_size
+        if size > MAX_FILE:
+            raise PublishError(f"{file.relative_to(export_dir).as_posix()} is {size / 2**20:.0f} MB: GitHub "
+                               "refuses files over 100 MB. Make it smaller, or link it from YouTube instead.")
+        if size > LARGE_FILE:
+            notes.append(f"{file.relative_to(export_dir).as_posix()} is {size / 2**20:.0f} MB — GitHub "
+                         "warns above 50 MB, and the repository grows with every version of it")
+
+    publication = Publication(repo, "", "", notes=notes)
+    clone, branch = open_clone(course, publication, create=create, runner=runner, clone_dir=clone_dir)
 
     target = clone / "companion" / unit
     wanted = {file.relative_to(export_dir) for file in files}
@@ -213,23 +254,7 @@ def publish(course: Course, unit_number: int, *, repo: str | None = None, create
     else:
         publication.steps.append(f"{repo} already holds this page: nothing to push")
 
-    pages = runner(["gh", "api", f"repos/{repo}/pages"])
-    if pages.returncode != 0:
-        turned = runner(["gh", "api", "-X", "POST", f"repos/{repo}/pages",
-                         "-f", f"source[branch]={branch}", "-f", "source[path]=/"])
-        if turned.returncode == 0:
-            pages = turned
-            publication.pages_turned_on = True
-            publication.steps.append(f"GitHub Pages turned on, from {branch} /")
-        else:
-            notes.append(f"GitHub Pages could not be turned on from here ({_tail(turned, 2)}). The "
-                         f"repository's admin does it once: Settings → Pages → Deploy from a branch → "
-                         f"{branch}, / (root) → Save.")
-    try:
-        site = json.loads(pages.stdout or "{}").get("html_url") or ""
-    except json.JSONDecodeError:
-        site = ""
-    publication.site_url = (site or derived_site(repo)).rstrip("/") + "/"
+    turn_on_pages(publication, branch, runner)
     publication.page_url = f"{publication.site_url}companion/{unit}/"
     if publication.committed or publication.pages_turned_on:
         notes.append("GitHub Pages takes a minute or two to show a new version")

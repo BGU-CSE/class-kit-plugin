@@ -118,7 +118,7 @@ def test_the_page_carries_every_part_under_its_guiding_question(course_root):
     assert "<strong>one</strong>" in text and "<em>all</em>" in text
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in text and "<script>alert(1)" not in text
     assert "Teach me what an instance of a problem is" in text and "Copy the prompt" in text
-    assert "Ask an AI assistant to teach you" in text and "your Companion Agent" not in text
+    assert "Ask an AI assistant to teach you" in text and "AI Mentor" not in text
     # A bare book reference is no longer shown: what goes further is a text or a prompt (`more`)
     assert "CLRS §1.1, p. 5" not in text and "Read more" not in text
     # No minutes for the student: the time is the teacher's to check
@@ -180,7 +180,7 @@ def test_prompts_link_to_the_companion_agent_once_there_is_one(course_root):
                          encoding="utf-8")
     _, _, out = export(course_root)
     text = (out / "index.html").read_text(encoding="utf-8")
-    assert '<a href="https://github.com/example/companion-agent" target="_blank" rel="noopener">your Companion Agent</a>' in text
+    assert '<a href="https://github.com/example/companion-agent" target="_blank" rel="noopener">the course\'s AI Mentor</a>' in text
     assert "Ask an AI assistant" not in text
 
 

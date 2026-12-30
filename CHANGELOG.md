@@ -14,6 +14,13 @@ One entry per release: what changed for a teacher, and what they must do, if any
   any browser, with a light and dark switch. Ratings and comments appear once you give the
   course a server's address. Video files stay in `course/companion/media/`, out of git. Games come
   later.
+- **An AI Mentor for the course, and one place for students' materials.** `/class-kit:build-mentor` writes,
+  with you, the rules a student's AI assistant follows — Claude Code, Codex, Cursor, Copilot, Antigravity,
+  Gemini CLI — so that it helps them reach an answer instead of giving it, and puts them in your students'
+  public GitHub repository, creating it if you have none. `/class-kit:update-mentor` finds what is new for students
+  — the rules, companion pages, study guides, homeworks — lists it, and pushes it only once you approve; the
+  README's table of units and links follows by itself. Put a document for students in `exports/students/`:
+  nothing else in `exports/` is ever looked at.
 - **The companion's server and publishing.** `/class-kit:build-companion` now proposes a server for
   the ratings and comments — the plugin's own, on your own free Cloudflare account, set up for
   you once you have created the account and signed in (it needs Node.js 22 or newer) — or checks the

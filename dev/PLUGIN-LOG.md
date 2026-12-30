@@ -1949,3 +1949,8 @@ tested from its top branch, with the local marketplace following the clone's che
 
 **2026-12-30.** *Tell your teacher* says that ratings and comments are anonymous. It holds: the page sends no
 name, only a random id per browser, and the Worker stores no address.
+
+**2026-12-30 — the AI Mentor and the students' repository (D-058).** `classkit students list | push`,
+`/class-kit:build-mentor`, `/class-kit:update-mentor`, a template for the rules. `publish-companion`'s clone and Pages
+steps moved into functions both use. Tried on the test course against a clone of its real repository with a
+stand-in for `gh`: not yet run by a teacher with a real sign-in, and the mentor itself not yet tried by a student.

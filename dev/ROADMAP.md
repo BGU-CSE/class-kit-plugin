@@ -598,7 +598,8 @@ and commits: `PLUGIN-LOG.md`, `reviews/plugin-spike.md`.
 | ✅ | `src/classkit/companion_publish.py`, `src/classkit/cli.py`, `tests/test_companion_publish.py`, `commands/build-companion.md` | stage 3, publishing: `classkit publish-companion N` into the students' repository (`companion.repo`), GitHub Pages turned on; the command's steps 0a and 5 |
 | ✅ | `src/classkit/companion_server.py`, `src/classkit/cli.py`, `tests/test_companion_server.py` | stage 3, reading the feedback: `classkit feedback N`, per Guiding Question, with the teacher's Cloudflare sign-in; nothing public |
 | ✅ | `src/classkit/companion_export.py`, `servers/cloudflare/`, `schemas/companion.schema.json`, `validate.py` | the page, 2026-12-20: Guiding Question first; a rating per block and a comment per part (contract `item`); *Go further* (`more`) in place of bare book references (`companion_book_reference`); no times shown; one question at a time with its progress; eight colour themes (`companion.theme`) |
-| ⬜ | — | stage 3, the rest: the Companion Agent built into the students' repository; homeworks and, if the teacher wants, study sessions published there; the agent's logs (Q-047) |
+| ✅ | `src/classkit/students_repo.py`, `src/classkit/cli.py`, `templates/mentor/`, `commands/build-mentor.md`, `commands/update-mentor.md`, `tests/test_students_repo.py` | stage 3, the AI Mentor and the students' repository (D-058): `classkit students list`, `push`; the README's table and `materials.md` generated |
+| ⬜ | — | stage 3, the rest: the agent's logs (Q-047); the mentor tried by a student in Claude Code, Codex and Antigravity |
 | ⬜ | — | stage 3 run by a teacher: a real Cloudflare deployment and a real publication from the desktop app |
 | ⬜ | — | a teacher's test of stage 1 on a real unit, in the desktop app |
 
