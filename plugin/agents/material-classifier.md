@@ -52,7 +52,7 @@ classification is **returned** as one YAML block, which `/class-kit:ingest` show
   audience: instructor     # last year's final, with its solutions
 - id: M0003
   kind: textbook
-  units: all               # course-wide: the textbook, the course Gem
+  units: all               # course-wide: the textbook
   audience: student
   roles: [reference]       # the fuller source; [scope, reference] if the course is taught straight from it
   title: "CLRS 4th edition"   # only if the extracted title is junk
@@ -65,7 +65,7 @@ the manifest.
 
 `kind` is one of `slides | textbook | notes | exam | exercise | syllabus | reading | link | video |
 other`. `units` is a **hint** — the units the material appears to support: a list (`[U03, U04]`),
-**`all`** for course-wide material (the textbook, the course Gem, the syllabus — not a list of every
+**`all`** for course-wide material (the textbook, the syllabus — not a list of every
 unit, which would look like a per-unit resource), or `[]` for none in particular (an instructor's
 manual you have not placed). Before the unit map exists (the syllabus has no `unit_map` yet —
 `/class-kit:build-syllabus` has not run), say so in your report and base the hint on the material's own order
@@ -131,8 +131,8 @@ deck from different years are not the same material; say which is current if you
 Links are **not** harvested from slides and documents: a link becomes a material only when the
 teacher lists it in `links.md`. A link inside a material is still readable in its ingested text
 (`[text](url)`, or `*(link: …)*` on a PDF page). If you notice one that looks like a **course
-resource** — the course's own Gem, a video the deck tells students to watch, the course site —
-mention it, with where you saw it: "M0007#slide-2 links to the course Gem
+resource** — an AI tutor, a video the deck tells students to watch, the course site —
+mention it, with where you saw it: "M0007#slide-2 links to an AI tutor
 (https://gemini.google.com/…) — add it with `classkit add-url URL --note "…"`?" Ignore a book's
 bibliography, publisher pages and references: they are not course materials. The teacher decides.
 

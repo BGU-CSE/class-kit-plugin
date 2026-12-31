@@ -1,5 +1,5 @@
 ---
-description: Bring the students' public GitHub repository up to date — find what is new or changed for students (the AI Mentor's rules, companion pages, study guides, homeworks), list it, get the teacher's approval, push it, and update the README's table of units and links
+description: Bring the students' public GitHub repository up to date — find what is new or changed for students (the AI Mentor's rules, companion pages, the syllabus, each unit's home sessions, slides and homework), list it, get the teacher's approval, push it, and update the indexes
 argument-hint: "[optional: what to publish, e.g. 'only unit 3']"
 ---
 
@@ -11,25 +11,35 @@ not for students.
 
 ## Step 1 — Look for what is new.
 
-Three things reach the list by themselves: `course/mentor/AGENTS.md`, and every page under
-`exports/companion/`. **Documents go through one door, `exports/students/`:**
+The repository is arranged **by unit** (D-060). The mentor (`course/mentor/mentor.md`) and every page under
+`exports/companion/` reach the list by themselves. **Documents go through one door, `exports/students/`,** each in
+the place it will have in the repository:
 
-- `exports/students/sessions/` — study guides, named by unit: `U02-study-guide.pdf`
-- `exports/students/homework/HW01/` — a homework's student document, and files it needs
+- `exports/students/syllabus.pdf`
+- `exports/students/unit2/home-sessions/` — the home sessions' documents
+- `exports/students/unit2/slides/`, `unit2/bring-to-class/`, `unit2/resources/` — what the teacher gives students
+- `exports/students/unit2/homework/HW01/` — a homework's student document and the files it needs, in the unit it
+  is given with
+
+No empty folders, and no `README.md` or `companion/` there: the plugin writes those.
 
 Look for student documents that are not there yet: elsewhere in `exports/`, and where the teacher saved
 the homeworks' documents (ask, if you do not know). For each one that is newer than its copy, or has none:
 
 1. **Open it and read it.** It must be the student's version: no model answer, no marked choice, no
    rubric, no solution, no teacher's note. For a homework, compare its text with
-   `course/assessments/answers/`. A file you cannot read is not published: say so.
+   `course/assessments/answers/`. For slides, the students' version; for a web page, read its source — a hidden
+   note or answer is still in the file. A file you cannot read is not published: say so.
 2. Say if it calls itself a draft, or if what it was made from is not approved (`classkit status`).
 3. Tell the teacher what you would put in, and under which name. **Wait.** Then copy it.
 
 Never copy in a teacher guide, an answers document, an entry quiz, an exam, or a file from
 `materials/source/private/`. `classkit` refuses a name that says so, but it cannot read the file: you can.
 
-A companion whose `companion.md` changed after its export is old: offer `classkit export-companion N`.
+**Is it current?** The list says when a companion's page is **old** — its source changed after the export — or not
+approved: offer `classkit export-companion N`. For a document, compare its date with what it was made from. A
+change of content is made in the source (`companion.md`, the session, the Markdown a PDF was made from), then the
+document is made again: never in the PDF, the page or the script that makes it.
 
 ## Step 2 — List.
 
@@ -39,8 +49,15 @@ classkit students list
 
 It pushes nothing. Show the teacher, in a short table, what is **new** and what **changed** (for a
 changed text, say what changed), what would be **removed** (only inside a companion's own folder), what
-was **refused**, and that the README and `materials.md` follow by themselves. A companion that is not
+was **refused**, and that the indexes follow by themselves. A companion that is not
 approved, or a guide marked as a draft: say it here.
+
+**A conflict** is a file in the repository that the plugin did not write, or that was edited there since: it is left as
+it is. Show it, say whose it seems to be, and ask. Only on the teacher's word for that file, list again with
+`--replace <id>`. **The layout before units** (`companion/`, `sessions/`, `homework/` at the top) is left too: the
+teacher deletes it, or starts a new repository.
+
+To see it all before anything is public: `classkit students preview`, a folder on this computer.
 
 Nothing new: say so, and stop.
 
@@ -60,10 +77,12 @@ and do not open files in `exports/site/`: its `CLAUDE.md` is the mentor's, for s
 Not signed in to GitHub, or no repository: `/class-kit:build-mentor`, step 3.
 
 It writes, by itself:
-- **`README.md`** — how to start the mentor, a table of the units with the links to each study guide and
-  companion, and the homeworks. Only the part between the two `class-kit` marks is written: the teacher's
-  own words around it stay.
-- **`materials.md`** — the same list, for the mentor.
+- **`README.md`** — how to start the mentor, and a table of the units with their links. Only the part between the
+  two `class-kit` marks is written: the teacher's own words around it stay, and what they already do — a list of the
+  units, a guide to the mentor — is not done twice.
+- **`unit2/README.md`** — the unit's files, and its guiding questions with their IDs, which the mentor looks up.
+- **`materials.md`** — everything that is published, for the mentor.
+- **`.class-kit.json`** — which files the plugin wrote, so that it changes no other.
 
 ## Step 5 — After.
 

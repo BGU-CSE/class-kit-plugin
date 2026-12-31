@@ -392,7 +392,7 @@ def build_parser() -> argparse.ArgumentParser:
         "students", help="the students' GitHub repository: list what is new for it, and push what the teacher approved")
     students_actions = students_cmd.add_subparsers(dest="action", required=True)
     students_list = students_actions.add_parser(
-        "list", help="compare the mentor, the companions, the study guides and the homeworks with the repository; "
+        "list", help="compare the mentor, the companions and the units' documents with the repository; "
                      "pushes nothing")
     students_push = students_actions.add_parser(
         "push", help="push the list the teacher approved, by its plan number — `gh auth login` needed")
@@ -400,9 +400,17 @@ def build_parser() -> argparse.ArgumentParser:
     students_push.add_argument("--create", action="store_true",
                                help="create the repository, public, when it is not there — only if the teacher agrees")
     for command in (students_list, students_push):
-        command.add_argument("--only", nargs="+", metavar="ID", help="only these of the list, e.g. mentor companion/U02")
+        command.add_argument("--only", nargs="+", metavar="ID", help="only these of the list, e.g. mentor unit2/companion")
+        command.add_argument("--replace", nargs="+", metavar="ID",
+                             help="replace the repository's own files that are in the way of these — only on the "
+                                  "teacher's word")
         command.add_argument("--repo", help="owner/name (default: course.yaml companion.repo)")
         command.add_argument("--course", help="course directory (default: search upward)")
+    students_preview = students_actions.add_parser(
+        "preview", help="write the repository as it would be into a folder on this computer: no GitHub, nothing public")
+    students_preview.add_argument("--out", help="the folder (default: exports/students-preview/, beside course/)")
+    students_preview.add_argument("--repo", help="owner/name (default: course.yaml companion.repo)")
+    students_preview.add_argument("--course", help="course directory (default: search upward)")
 
     return parser
 
@@ -992,9 +1000,17 @@ def run_students(args) -> int:
     course = _course(args)
     try:
         if args.action == "list":
-            print(students_repo.dump(students_repo.listing(course, repo=args.repo, only=args.only)))
+            print(students_repo.dump(students_repo.listing(course, repo=args.repo, only=args.only, replace=args.replace)))
             return 0
-        _, publication = students_repo.push(course, args.plan, repo=args.repo, only=args.only, create=args.create)
+        if args.action == "preview":
+            out = Path(args.out) if args.out else course.root.parent / students_repo.PREVIEW
+            plan = students_repo.preview(course, out, repo=args.repo)
+            print(f"{len([p for p in out.rglob('*') if p.is_file()])} file(s) in {out} — on this computer only.")
+            for line in [*(f"refused: {x}" for x in plan.refused), *(f"note: {x}" for x in plan.notes)]:
+                print(f"  {line}")
+            return 0
+        _, publication = students_repo.push(course, args.plan, repo=args.repo, only=args.only, replace=args.replace,
+                                            create=args.create)
     except companion_publish.PublishError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

@@ -9,6 +9,7 @@ only its presence and its configuration.
 
 from __future__ import annotations
 
+import html
 import json
 import re
 import struct
@@ -118,7 +119,7 @@ def test_the_page_carries_every_part_under_its_guiding_question(course_root):
     assert "<strong>one</strong>" in text and "<em>all</em>" in text
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in text and "<script>alert(1)" not in text
     assert "Teach me what an instance of a problem is" in text and "Copy the prompt" in text
-    assert "Ask an AI assistant to teach you" in text and "AI Mentor" not in text
+    assert "Copy this suggested prompt into an AI assistant" in text and "AI Mentor" not in text
     # A bare book reference is no longer shown: what goes further is a text or a prompt (`more`)
     assert "CLRS §1.1, p. 5" not in text and "Read more" not in text
     # No minutes for the student: the time is the teacher's to check
@@ -181,8 +182,44 @@ def test_prompts_link_to_the_companion_agent_once_there_is_one(course_root):
     _, _, out = export(course_root)
     text = (out / "index.html").read_text(encoding="utf-8")
     assert '<a href="https://github.com/example/companion-agent" target="_blank" rel="noopener">the course\'s AI Mentor</a>' in text
-    assert "Ask an AI assistant" not in text
-    assert "You can change it if you want" in text
+    assert "into an AI assistant" not in text
+    assert "Feel free to edit it before sending" in text
+    # The page says the place and the question itself, in the form the mentor's rules know (D-060).
+    prompts = [html.unescape(p) for p in re.findall(r'<div class="copybox"><pre[^>]*>(.*?)</pre>', text, re.S)]
+    assert prompts and all(re.match(r"Home session U01-S0\d-G\d\n\nMy question: \S", p) for p in prompts)
+    assert any("Teach me what an instance of a problem is" in p for p in prompts)
+
+
+def test_a_long_prompt_is_named_where_the_course_has_a_mentor(course_root):
+    companion = next((course_root / "units").glob("01-*")) / "companion.md"
+    companion.write_text(companion.read_text(encoding="utf-8").replace("Teach me what an instance", "You are a patient tutor. " * 20 + "Teach me what an instance"),
+                         encoding="utf-8")
+    assert not any("words long" in n for n in export(course_root)[0].notes)      # on its own, it needs them
+    yaml_file = course_root / "course.yaml"
+    yaml_file.write_text(yaml_file.read_text(encoding="utf-8") + "companion:\n  agent_repo_url: https://github.com/a/b\n",
+                         encoding="utf-8")
+    assert any("words long" in n for n in export(course_root, overwrite=True)[0].notes)
+
+
+def test_a_prompt_says_the_place_and_the_question_once():
+    prompt = companion_export.home_session_prompt("U02-S01-G2", "Why is it   correct?",
+                                                  "Home session 1, Unit 2.\n\nMy question: \"Why is it correct?\"\n\nCheck me.")
+    assert prompt.startswith("Home session U02-S01-G2\n\n") and prompt.count("Home session") == 1
+    assert prompt.count("correct?") == 1 and prompt.endswith("Check me.")
+
+
+def test_a_page_says_when_its_source_has_changed_and_whether_it_is_approved(course_root):
+    from classkit.approve import approve_companion
+
+    _, _, out = export(course_root)
+    page = out / "index.html"
+    state = lambda: companion_export.source_state(course(course_root), 1, page)  # noqa: E731
+    assert state() == "the companion is not approved"
+    approve_companion(course_root, 1)
+    assert state() == ""                                   # approving changes nothing the page says
+    companion = next((course_root / "units").glob("01-*")) / "companion.md"
+    companion.write_text(companion.read_text(encoding="utf-8").replace("an instance", "one instance"), encoding="utf-8")
+    assert "the page is OLD" in state() and "edited after it was approved" in state()
 
 
 def test_the_page_has_a_light_and_dark_switch(course_root):

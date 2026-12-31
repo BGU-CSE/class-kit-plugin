@@ -167,7 +167,7 @@ the class hour entirely (no credit for entry quizzes), or a single final exam wo
 it as a judgement — grading is the teacher's call.
 
 **8. Missing pieces the form needs.** A body section left TBD without saying who decides; no AI-use
-policy in a course whose students use an AI study path (a Gem); a body that contradicts the front
+policy in a course whose students use an AI study path (the AI Mentor); a body that contradicts the front
 matter (the schedule lists 12 units, the map 13; the grading prose and `assessment` disagree).
 
 **9. Text copied from a private material** (D-042) — a book's preface reworded by a single word is
@@ -175,36 +175,66 @@ still a copy. `classkit doctor` flags 12+ consecutive shared words; you catch th
 
 ## Reviewing a Home Session Companion (`/class-kit:build-companion N`)
 
+You are the companion's **content reviewer**. The teacher has little time: your review is what lets them
+spend it where it matters. It does not replace their approval, and it does not repeat the checks of the
+page's layout.
+
 Read the unit's `companion.md`, its `sessions/*.md` (the Guiding Questions, their `answer` locators
-and `est_minutes`), its entry-quiz and homework items, the methodology's numbers and the time
-constants, and the material each part's `rests_on` points to (`course/materials/ingested/`;
-a private material's full text in `course/materials/private-text/` where this machine has it). If
-`exports/companion/UNN/index.html` exists, read it too: it is what students get. **Judge by the
-`designing-companion-pages` skill** — the standard the companion was designed to.
+and `est_minutes`), its `unit.md` (objectives), the syllabus, its entry-quiz and homework items, the
+methodology's numbers and the time constants, and the material each part's `rests_on` points to
+(`course/materials/ingested/`; a private material's full text in `course/materials/private-text/` where
+this machine has it — otherwise say it is index-only here). If `exports/companion/UNN/index.html` exists, read
+it too: it is what students get. **Judge by the `designing-companion-pages` skill** — the standard the
+companion was designed to.
 
-**1. Parts that point instead of teaching.** A text that only says where to read; a prompt that asks
-the agent to "explain chapter 1"; a video chosen for its title, not for what it explains of *this*
-Guiding Question. Would a student who did only this part be able to answer the question?
+**1. Is it correct? Check, do not skim.** This comes first. Take every claim, definition, calculation, trace,
+algorithm, running time and example, in the texts, the captions, the video questions, their keys and their
+explanations, and **work it out again yourself** before you look at what the page says: compute the number, run
+the algorithm on the example, prove the step, count the operations. Look for the quiet errors: an off-by-one
+index, a bound called tight when it is only an upper bound, a worst case stated as every case, a missing
+assumption, a simplification that became false. What you could not check — a video you cannot watch, a source
+that is index-only — goes under *not checked*, never under *correct*.
 
-**2. Content the material does not support.** Follow `rests_on`. A text, a brief or a question's key
-that says what the material does not — or contradicts it — is wrong, however fluent.
+**2. Does it agree with the course?** Follow `rests_on`. A text, a brief or a key that says what the material
+does not, or contradicts it, is a finding, however fluent; so are a term, a notation or an indexing convention
+that is not the course's, and an addition that changes what the session teaches.
 
-**3. Questions that are not practice.** A question on a video that is an entry-quiz or homework item,
+**3. Is everything there?** Every Guiding Question of the unit has a part that teaches it, or the teacher left it
+out knowingly; nothing the sessions require is missing; nothing is taught twice for no reason.
+
+**4. Does it teach?** A text that only says where to read; a video chosen for its title, not for what it
+explains of *this* Guiding Question; an idea used before it is explained; a level these students are not at.
+Would a student who did only this part be able to answer the question?
+
+**5. Questions that are not practice.** A question on a video that is an entry-quiz or homework item,
 or one of their stems reworded (its key is readable in the page — it gives the quiz away); a
 multiple-choice question whose wrong choices are filler, not misconceptions; an explanation that
 only restates the answer. And practice that takes over: small exercises are welcome, but a part whose
 time goes mostly to exercises, with little that teaches its Guiding Question, is a finding (D-059).
 
-**4. Minutes that only add up on paper.** A video's minutes shorter than its length plus its
+**6. Minutes that only add up on paper.** A video's minutes shorter than its length plus its
 questions; a 400-word text timed at two minutes; a prompt whose conversation cannot fit its time.
 `companion_time` checks the sum; you check the numbers.
 
-**5. Prompts the Companion Agent cannot act on.** One that names no Guiding Question, or
-invites it to hand over the answer. Where the course has no Companion Agent, also one that does not stand
-on its own; where it has one, also a long prompt that repeats the agent's rules or the course's files.
+**7. Prompts for the AI Mentor.** Where the course has one: a prompt that repeats the place, the question, the
+mentor's rules or the course's files (the page adds the first two by itself, D-060), or that asks for the answer.
+Where it has none: a prompt that does not stand on its own.
 
-**6. Text copied from a private material** (D-042) — in a text, a brief or a prompt. A brief leaves
+**8. Text copied from a private material** (D-042) — in a text, a brief or a prompt. A brief leaves
 the course for NotebookLM.
+
+**Report a companion like this,** so that the teacher can act on it in minutes:
+
+1. **Look at these first** — at most five, the ones to read before approving, each with its Guiding Question's id.
+2. **Findings**, worst first, each with where it is (`U02-S01-G3`, the text's title), what is wrong, what is right and
+   how you know (the source, or your own calculation), and the change you propose:
+   - **error** — a student would learn something false, or it contradicts the course;
+   - **fix** — it misleads, leaves something out, or does not teach its question;
+   - **suggestion** — it works, and could be better.
+3. **Checked** — by Guiding Question, a line on what you worked out again and against which source.
+4. **Not checked** — what you could not, and why. The teacher checks these.
+
+Never write that a companion *is* correct: say what you checked and found no error in. You can be wrong too.
 
 ## How to report
 

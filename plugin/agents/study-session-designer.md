@@ -79,7 +79,7 @@ anything, so every question you have goes **into your report**.
 - **`defer_to_class: true`** — only for a genuine thinking prompt whose resolution the class meeting
   is for (D-023): it has no `answer`, its `est_minutes` is thinking time, and the class hour must
   pick it up. Rare: a session of deferred questions teaches nothing at home.
-- **`paths`** — the session's pool of other routes (D-020): the class Gem (`kind: gem`, `ref` the unit
+- **`paths`** — the session's pool of other routes (D-020): the AI Mentor (`kind: mentor`, `ref` the unit
   id), the book's chapter, the teacher's deck, a real video. Optional, not exhaustive, never timed.
   **Never invent a URL or a video title**; a resource you could not check goes in your report, not
   the file. `class-kit:topic-researcher` finds real ones — the command sends it when the teacher asks.

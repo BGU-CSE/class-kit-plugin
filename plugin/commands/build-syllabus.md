@@ -204,7 +204,7 @@ once the map is approved, and again whenever the map changes; the teacher may sk
    teacher agrees** to change them: mark them "you set this" in the table.
 3. **Show a table** — material, title, units now → units proposed, why (a map entry's evidence, the
    deck's title slide) — only the rows that would change. Course-wide material (`all`: the
-   textbook, the course Gem) stays `all`. **Wait** for the teacher's confirmation, row by row or all.
+   textbook) stays `all`. **Wait** for the teacher's confirmation, row by row or all.
 4. **Record what was confirmed**, all in one batch (all or nothing):
 
    ```bash

@@ -1142,8 +1142,8 @@ def test_a_bare_id_or_a_locator_in_a_comment_is_not_checked_in_prose(course_root
 
 def test_a_study_path_may_be_of_kind_slides_or_notes(course_root: Path):
     ingest_a_deck(course_root)
-    edit(session(course_root, 1), 'kind: gem\n    ref: "U01"', 'kind: slides\n    ref: "M0001#slide-1"')
-    edit(session(course_root, 2), "kind: gem", "kind: notes")
+    edit(session(course_root, 1), 'kind: mentor\n    ref: "U01"', 'kind: slides\n    ref: "M0001#slide-1"')
+    edit(session(course_root, 2), "kind: mentor", "kind: notes")
     assert "schema" not in {f.code for f in findings(course_root)}
 
 
@@ -1348,7 +1348,7 @@ def test_a_deferred_question_an_activity_picks_up_is_fine(course_root: Path):
 
 
 def test_a_session_with_no_study_paths_warns(course_root: Path):
-    edit(session(course_root, 1), '\npaths:\n  - kind: gem\n    ref: "U01"\n', "\n")
+    edit(session(course_root, 1), '\npaths:\n  - kind: mentor\n    ref: "U01"\n', "\n")
     assert levels(course_root, "min_paths_per_session") == {"warn"}
     assert errors(course_root) == []
 
@@ -1364,9 +1364,9 @@ def test_an_older_session_with_per_question_paths_stays_valid_and_is_asked_to_mo
 
 
 def test_a_session_whose_paths_are_still_per_question_is_not_also_short_of_paths(course_root: Path):
-    edit(session(course_root, 1), '\npaths:\n  - kind: gem\n    ref: "U01"\n', "\n")
+    edit(session(course_root, 1), '\npaths:\n  - kind: mentor\n    ref: "U01"\n', "\n")
     edit(session(course_root, 1), "    est_minutes: 7\n    answer:\n      - kind: slides",
-         "    est_minutes: 7\n    paths:\n      - kind: gem\n        ref: \"U01\"\n    answer:\n      - kind: slides")
+         "    est_minutes: 7\n    paths:\n      - kind: mentor\n        ref: \"U01\"\n    answer:\n      - kind: slides")
     assert levels(course_root, "goal_paths_moved") == {"warn"}
     assert levels(course_root, "min_paths_per_session") == set()
 

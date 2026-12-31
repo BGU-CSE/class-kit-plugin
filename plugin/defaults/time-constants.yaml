@@ -19,7 +19,7 @@ article_words_per_minute: 180
 video_realtime_multiplier: 1.3        # a 10-min video costs ~13 min
 
 # Interactive study.
-gem_minutes_per_goal: 6               # one guiding question tutored via the class Gem
+mentor_minutes_per_goal: 6            # one guiding question worked through with the AI Mentor
 exercise_default_minutes: 10
 
 # Overhead added once per study session (opening the material, orienting, closing).

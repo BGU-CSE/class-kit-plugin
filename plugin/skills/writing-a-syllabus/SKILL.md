@@ -74,10 +74,10 @@ grading and reading restate it in words.
   the evidence or the teacher gives them.
 - **Identity** — title, code, instructors, textbooks — lives in `course.yaml`. A form's header
   section may restate it; `course.yaml` is the source.
-- **An AI-use policy, always**, when the course uses an AI study path (a Gem among the study-path
-  kinds, a Gem link in the materials, or the teacher says so) — the framework creates the need.
+- **An AI-use policy, always**, when the course uses an AI study path (the AI Mentor among the
+  study paths, an AI tool in the materials, or the teacher says so) — the framework creates the need.
   Propose a concrete policy for the teacher to adjust: what students may use AI for (studying with
-  the course Gem, checking understanding), what they may not (submitting AI-written work as their
+  the course's AI Mentor, checking understanding), what they may not (submitting AI-written work as their
   own, in quizzes and exams), how to acknowledge use. Mark it as a proposal; an institutional rule
   nobody gave you stays TBD.
 - **The teacher's own old syllabus is their text**: carrying a section over as it was is fine, and

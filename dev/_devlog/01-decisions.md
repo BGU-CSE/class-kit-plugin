@@ -2044,3 +2044,42 @@ both work to; the critic's checks of a unit and of a companion.
 **Costs, accepted.** It is a judgement, so no validator rule checks it: a practice question the critic misses
 passes. Home study holds less exercise, so skill at carrying out an algorithm rests on the class hour and
 homework. Units already built are not checked again by themselves: `/class-kit:review-unit N` does it.
+
+---
+
+## D-060 — The mentor is correct first; the students' repository is by unit; no Gem
+**Status:** locked · 2026-12-31 · Refines D-058 (its points 1, 3 and 5), D-057; replaces D-005's Gem
+
+After a review of the first drafts with the course's teacher.
+
+1. **The mentor's goal and its first rule.** A learning companion for the whole course, above all for the home
+   sessions. Being rigorous and correct comes before everything else it does, checking in proportion: a proof or a
+   running time is worked out again, a simple fact is not. Friendly and patient; no character to play.
+2. **How, what, where.** The mentor's rules say how to teach; the published files say what; the companion's page is
+   where a student meets it. Objectives, units and the book are no longer copied into the rules: the mentor looks
+   them up in the syllabus and in the unit's index.
+3. **One file of rules, `agents/mentor.md`, and a short `AGENTS.md` made by code.** `AGENTS.md` holds the few rules
+   that must not be missed, and an import: Claude Code and Gemini CLI load the file by it; Codex loads only
+   `AGENTS.md`, and Antigravity passes a reference on, so for them it says to open the file. Not split
+   further: one coherent file is read, three may not be.
+4. **One protocol.** A prompt from the page begins `Home session U02-S04-G2`; `classkit` writes that line and the
+   Guiding Question, the same way every time, and `companion.md` holds only what the student wants to do. The ID is
+   looked up in `unit2/README.md`. The question stays in the prompt, for a chat that cannot open the files.
+5. **By unit** — `unit2/companion/`, `unit2/home-sessions/`, `unit2/slides/`, `unit2/homework/HW01/` — with an index for
+   the course and for each unit, all made from one inventory. This reverses D-058's folders by type: a student
+   works through one unit at a time, and so does the mentor.
+6. **What the plugin did not write, it does not touch.** `.class-kit.json` records what it wrote, with digests. Anything
+   else in the way, or edited on GitHub since, is a conflict, replaced only by `--replace` on the teacher's word.
+7. **The source is the source.** An exported page carries the digest of `companion.md` and the sessions; the list
+   and the publication say when it is old, or not approved.
+8. **The critic is the companion's content reviewer:** correctness first, worked out again; findings by severity; what to
+   look at first; what was not checked.
+9. **No Gem.** The command, the agent and the settings are gone. `kind: gem` in an older course still validates, and
+   means `kind: mentor`.
+
+**Costs, accepted.** A published companion's address changes (`companion/U02/` → `unit2/companion/`), with no forwarding:
+nothing is in use by students yet. There is no migration of an old repository: the old folders are named, and the
+teacher deletes them or starts again. A homework that covers several units is in one of them. In Codex the full rules
+load only if the model opens the file. No rule makes a model correct: the mentor and the reviewer can both be
+wrong, and the tests check what the files say, not how a model behaves. A document (a PDF) carries no record of
+its source: only the date says whether it is old.

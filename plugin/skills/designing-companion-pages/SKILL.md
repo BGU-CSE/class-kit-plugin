@@ -100,18 +100,24 @@ little Markdown: paragraphs, lists, **bold**, *italic*, `code`, and links to `ht
 
 ## Prompts for the Companion Agent
 
-**A course with a Companion Agent: a short prompt, about 60 words beside the question.** The agent has
-its own rules and can read the course's published files, so the prompt says only what it cannot know:
+**A course with an AI Mentor: write only what the student wants to do now**, in one or two sentences: follow a
+figure, check my explanation of a proof, practise reading the code. The page puts the rest before it, the
+same way every time (D-060), so what a student copies is:
 
-- the home session and the unit;
-- the Guiding Question in its words, so that it works even where the agent cannot open a file;
-- what the student wants to do now, in one or two sentences: follow a figure, check my explanation of a
-  proof, practise reading the code. This is what makes one prompt different from the next.
+```
+Home session U02-S04-G2
 
-Leave out what the agent already does or can look up: how to teach (one question at a time, a hint before
-an answer, no solution handed over), the style of its language, the course's notation, what a figure or an
-algorithm says, a list of mistakes to look for. If a prompt seems to need one of these, it belongs in the
-agent's rules or in the unit's published guide, once, not in every prompt.
+My question: <the Guiding Question>
+
+Check my explanation of the recursion tree. Start from n = 8.
+```
+
+The first line is the protocol: the mentor finds that place in the unit's list and reads the files it needs.
+So `companion.md` holds only the last part — never the session, the unit or the question again. Leave out
+what the mentor already does or can look up: how to teach, the style of its language, the course's
+background and notation, what a figure says, a list of mistakes to look for. If a prompt seems to need one of
+these, it belongs in the mentor's rules or in the unit's published files, once. Keep what is special to this
+question and written nowhere else.
 
 **A course without one yet** (`course.yaml` `companion.agent_repo_url` empty): the page tells students to
 paste the prompt into any AI assistant, which knows nothing of the course. If the teacher keeps prompts,
@@ -119,7 +125,7 @@ each stands on its own: also the course, the student's level, what they have jus
 that the assistant should lead them to the answer, not hand it over. Shorten them once the agent exists.
 
 At most one prompt a part. It is copied as it is, so write it as the student would send it. The page tells
-students that they may change it.
+students that they may edit it.
 
 ## Time: the page must fit the session
 

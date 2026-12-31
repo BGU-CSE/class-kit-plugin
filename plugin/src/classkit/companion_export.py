@@ -24,6 +24,7 @@ Every file is written through the write path (invariant 5): an existing one is r
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import re
@@ -31,6 +32,7 @@ import struct
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .approve import content_hash
 from .model import COMPANION_MEDIA, Course, Unit
 from .write import WriteOutcome, write
 
@@ -38,6 +40,12 @@ from .write import WriteOutcome, write
 RTL = {"he", "ar", "fa", "ur", "yi"}
 #: What a part's picture may be: a file a browser shows.
 PICTURES = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"}
+#: How a prompt from the page begins, before the Guiding Question's ID: the mentor's rules know it (D-060).
+HOME_SESSION = "Home session"
+#: A place named by hand at a prompt's start ("Home session 1, Unit 2."): the ID says it.
+OWN_PLACE = re.compile(r"^Home session (?:U\d+-S\d+(?:-G\d+)?|\d+,\s*Unit\s*\d+)[.:]?\s*", re.I)
+#: Words: a longer prompt repeats what the AI Mentor knows already.
+LONG_PROMPT = 60
 #: Code longer than this may break at its spaces; a shorter piece stays on one line.
 LONG_CODE = 24
 
@@ -86,6 +94,8 @@ class Page:
     pending: list[str] = field(default_factory=list)
     #: what the export report says beside the files: lengths, mismatches
     notes: list[str] = field(default_factory=list)
+    #: the digest of what the page is made from (`source_digest`), kept in the page
+    source: str = ""
 
 
 # -- reading the companion ----------------------------------------------------------------------
@@ -157,6 +167,38 @@ def picture_of(course: Course, page: Page, goal_id: str, ref: dict, words: str) 
     return {"src": src, "title": str(picture.get("title") or ""), "alt": str(picture.get("alt") or ""), "ref": words}
 
 
+def source_digest(course: Course, unit_number: int) -> str:
+    """What a page is made from: the unit's `companion.md` and its sessions, without their approval records."""
+    unit = find_unit(course, unit_number)
+    parts = [content_hash(doc.data, doc.body) for doc in [unit.companion, *unit.sessions] if doc is not None]
+    return hashlib.sha256("\n".join(parts).encode()).hexdigest()[:16]
+
+
+def source_state(course: Course, unit_number: int, page: Path) -> str:
+    """What is wrong between an exported page and its source, in a sentence — or "" when it is current (D-060).
+    The page carries its source's digest; the source is `companion.md`, never the page."""
+    try:
+        unit = find_unit(course, unit_number)
+    except ExportError:
+        return ""
+    if unit.companion is None:
+        return ""
+    found = re.search(r'<meta name="class-kit-source" content="([0-9a-f]+)">', page.read_text(encoding="utf-8"))
+    problems = []
+    if not found:
+        problems.append(f"the page does not say what it was made from (an earlier version of the plugin) — run "
+                        f"`classkit export-companion {unit_number} --overwrite` to be sure it is current")
+    elif found.group(1) != source_digest(course, unit_number):
+        problems.append(f"the page is OLD: companion.md or a session changed after it was exported — run `classkit "
+                        f"export-companion {unit_number} --overwrite` first")
+    record = unit.companion.data.get("approved")
+    if not isinstance(record, dict):
+        problems.append("the companion is not approved")
+    elif record.get("hash") != content_hash(unit.companion.data, unit.companion.body):
+        problems.append("the companion was edited after it was approved")
+    return "; ".join(problems)
+
+
 def load_page(course: Course, unit_number: int) -> Page:
     unit = find_unit(course, unit_number)
     doc = unit.companion
@@ -181,6 +223,7 @@ def load_page(course: Course, unit_number: int) -> Page:
     page = Page(unit.id, unit_number, str(doc.data.get("title") or unit.doc.data.get("title") or unit.id),
                 str(course.config.get("title") or "Course"), str(course.config.get("code") or ""),
                 str(course.config.get("language") or "en"), course.companion_settings, [])
+    page.source = source_digest(course, unit_number)
     known = {str(g.get("id")) for g in unit.goals() if isinstance(g, dict)}
     unknown = sorted(set(parts_by_goal) - known)
     if unknown:
@@ -241,6 +284,11 @@ def load_page(course: Course, unit_number: int) -> Page:
                         picture = picture_of(course, page, goal_id, ref, words)
                         if picture:
                             pictures.append(picture)
+            if page.settings.get("agent_repo_url"):
+                long = [i for i in [*items, *more] if i.get("kind") == "prompt" and len(str(i.get("text") or "").split()) > LONG_PROMPT]
+                page.notes += [f"{goal_id}: the prompt is {len(str(i['text']).split())} words long — the AI Mentor already knows "
+                               "the course and how to teach, and the page adds the place and the question: keep only what "
+                               "the student wants to do" for i in long]
             session.parts.append(Part(goal_id, str(goal.get("prompt") or ""), est, items, see_also, more, pictures))
         session.minutes = total
         page.sessions.append(session)
@@ -421,7 +469,16 @@ def render_question(question: dict, key: str) -> str:
             f'<button type="button" class="check">Check</button><p class="result" aria-live="polite"></p></div>')
 
 
-def render_item(item: dict, key: str, settings: dict) -> str:
+def home_session_prompt(goal_id: str, goal: str, text: str) -> str:
+    """The prompt a student copies to the AI Mentor (D-060): the place's ID, the Guiding Question, and what the
+    student wants to do. `templates/mentor/` tells the mentor how to read the first line; the question is there
+    for a chat that cannot open the unit's list. Whatever `companion.md` says of the place is not said twice."""
+    text = OWN_PLACE.sub("", text.strip()).strip()
+    question = "" if " ".join(goal.split()) in " ".join(text.split()) else f"My question: {goal.strip()}\n\n"
+    return f"{HOME_SESSION} {goal_id}\n\n{question}{text}".strip()
+
+
+def render_item(item: dict, key: str, settings: dict, part: Part | None = None) -> str:
     """One block of a part — a video, a text or a prompt — under its kind, with its rating. No
     minutes: the time is the teacher's to check, not the student's to watch."""
     kind = item.get("kind")
@@ -434,13 +491,15 @@ def render_item(item: dict, key: str, settings: dict) -> str:
     elif kind == "prompt":
         agent = settings.get("agent_repo_url")
         # No Companion Agent yet: the prompt stands on its own, so any AI assistant can take it (D-057)
-        lead = (f'Ask <a href="{esc(agent)}" target="_blank" rel="noopener">the course\'s AI Mentor</a> to '
-                'teach you: copy this prompt and paste it there.' if agent else
-                'Ask an AI assistant to teach you — Claude, ChatGPT or Gemini: copy this prompt and '
-                'paste it there.')
-        lead += " You can change it if you want: say what is unclear to you, or what you want to practise."
+        text = str(item.get("text") or "")
+        if agent and part:
+            text = home_session_prompt(part.goal_id, part.prompt, text)
+        lead = (f'Copy this suggested prompt into <a href="{esc(agent)}" target="_blank" rel="noopener">the course\'s '
+                'AI Mentor</a>.' if agent else
+                'Copy this suggested prompt into an AI assistant: Claude, ChatGPT or Gemini.')
+        lead += " Feel free to edit it before sending."
         body = (f'<div class="prompt"><p class="lead">{lead}</p>'
-                f'<div class="copybox"><pre{direction(language)}>{esc(item.get("text") or "")}</pre>'
+                f'<div class="copybox"><pre{direction(language)}>{esc(text)}</pre>'
                 '<button type="button" class="copy" aria-label="Copy the prompt" title="Copy the prompt">'
                 '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" '
                 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="sheets"><rect x="6.5" y="6.5" '
@@ -469,19 +528,20 @@ def whole_slices(text: str) -> str:
 def render_part(page: Page, session: Session, part: Part, number: int = 1) -> str:
     """One guiding question, alone on the page: its card, and beside it what the card holds."""
     key = part.goal_id
-    blocks = "".join(render_item(item, f"{key}-{n}", page.settings) for n, item in enumerate(part.items, 1))
+    blocks = "".join(render_item(item, f"{key}-{n}", page.settings, part) for n, item in enumerate(part.items, 1))
     blocks += "".join(render_picture(picture) for picture in part.pictures)
     further = ""
     if part.more:
         further = ('<div class="further"><p class="kind">Go further · optional</p>'
-                   + "".join(render_item(item, f"{key}-m{n}", page.settings) for n, item in enumerate(part.more, 1))
+                   + "".join(render_item(item, f"{key}-m{n}", page.settings, part) for n, item in enumerate(part.more, 1))
                    + "</div>")
     ratings = ("".join(rating(item, f"{key}-{n}") for n, item in enumerate(part.items, 1))
                + "".join(rating(item, f"{key}-m{n}") for n, item in enumerate(part.more, 1)))
-    comment = ('<div class="feedback" hidden><h3>Help us improve this page</h3><p class="why">Which parts helped you, and which did not? Your ratings '
-               f'and comments are anonymous, and only your teacher sees them.</p>{ratings}'
-               '<label class="comment">What should we change or explain better?<textarea rows="3"></textarea></label>'
-               '<button type="button" class="send">Send</button><p class="sent" aria-live="polite"></p></div>')
+    comment = ('<div class="feedback" hidden><h3>Tell your teacher: help us improve</h3><p class="why">Which parts helped you? Your answers '
+               f'are anonymous, and only your teacher sees them.</p>{ratings}'
+               '<div class="comment"><textarea rows="1" aria-label="What should we change or explain better?" '
+               'placeholder="What should we change or explain better?"></textarea>'
+               '<button type="button" class="send">Send</button></div><p class="sent" aria-live="polite"></p></div>')
     # the student's own check, kept in their browser: it moves the line on (no server, no mark)
     can = '<button type="button" class="{}" aria-pressed="false">I can answer this question</button>'
     ask = (f'<div class="ask"><header class="gq"><span class="label">Guiding question {number}</span>'
@@ -538,6 +598,7 @@ def page_html(page: Page) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="class-kit-source" content="{esc(page.source)}">
 <title>{esc(page.title)} — Home Session Companion</title>
 <script>try{{var t=localStorage.getItem("companion-theme");if(t)document.documentElement.dataset.theme=t;var h=localStorage.getItem("companion-hue");if(h)document.documentElement.dataset.palette=h}}catch(e){{}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -805,18 +866,19 @@ max-height:14em;overflow:hidden}
 .copied:empty{display:none}
 
 /* feedback: another matter than the lesson, so another colour */
-.feedback{margin:72px 0 0 44px;padding:28px 30px 30px;border-radius:12px;background:color-mix(in srgb,var(--accent-soft) 62%,var(--card))}
-.feedback h3{margin:0;font:600 19px/1.4 var(--sans)}.why{margin:2px 0 14px;font-size:16px;line-height:1.5;color:var(--muted)}
-.rate{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:16px;padding:6px 0;border-top:1px solid color-mix(in srgb,var(--accent) 18%,transparent)}
-.rate p{margin:0;font-size:16px;line-height:1.4;font-weight:600}.rate p span{font-weight:400;color:var(--muted);margin-left:4px}
+.feedback{margin:56px 0 0 44px;padding:18px 22px 20px;border-radius:12px;background:color-mix(in srgb,var(--accent-soft) 62%,var(--card))}
+.feedback h3{margin:0;font:600 17px/1.4 var(--sans)}.why{margin:0 0 8px;font-size:15px;line-height:1.45;color:var(--muted)}
+.rate{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:16px;border-top:1px solid color-mix(in srgb,var(--accent) 18%,transparent)}
+.rate p{margin:0;font-size:15px;line-height:1.35;font-weight:600}.rate p span{font-weight:400;color:var(--muted);margin-left:4px}
 .rate .sent{grid-column:1/-1;text-align:right}.rate .sent:empty{display:none}
 .stars{display:flex;margin-right:-5px}
-.star{min-height:44px;padding:0 5px;border:0;color:color-mix(in srgb,var(--muted) 45%,transparent);font-size:21px;line-height:1}
+.star{min-height:36px;min-width:28px;padding:0 4px;border:0;color:color-mix(in srgb,var(--muted) 45%,transparent);font-size:19px;line-height:1}
 .stars:hover .star:not(:hover ~ .star),.star[aria-pressed=true]{color:var(--star)}
-.comment{display:flex;flex-direction:column;gap:8px;font-size:16px;line-height:1.5;font-weight:600;margin:0 0 12px;padding-top:16px;border-top:1px solid color-mix(in srgb,var(--accent) 18%,transparent)}
-.comment textarea{font:400 18px/1.5 var(--sans);color:var(--ink);background:var(--card);border:1px solid var(--edge);border-radius:8px;padding:10px 12px;resize:vertical}
+.comment{display:flex;gap:10px;align-items:flex-end;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--accent) 18%,transparent)}
+.comment textarea{flex:1;min-width:0;min-height:44px;font:400 16px/1.5 var(--sans);color:var(--ink);background:var(--card);border:1px solid var(--edge);border-radius:8px;padding:9px 12px;resize:vertical;field-sizing:content;max-height:12em}
+.comment textarea::placeholder{color:var(--muted);opacity:1}
 .feedback .send{background:var(--card)}
-.sent{margin:0;color:var(--muted);font-size:15px}.feedback > .sent{margin-top:8px}.feedback > .sent:empty{display:none}
+.sent{margin:0;color:var(--muted);font-size:14px}.feedback > .sent{margin-top:6px}.feedback > .sent:empty{display:none}
 
 .finish{display:flex;gap:16px;align-items:center;margin-top:48px}
 .finish > div{flex:1}
@@ -898,7 +960,7 @@ padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
 .pin.up .go-next{margin-left:0}
 .go-next[aria-label]::before,.go-back::before{content:"";width:10px;height:10px;border:solid currentColor;border-width:2.2px 2.2px 0 0;transform:translateX(-2px) rotate(45deg)}
 .go-back::before{transform:translateX(2px) rotate(-135deg)}}
-@media (max-width:480px){.rate{grid-template-columns:1fr;padding:10px 0 4px}.stars{margin-left:-5px}.rate .sent{text-align:left}.word{display:none}.tools{gap:0}.kind,.text{overflow-wrap:anywhere}.text code{white-space:normal}}
+@media (max-width:480px){.rate{padding:4px 0}.star{min-height:44px;min-width:26px;padding:0 3px}.comment{flex-wrap:wrap}.comment textarea{flex-basis:100%}.stars{margin-left:-5px}.rate .sent{text-align:left}.word{display:none}.tools{gap:0}.kind,.text{overflow-wrap:anywhere}.text code{white-space:normal}}
 @media (max-width:340px){.part.scrolled .pin:not(.up) p{font-size:15px}.read,.steps,.finish,.ask,.strip{padding-left:16px;padding-right:16px}.feedback{margin-left:-16px;margin-right:-16px}}
 """
 

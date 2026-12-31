@@ -21,7 +21,7 @@ made by the chat with the teacher, not by you (D-044).
 - the unit's `sessions/*.md` — every Guiding Question, its `est_minutes`, and its **`answer`**: read
   the material at those locators (`course/materials/ingested/`; a private material's full text in
   `course/materials/private-text/` where this machine has it — otherwise say it is index-only here).
-  **What a part teaches rests on them.** Also the sessions' study paths: a video or a Gem already
+  **What a part teaches rests on them.** Also the sessions' study paths: a video already
   there is a candidate.
 - the methodology (`course/methodologies/<name>.yaml` if the course has its own, else
   `${CLAUDE_PLUGIN_ROOT}/methodologies/<name>.yaml`) — the session's minutes, the budget tolerance —

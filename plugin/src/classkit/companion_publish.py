@@ -1,8 +1,8 @@
 """Publishing a Home Session Companion (D-057, spec §8.11): `classkit publish-companion N`.
 
 The page `classkit export-companion N` wrote — `exports/companion/UNN/` — goes into the students' public
-GitHub repository (`course.yaml` `companion.repo`, owner/name), under `companion/UNN/`, and GitHub Pages
-serves it: `https://<owner>.github.io/<name>/companion/UNN/`. With GitHub's own tool, `gh`, signed in
+GitHub repository (`course.yaml` `companion.repo`, owner/name), in its unit's folder (D-060), and GitHub
+Pages serves it: `https://<owner>.github.io/<name>/unit3/companion/`. With GitHub's own tool, `gh`, signed in
 as the teacher (`gh auth login`); this module never signs in or handles a token.
 
 * **The repository.** It must exist and be public (GitHub Pages serves a free account's public
@@ -10,9 +10,11 @@ as the teacher (`gh auth login`); this module never signs in or handles a token.
 * **The clone** the plugin publishes from is `exports/site/`, beside the course — kept out of the
   course's git, as the exports are: publishing refuses when it is not.
 * **What goes.** The export's page and video files, mirrored: a file the export no longer has is
-  removed from `companion/UNN/` too. Never the NotebookLM sources (`notebooklm/`): they are the
+  removed from `unitN/companion/` too — if the plugin put it there. Never the NotebookLM sources (`notebooklm/`): they are the
   teacher's working files. Nothing the export refused (D-040) is there to go. A file over GitHub's
   100 MB limit stops it.
+* **The teacher's files are not touched** (D-060): the repository's `.class-kit.json` records what the plugin
+  wrote. A file it did not write, or one edited on GitHub since, stops the publication.
 * **GitHub Pages** is turned on from the default branch's root when it is not on yet (the repository's
   admin may; otherwise the teacher is told where to do it).
 
@@ -21,9 +23,9 @@ Publishing is public and git keeps its history: the command asks before every ru
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
-import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -36,6 +38,8 @@ LARGE_FILE = 50 * 1024 * 1024
 REPO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+$")
 #: The clone the pages are published from, beside course/ (like exports/companion/).
 SITE_DIR = Path("exports") / "site"
+#: What the plugin wrote into the students' repository, by path, each with its content's digest (D-060).
+RECORD = ".class-kit.json"
 DESCRIPTION = "Home Session Companion pages for the course's students"
 
 
@@ -66,6 +70,41 @@ def derived_site(repo: str) -> str:
     if name.lower() == f"{owner.lower()}.github.io":
         return f"https://{owner.lower()}.github.io/"
     return f"https://{owner.lower()}.github.io/{name}/"
+
+
+def companion_folder(unit_number: int) -> str:
+    """Where a unit's companion is in the students' repository: in the unit's own folder (D-060)."""
+    return f"unit{unit_number}/companion"
+
+
+def digest(data: bytes) -> str:
+    """A file's digest, line endings apart in a text: git on Windows rewrites them in the clone."""
+    if b"\0" not in data[:8000]:
+        data = data.replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest()
+
+
+def read_record(clone: Path | None) -> dict[str, str]:
+    try:
+        files = json.loads((clone / RECORD).read_text(encoding="utf-8"))["files"] if clone else {}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+    return {str(k): str(v) for k, v in files.items()} if isinstance(files, dict) else {}
+
+
+def record_text(files: dict[str, str]) -> bytes:
+    note = "Written by Class Kit: the files it put here. It changes no other file. Do not edit."
+    return (json.dumps({"note": note, "files": dict(sorted(files.items()))}, indent=1, ensure_ascii=False) + "\n").encode()
+
+
+def foreign(clone: Path, record: dict[str, str], path: str, data: bytes | None) -> bool:
+    """Whether the repository's `path` is not the plugin's to replace (with `data`) or remove (None): somebody
+    else put it there, or changed it since."""
+    there = clone / path
+    if not there.is_file():
+        return False
+    now = digest(there.read_bytes())
+    return record.get(path) != now and (data is None or digest(data) != now)
 
 
 def export_files(export_dir: Path) -> list[Path]:
@@ -207,7 +246,9 @@ def publish(course: Course, unit_number: int, *, repo: str | None = None, create
     page = export_dir / "index.html"
     if not page.is_file():
         raise PublishError(f"no page to publish: run `classkit export-companion {unit_number}` first.")
-    notes: list[str] = []
+    from .companion_export import source_state  # noqa: PLC0415
+    old_page = source_state(course, unit_number, page)
+    notes: list[str] = [old_page] if old_page else []
     sent_to = re.search(r'"api_url": "([^"]*)"', page.read_text(encoding="utf-8"))
     sent_to = sent_to.group(1) if sent_to else ""
     if sent_to != settings.get("api_url", ""):
@@ -228,26 +269,34 @@ def publish(course: Course, unit_number: int, *, repo: str | None = None, create
     publication = Publication(repo, "", "", notes=notes)
     clone, branch = open_clone(course, publication, create=create, runner=runner, clone_dir=clone_dir)
 
-    target = clone / "companion" / unit
-    wanted = {file.relative_to(export_dir) for file in files}
-    if target.is_dir():
-        for old in sorted(target.rglob("*"), reverse=True):
-            if old.is_file() and old.relative_to(target) not in wanted:
-                old.unlink()
-            elif old.is_dir() and not any(old.iterdir()):
-                old.rmdir()
-    for file in files:
-        destination = target / file.relative_to(export_dir)
+    where = companion_folder(unit_number)
+    wanted = {f"{where}/{file.relative_to(export_dir).as_posix()}": file.read_bytes() for file in files}
+    record = read_record(clone)
+    theirs = [path for path, data in wanted.items() if foreign(clone, record, path, data)]
+    if theirs:
+        raise PublishError(f"{repo} already has {', '.join(theirs)}, which the plugin did not write, or which was "
+                           "edited there since. Nothing was pushed. Ask the teacher: to replace it, use "
+                           f"`classkit students list --replace {where}`.")
+    old = [path for path in record if path.startswith(f"{where}/") and path not in wanted]
+    for path in old:
+        if not foreign(clone, record, path, None):
+            (clone / path).unlink(missing_ok=True)
+        record.pop(path)
+    for path, data in wanted.items():
+        destination = clone / path
         destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(file, destination)
-        publication.files.append(f"companion/{unit}/{file.relative_to(export_dir).as_posix()}")
+        if not destination.is_file() or digest(destination.read_bytes()) != digest(data):
+            destination.write_bytes(data)
+        record[path] = digest(data)
+        publication.files.append(path)
+    if record != read_record(clone):
+        (clone / RECORD).write_bytes(record_text(record))
 
-    where = f"companion/{unit}"
-    _git(runner, clone, "add", "-A", "--", where, what="staging the page")
-    changes = _git(runner, clone, "status", "--porcelain", "--", where, what="reading the changes").stdout
+    _git(runner, clone, "add", "-A", "--", where, RECORD, what="staging the page")
+    changes = _git(runner, clone, "status", "--porcelain", "--", where, RECORD, what="reading the changes").stdout
     if changes.strip():
         _git(runner, clone, "commit", "-q", "-m", f"Publish the Home Session Companion of unit {unit_number}",
-             "--", where, what="committing the page")
+             "--", where, RECORD, what="committing the page")
         _git(runner, clone, "push", "origin", f"HEAD:{branch}", what=f"pushing to {repo}")
         publication.committed = True
         publication.steps.append(f"pushed {len(files)} file(s) to {repo}, branch {branch}")
@@ -255,7 +304,7 @@ def publish(course: Course, unit_number: int, *, repo: str | None = None, create
         publication.steps.append(f"{repo} already holds this page: nothing to push")
 
     turn_on_pages(publication, branch, runner)
-    publication.page_url = f"{publication.site_url}companion/{unit}/"
+    publication.page_url = f"{publication.site_url}{companion_folder(unit_number)}/"
     if publication.committed or publication.pages_turned_on:
         notes.append("GitHub Pages takes a minute or two to show a new version")
     return publication

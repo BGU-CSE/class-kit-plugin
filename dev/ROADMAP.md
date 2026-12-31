@@ -51,10 +51,8 @@ assumptions.
    and exam items are here.) Also consider **Q-029**: using the entry quiz to check *homework*, which
    would give homework the accountability loop it currently lacks — note the cross-unit referencing
    collision recorded there.
-3. **Exports** — the Gem *builder*, PPTX, and the **rendered syllabus** (D-032). "Generate an artifact
-   from the designed course." (Gem-as-a-study-path is Core; only the builder defers.) Also consider
-   **Q-030**: shipping the Gem as a repository students clone and open with Claude Code — read its
-   confidentiality constraint before starting.
+3. **Exports** — PPTX, and the **rendered syllabus** (D-032). "Generate an artifact
+   from the designed course." (The Gem builder planned here was replaced by the AI Mentor, D-060.)
 4. **Metrics** — *later.* Measures to improve a course or its activities, once Core has been built
    and taught enough to know which signals matter.
 5. **Lifecycle** — *much later,* after the course has been taught at least once: the semester arc,
@@ -128,7 +126,6 @@ Status: ⬜ not built · 🔨 in progress · ✅ done
 | ✅ | `methodologies/question-driven-25.yaml` | list the new rule in `rules:` so other methodologies can re-tune its severity — **not needed**: registered in `DEFAULT_SEVERITY`, which any methodology's `rules:` may override; the file lists only departures (step 4) |
 | ✅ | `templates/unit/session.md` | an `answer:` block per goal, with a locator example rather than `TODO` |
 | ✅ | `.claude/agents/study-session-designer.md` | write answer locators; invariant 7 applies — no invented section or slide numbers |
-| ⬜ | `.claude/agents/gem-builder.md` | tutor *toward* the answer refs; they are the Gem's ground truth |
 | ✅ | `.claude/agents/assessment-writer.md` | answer refs are the correct-answer / rubric basis — the agent reads the material at the locators; a key they do not support is one it invented (step 5) |
 | ✅ | `.claude/agents/course-critic.md` | judge whether locators are precise and reachable — free text, so not code-checkable |
 | ✅ | `.claude/skills/writing-guiding-questions/SKILL.md` | the craft of a good locator; and the escape case (see open item below) |
@@ -599,6 +596,7 @@ and commits: `PLUGIN-LOG.md`, `reviews/plugin-spike.md`.
 | ✅ | `src/classkit/companion_server.py`, `src/classkit/cli.py`, `tests/test_companion_server.py` | stage 3, reading the feedback: `classkit feedback N`, per Guiding Question, with the teacher's Cloudflare sign-in; nothing public |
 | ✅ | `src/classkit/companion_export.py`, `servers/cloudflare/`, `schemas/companion.schema.json`, `validate.py` | the page, 2026-12-20: Guiding Question first; a rating per block and a comment per part (contract `item`); *Go further* (`more`) in place of bare book references (`companion_book_reference`); no times shown; one question at a time with its progress; eight colour themes (`companion.theme`) |
 | ✅ | `src/classkit/students_repo.py`, `src/classkit/cli.py`, `templates/mentor/`, `commands/build-mentor.md`, `commands/update-mentor.md`, `tests/test_students_repo.py` | stage 3, the AI Mentor and the students' repository (D-058): `classkit students list`, `push`; the README's table and `materials.md` generated |
+| ✅ | `src/classkit/students_repo.py`, `companion_publish.py`, `companion_export.py`, `templates/mentor/`, `agents/course-critic.md`, the commands | D-060: the mentor correct first, its rules in `agents/mentor.md`; the repository by unit, with indexes and a record of what the plugin wrote; `students preview`; one prompt protocol; the companion's content reviewer; old pages named; no Gem |
 | ⬜ | — | stage 3, the rest: the agent's logs (Q-047); the mentor tried by a student in Claude Code, Codex and Antigravity |
 | ⬜ | — | stage 3 run by a teacher: a real Cloudflare deployment and a real publication from the desktop app |
 | ⬜ | — | a teacher's test of stage 1 on a real unit, in the desktop app |
@@ -664,8 +662,6 @@ to it.
 
 - **PPTX** (D-006), via `python-pptx`. Deliberately minimal: the 50-minute hour should not be
   slide-driven, so the generator should make few slides the easy path and many slides awkward.
-- **Gem bundles** — `gem-builder` drafts them today; this hardens the format and the exclusion
-  rules once a real one has been used by real students.
 
 ## ⬜ Phase 5 — Moodle
 

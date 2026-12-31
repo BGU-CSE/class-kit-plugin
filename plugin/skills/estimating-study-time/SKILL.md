@@ -26,7 +26,7 @@ no rule derives a time from it. Its values are placeholders until tuned to real 
   Look at the actual pages the `answer` points to, and raise the estimate for dense ones.
 - **Video.** `video_realtime_multiplier` — students pause, rewind and re-watch. Use the real
   duration, checked, not one guessed from a title.
-- **The class Gem.** `gem_minutes_per_goal` — a tutoring exchange that reaches a real answer is
+- **The AI Mentor.** `mentor_minutes_per_goal` — a tutoring exchange that reaches a real answer is
   several turns, not one.
 - **An exercise.** `exercise_default_minutes` — the time to *attempt* it, being stuck included.
 - **A deferred question** (`defer_to_class`) — thinking time: how long to form a view worth bringing

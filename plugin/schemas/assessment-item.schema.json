@@ -49,7 +49,7 @@
     },
     "usage": {
       "type": "array",
-      "items": { "enum": ["in-class-quiz", "homework", "exam", "self-check", "gem-practice"] },
+      "items": { "enum": ["in-class-quiz", "homework", "exam", "self-check", "mentor-practice", "gem-practice"] },
       "description": "Where this item may be used. In Core, /class-kit:build-unit writes entry-quiz items, `in-class-quiz` (D-031c); homework items are `homework`. Items marked 'exam' are subject to the confidentiality decision still open in Q-002."
     },
     "quiz_group": {

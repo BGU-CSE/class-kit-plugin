@@ -1975,3 +1975,10 @@ course's material, from home and from class; it was only to answer the guiding q
 **2026-12-31, guiding and practice questions (D-059).** The skill said a guiding question must have a checkable
 answer, which "sort these seven numbers" also has. It now says what separates the two, with a table and a
 test; the designer, the critic and the companion's skill follow it. Not yet tried on a real unit.
+
+**2026-12-31, evening: the mentor, the repository by unit, no Gem (D-060).** Rewritten: the mentor's template (correct
+first; no character; the course looked up, not copied), a short `AGENTS.md` made by code, the students' repository by
+unit with an index each, a record of what the plugin wrote, `classkit students preview`. The page writes the prompt's
+first line itself; the feedback section is smaller; a page older than its source is named. The critic reviews a
+companion's content. The Gem command, agent and settings are removed. Tested on a temporary course and repository;
+the mentor's behaviour, and the reviewer's on a real unit, not tried yet.

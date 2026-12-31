@@ -7,7 +7,7 @@ description: How to phrase a study goal as a guiding question a student can actu
 
 A guiding question is a study goal phrased as a question the student is expected to be able to
 answer after the session. It is the atomic unit of the whole course: assessment items, in-class
-activities and the class Gem all reference it. Get these wrong and everything downstream inherits
+activities and the AI Mentor all reference it. Get these wrong and everything downstream inherits
 the mistake.
 
 ## The move
@@ -95,7 +95,7 @@ prerequisites.
 ## Where the answer is — `answer`
 
 Every guiding question records **where its correct answer is found**, never the answer itself
-(D-019). It is the ground truth the entry quiz's answer key, the critic and later the class Gem
+(D-019). It is the ground truth the entry quiz's answer key, the critic and later the AI Mentor
 rest on.
 
 - **A material locator first**: `ref: "M0007#slide-18"` — the validator checks that the material
@@ -124,7 +124,7 @@ rarely and on purpose: a session whose questions are mostly deferred teaches not
 
 Ask about the subject, not about the course: "Why does quicksort degrade on sorted input?", not
 "What does the lecture say about quicksort's worst case?" The student should be able to take the
-question to a textbook, a video, or the class Gem — any of the session's study paths — and have all
+question to a textbook, a video, or the AI Mentor — any of the session's study paths — and have all
 of them be a route to the same answer.
 
 Keep them short. If a question needs three sentences of setup, the setup belongs in the session
