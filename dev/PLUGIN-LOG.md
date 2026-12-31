@@ -1956,3 +1956,7 @@ are short where the course has a Companion Agent (the session, the question, wha
 since the agent has its rules and the course's files; and the page says that a student may change a prompt.
 The cost: an agent that cannot open the files, or an assistant without the rules, gets less from a short
 prompt. The question itself is always in it.
+
+**2026-12-31, guiding and practice questions (D-059).** The skill said a guiding question must have a checkable
+answer, which "sort these seven numbers" also has. It now says what separates the two, with a table and a
+test; the designer, the critic and the companion's skill follow it. Not yet tried on a real unit.

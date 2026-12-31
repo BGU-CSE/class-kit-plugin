@@ -321,6 +321,12 @@ That single choice (D-010, refining D-007) is what makes the two failure modes c
 - Each guiding question carries a teacher-approved study time (`est_minutes`) → the session's home
   budget is the *sum* of those times: arithmetic, not an assertion (D-020).
 
+**It asks for understanding, not for practice (D-059).** "Why does merge sort need to divide the problem?" is a
+guiding question; "run merge sort on seven elements" is a practice question, and belongs under a
+guiding question on the companion, in the class hour, in a quiz or in homework. Home study time is
+mostly for learning the material. The `writing-guiding-questions` skill holds the test, and the critic
+applies it; no code can.
+
 A guiding question carries, about itself: the `prompt` (the question), an `est_minutes` (the
 teacher-approved approximate time to study it), and an `answer` — a set of *precise references to
 where the correct answer lives* (a textbook subsection, a slide, a video timestamp), **never the

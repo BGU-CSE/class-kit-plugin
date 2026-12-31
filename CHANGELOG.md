@@ -5,6 +5,9 @@ One entry per release: what changed for a teacher, and what they must do, if any
 
 ## 0.5.0 — 2026-12-20
 
+- **Guiding questions ask for understanding, not practice.** The designer and the reviewer now tell a guiding
+  question ("Why does merge sort need to divide the problem?") from a practice question ("Run merge sort on seven
+  elements"). To check a unit you already have: `/class-kit:review-unit N`.
 - **A Home Session Companion for a unit** — `/class-kit:build-companion N`, once the unit is built: the
   page students follow at home, session by session, where each guiding question is taught — a video
   with a few questions on it, a short text, or a prompt they copy to the course's Companion Agent —

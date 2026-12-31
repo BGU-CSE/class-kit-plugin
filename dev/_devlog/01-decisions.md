@@ -1987,3 +1987,25 @@ its history: a file published by mistake stays readable after it is deleted, so 
 teacher's care, must keep answers and private material out. A server the plugin deploys needs
 Node.js (for Cloudflare's `wrangler`), which the plugin did not need before, and ties a part of the
 plugin to one vendor's tools, to be kept working when they change.
+
+---
+
+## D-059 — A guiding question asks for understanding; practice goes elsewhere
+**Status:** locked · 2026-12-31 · Refines D-010
+
+A **guiding question** asks for an idea the student needs to learn ("Why does merge sort need to divide the
+problem?"). A **practice question** asks them to carry something out ("Run merge sort on an array of seven
+elements"). A session's guiding questions are never practice questions: home study time is mostly for
+learning the material, not for exercising it. Small exercises are welcome under a guiding question on the
+companion's page, as long as they do not take its place; practice also belongs in the class hour, the
+quizzes and homework.
+
+The test is what the student has at the end: an explanation that holds for any input, or a result for one.
+Following a worked example to reach an idea is not practice.
+
+**Where:** the `writing-guiding-questions` skill (the table and the test), which the designer and the critic
+both work to; the critic's checks of a unit and of a companion.
+
+**Costs, accepted.** It is a judgement, so no validator rule checks it: a practice question the critic misses
+passes. Home study holds less exercise, so skill at carrying out an algorithm rests on the class hour and
+homework. Units already built are not checked again by themselves: `/class-kit:review-unit N` does it.
