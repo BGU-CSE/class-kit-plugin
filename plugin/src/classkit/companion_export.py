@@ -797,7 +797,7 @@ border:1.5px solid var(--edge);color:var(--muted)}
 max-height:14em;overflow:hidden}
 .copybox::after{content:"";position:absolute;inset:auto 0 0 0;height:104px;border-radius:0 0 8px 8px;pointer-events:none;background:linear-gradient(transparent,var(--bg) 58%)}
 .copybox .more{position:absolute;z-index:1;left:12px;bottom:6px;border:0;padding:0 10px;color:var(--deep)}.more:hover{text-decoration:underline}
-.copybox.all pre{max-height:none}.copybox.all::after,.copybox.short::after,.copybox.short .more{display:none}.copybox.short pre{padding-bottom:20px}
+.copybox:is(.all,.short) pre{max-height:none}.copybox.all::after,.copybox.short::after,.copybox.short .more{display:none}.copybox.short pre{padding-bottom:20px}
 .copy{position:absolute;top:8px;right:8px;width:44px;padding:0;border-color:transparent;background:var(--bg);display:flex;align-items:center;justify-content:center}
 .copy:hover{background:var(--accent-soft);border-color:transparent}
 .copy .tick,.copy.ok .sheets{display:none}.copy.ok{color:var(--good)}.copy.ok .tick{display:inline;stroke-width:2}
@@ -980,7 +980,7 @@ function show(part, how) {
     if (on) a.setAttribute("aria-current", "step"); else a.removeAttribute("aria-current"); });
   ready();
   part.querySelectorAll(".copybox:not(.all)").forEach(box => { const pre = box.querySelector("pre");
-    box.classList.remove("short"); box.classList.toggle("short", pre.scrollHeight - pre.clientHeight < 8); });
+    box.classList.add("short"); box.classList.toggle("short", pre.scrollHeight < 420); });
   const at = parts.indexOf(part), after = parts[at + 1];
   back.disabled = at === 0; next.hidden = !after;
   if (after) next.textContent = after.dataset.session === part.dataset.session ? "Next question" : "Next session";
