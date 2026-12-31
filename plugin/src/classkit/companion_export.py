@@ -840,6 +840,14 @@ footer{padding:0 36px 28px 108px;font-size:14px;color:var(--muted)}
 #back::before{width:9px;height:9px;transform:translateX(2px) rotate(-135deg)}
 .steps.ready #next{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .work footer{padding-top:56px;padding-bottom:44px}}
+/* a wide window: the question, the column and the letters grow with it, and what is left over is
+   shared between both sides. On the right there is always room for the arrows. */
+@media (min-width:1241px){:root{--ask:clamp(350px,26vw,540px);--col:1078px;--gut:150px}
+.read,.finish{max-width:var(--col);padding-right:var(--gut)}.read{width:100%;justify-self:center}
+.finish,.work footer{margin-left:calc(var(--ask) + max(0px,(100% - var(--ask) - var(--col))/2))}
+.text,.result,.prompt .lead{max-width:40em}.picture figcaption,.question .q{max-width:39em}}
+@media (min-width:1480px){body{font-size:19px}.gq h2{font-size:22px}}
+@media (min-width:1760px){:root{--col:1010px;--gut:64px}body{font-size:20px}.gq h2{font-size:24px}.ask{padding-left:36px;padding-right:44px}}
 @media (min-width:901px) and (max-width:1240px){:root{--ask:310px}.shell.wide{--rail:76px}.wide .side{width:310px;box-shadow:24px 0 60px rgba(0,0,0,.14)}
 .ask{padding:44px 28px 32px 20px}.gq h2{font-size:19px}.read{padding-top:44px}.read,.finish,.steps{padding-left:40px;padding-right:28px}footer{padding-left:84px}}
 @media (max-height:640px) and (min-width:901px){.ask{padding-top:28px}.gq h2{font-size:18px}.mark{margin-top:18px}}
