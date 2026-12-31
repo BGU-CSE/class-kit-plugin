@@ -435,9 +435,10 @@ def render_item(item: dict, key: str, settings: dict) -> str:
         agent = settings.get("agent_repo_url")
         # No Companion Agent yet: the prompt stands on its own, so any AI assistant can take it (D-057)
         lead = (f'Ask <a href="{esc(agent)}" target="_blank" rel="noopener">your Companion Agent</a> to '
-                'teach you — copy this prompt and paste it there:' if agent else
+                'teach you: copy this prompt and paste it there.' if agent else
                 'Ask an AI assistant to teach you — Claude, ChatGPT or Gemini: copy this prompt and '
-                'paste it there:')
+                'paste it there.')
+        lead += " You can change it if you want: say what is unclear to you, or what you want to practise."
         body = (f'<div class="prompt"><p class="lead">{lead}</p>'
                 f'<div class="copybox"><pre{direction(language)}>{esc(item.get("text") or "")}</pre>'
                 '<button type="button" class="copy" aria-label="Copy the prompt" title="Copy the prompt">'
@@ -477,9 +478,9 @@ def render_part(page: Page, session: Session, part: Part, number: int = 1) -> st
                    + "</div>")
     ratings = ("".join(rating(item, f"{key}-{n}") for n, item in enumerate(part.items, 1))
                + "".join(rating(item, f"{key}-m{n}") for n, item in enumerate(part.more, 1)))
-    comment = ('<div class="feedback" hidden><h3>Tell your teacher</h3><p class="why">How well did each part help you? Your ratings '
+    comment = ('<div class="feedback" hidden><h3>Help us improve this page</h3><p class="why">Which parts helped you, and which did not? Your ratings '
                f'and comments are anonymous, and only your teacher sees them.</p>{ratings}'
-               '<label class="comment">What was unclear, or helped?<textarea rows="3"></textarea></label>'
+               '<label class="comment">What should we change or explain better?<textarea rows="3"></textarea></label>'
                '<button type="button" class="send">Send</button><p class="sent" aria-live="polite"></p></div>')
     # the student's own check, kept in their browser: it moves the line on (no server, no mark)
     can = '<button type="button" class="{}" aria-pressed="false">I can answer this question</button>'

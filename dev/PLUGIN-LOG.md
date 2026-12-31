@@ -1949,3 +1949,10 @@ tested from its top branch, with the local marketplace following the clone's che
 
 **2026-12-30.** *Tell your teacher* says that ratings and comments are anonymous. It holds: the page sends no
 name, only a random id per browser, and the Worker stores no address.
+
+**2026-12-31.** Three changes to the companion's page. It uses the whole width of a wide window. The section
+for ratings is called *Help us improve this page*, an invitation instead of a report to the teacher. Prompts
+are short where the course has a Companion Agent (the session, the question, what the student wants to do),
+since the agent has its rules and the course's files; and the page says that a student may change a prompt.
+The cost: an agent that cannot open the files, or an assistant without the rules, gets less from a short
+prompt. The question itself is always in it.

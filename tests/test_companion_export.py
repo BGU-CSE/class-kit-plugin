@@ -182,6 +182,7 @@ def test_prompts_link_to_the_companion_agent_once_there_is_one(course_root):
     text = (out / "index.html").read_text(encoding="utf-8")
     assert '<a href="https://github.com/example/companion-agent" target="_blank" rel="noopener">your Companion Agent</a>' in text
     assert "Ask an AI assistant" not in text
+    assert "You can change it if you want" in text
 
 
 def test_the_page_has_a_light_and_dark_switch(course_root):

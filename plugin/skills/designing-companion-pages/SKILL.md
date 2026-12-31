@@ -99,20 +99,26 @@ little Markdown: paragraphs, lists, **bold**, *italic*, `code`, and links to `ht
 
 ## Prompts for the Companion Agent
 
-The Companion Agent knows nothing of the page. A prompt stands on its own:
+**A course with a Companion Agent: a short prompt, about 60 words beside the question.** The agent has
+its own rules and can read the course's published files, so the prompt says only what it cannot know:
 
-- the course and the unit, and the Guiding Question in its words;
-- what the agent should do — explain step by step, quiz me, check my reasoning, give a hint before
-  an answer;
-- the student's level, and what they have just watched or read;
-- that it should lead the student to the answer, not hand it over.
+- the home session and the unit;
+- the Guiding Question in its words, so that it works even where the agent cannot open a file;
+- what the student wants to do now, in one or two sentences: follow a figure, check my explanation of a
+  proof, practise reading the code. This is what makes one prompt different from the next.
 
-At most one prompt a part. It is copied as it is, so write it as the student would send it.
+Leave out what the agent already does or can look up: how to teach (one question at a time, a hint before
+an answer, no solution handed over), the style of its language, the course's notation, what a figure or an
+algorithm says, a list of mistakes to look for. If a prompt seems to need one of these, it belongs in the
+agent's rules or in the unit's published guide, once, not in every prompt.
 
-**A course without a Companion Agent yet** (`course.yaml` `companion.agent_repo_url` empty): the page
-tells students to paste the prompt into any AI assistant. Prompts are still welcome if the teacher
-keeps them — written so that any assistant can act on them — or left out until the agent exists, as
-the teacher chose.
+**A course without one yet** (`course.yaml` `companion.agent_repo_url` empty): the page tells students to
+paste the prompt into any AI assistant, which knows nothing of the course. If the teacher keeps prompts,
+each stands on its own: also the course, the student's level, what they have just watched or read, and
+that the assistant should lead them to the answer, not hand it over. Shorten them once the agent exists.
+
+At most one prompt a part. It is copied as it is, so write it as the student would send it. The page tells
+students that they may change it.
 
 ## Time: the page must fit the session
 
