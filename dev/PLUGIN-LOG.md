@@ -1963,3 +1963,11 @@ repository's address alone, and to keep the semester's chats in one project.
 The README's start guide replaced by the one written in the course's own repository; it is not generated when the
 teacher's part already has one.
 The mentor practises on request: "interview me" is new, and "quiz me", until now only named, says what it does.
+
+**2026-12-31.** Three changes to the companion's page. It uses the whole width of a wide window. The section
+for ratings is called *Help us improve this page*, an invitation instead of a report to the teacher. Prompts
+are short where the course has a Companion Agent (the session, the question, what the student wants to do),
+since the agent has its rules and the course's files; and the page says that a student may change a prompt.
+The cost: an agent that cannot open the files, or an assistant without the rules, gets less from a short
+prompt. The question itself is always in it. The AI Mentor is told to look up what a short prompt leaves out. Its goal is now to learn the
+course's material, from home and from class; it was only to answer the guiding questions.

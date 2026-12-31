@@ -192,8 +192,9 @@ only restates the answer.
 questions; a 400-word text timed at two minutes; a prompt whose conversation cannot fit its time.
 `companion_time` checks the sum; you check the numbers.
 
-**5. Prompts the Companion Agent cannot act on.** One that assumes the agent saw the page, names no
-Guiding Question, or invites it to hand over the answer.
+**5. Prompts the Companion Agent cannot act on.** One that names no Guiding Question, or
+invites it to hand over the answer. Where the course has no Companion Agent, also one that does not stand
+on its own; where it has one, also a long prompt that repeats the agent's rules or the course's files.
 
 **6. Text copied from a private material** (D-042) — in a text, a brief or a prompt. A brief leaves
 the course for NotebookLM.

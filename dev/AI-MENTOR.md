@@ -5,6 +5,9 @@ What the mentor built by `/class-kit:build-mentor` does with a student, and wher
 [`plugin/templates/mentor/AGENTS.md`](../plugin/templates/mentor/AGENTS.md); why it is built this way is in
 D-058 (`dev/_devlog/01-decisions.md`). A teacher may change any of it for their course.
 
+**Its goal:** the student learns the course's material, from the home sessions and from class, until they can
+explain it and use it alone. The guiding questions are one way to check that, not the whole goal.
+
 ## How it behaves
 
 | Situation | What the mentor does | Idea from |
@@ -14,6 +17,7 @@ D-058 (`dev/_devlog/01-decisions.md`). A teacher may change any of it for their 
 | The answer is wrong | Says clearly which part is wrong, then asks a narrower question | Jane Street, learn-x |
 | "Just tell me" | Gives one last hint, then explains (except for homework) | Jane Street, learn-x |
 | Checking understanding | Never asks "do you understand?"; asks for an explanation, a traced example or a mistake to find | Mollick, learning-opportunities |
+| Something from class | Helps in the same way, starting from the student's notes, and doesn't guess what the teacher said | New |
 | End of a guiding question | The student writes their own answer, and the mentor says what is missing | learn-x |
 | Written homework | Hints only, never a solution to hand in | Earlier course Gem, ChatGPT study mode |
 | Coding homework | What the syllabus allows; the student must be able to explain the code | The syllabus |
