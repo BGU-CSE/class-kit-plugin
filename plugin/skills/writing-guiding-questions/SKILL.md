@@ -25,9 +25,35 @@ they could do it.
 
 Notice what changes: the label names territory, the question names a destination.
 
-## Five tests
+## A guiding question, or a practice question?
 
-Apply all five to every question you write.
+A guiding question asks for an **idea the student needs to learn**. A practice question asks the student
+to **carry something out**: run it, compute it, write its steps. Home study time is mostly for learning
+the material, not for exercising it, so a session's guiding questions are never practice questions
+(D-059).
+
+| Guiding question: understand it | Practice question: apply it |
+|---|---|
+| Why does merge sort need to divide the problem? | Run merge sort on this array of seven elements. |
+| Why is merge sort's running time O(n log n)? | Compute the running time of the given algorithm. |
+| What is the difference between merge sort and quicksort? | Write the steps that sort the following array. |
+
+**The test:** when the student has finished, what do they have? An explanation they could use on any
+input: a guiding question. A result for one input: practice. The verb alone does not decide.
+"Follow the book's figure: what is true at the start of every iteration?" reads a worked example to
+reach an idea, and is a guiding question; "do the same on this new array" is practice.
+
+**To turn practice into a guiding question,** ask what the exercise was meant to show. "Merge these two
+arrays" becomes "Why does merging two sorted arrays take linear time?"
+
+**Where practice goes:** a small exercise under a guiding question on the companion's page, an activity
+of the class hour, an entry-quiz item, homework. There it supports the question; it never replaces it,
+and its time never crowds out the learning. (A methodology that allows goals of `type: exercise` has
+chosen otherwise: this is about goals of `type: question`.)
+
+## Six tests
+
+Apply all six to every question you write.
 
 1. **Answerable and checkable.** Could the student tell whether they'd answered it? "Understand
    sorting" fails. "Why can't comparison sorts beat O(n log n)?" passes.
@@ -40,8 +66,13 @@ Apply all five to every question you write.
    accept it's out of scope — don't leave it implied.
 5. **Mostly why and how.** Some recall is fine. A session made entirely of "what is X?" is a
    reading assignment with extra formatting.
+6. **It asks for something to learn, not something to carry out.** And it is material the students need
+   to learn in this unit. See the table above.
 
 ## Failure modes
+
+**The exercise in disguise.** "How does merge sort sort 5, 2, 4, 7, 1, 3, 6?" has a question mark and a
+checkable answer, and is still practice: the student can get it right and not know why it works.
 
 **The question mark disguise.** "What is a hash table?" is a topic label wearing punctuation. Test:
 could the student answer it by copying one sentence from the index? Then it isn't a guiding

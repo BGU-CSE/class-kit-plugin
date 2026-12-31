@@ -64,7 +64,9 @@ anything, so every question you have goes **into your report**.
 - **Questions** — to the `writing-guiding-questions` skill. Order the sessions so each is
   answerable from earlier sessions, earlier units and the stated prerequisites; a question that
   secretly needs the class hour is broken. The methodology's count per session is a range — fewer,
-  better questions beat a full quota.
+  better questions beat a full quota. Each asks for an idea the student needs to learn, never for an
+  exercise to carry out (D-059); a good exercise you had in mind goes in your report, for the class
+  hour, the companion or homework.
 - **`answer`** — where the correct answer is found: **a material locator** (`ref: "M0007#slide-18"`,
   no `kind` needed), else a textbook key with its locator and a `kind`. A book cited by page carries
   its own coordinates in `note` (section, exercise, printed page — `page-63` is the PDF's 63rd page).

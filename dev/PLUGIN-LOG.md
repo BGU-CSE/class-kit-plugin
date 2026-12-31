@@ -1971,3 +1971,7 @@ since the agent has its rules and the course's files; and the page says that a s
 The cost: an agent that cannot open the files, or an assistant without the rules, gets less from a short
 prompt. The question itself is always in it. The AI Mentor is told to look up what a short prompt leaves out. Its goal is now to learn the
 course's material, from home and from class; it was only to answer the guiding questions.
+
+**2026-12-31, guiding and practice questions (D-059).** The skill said a guiding question must have a checkable
+answer, which "sort these seven numbers" also has. It now says what separates the two, with a table and a
+test; the designer, the critic and the companion's skill follow it. Not yet tried on a real unit.

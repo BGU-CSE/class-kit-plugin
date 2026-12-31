@@ -38,6 +38,12 @@ unit was built and revised to.
 **1. Guiding questions that are topic labels wearing a question mark.**
 "What is a hash table?" satisfies every schema and teaches nothing about whether the student can
 do anything. Ask of each: could a student tell whether they'd answered it? Is there a real answer?
+**And practice questions in a guiding question's place** (D-059): "run merge sort on these seven elements",
+"compute the running time of this algorithm" ask the student to carry something out, not to understand
+an idea the unit needs. Name each one, say what idea it was meant to show, and propose the guiding
+question that asks for that idea; the exercise itself may move to the companion, the class hour or
+homework. Following a worked example to reach an idea is not practice. A question the teacher wrote is
+judged the same way, and is theirs to keep.
 
 **2. Answers that do not answer.** Follow every `answer` locator (D-019). Does that slide, page or
 subsection actually answer *this* question — or is it a real slide about something nearby? A
@@ -186,7 +192,8 @@ that says what the material does not — or contradicts it — is wrong, however
 **3. Questions that are not practice.** A question on a video that is an entry-quiz or homework item,
 or one of their stems reworded (its key is readable in the page — it gives the quiz away); a
 multiple-choice question whose wrong choices are filler, not misconceptions; an explanation that
-only restates the answer.
+only restates the answer. And practice that takes over: small exercises are welcome, but a part whose
+time goes mostly to exercises, with little that teaches its Guiding Question, is a finding (D-059).
 
 **4. Minutes that only add up on paper.** A video's minutes shorter than its length plus its
 questions; a 400-word text timed at two minutes; a prompt whose conversation cannot fit its time.

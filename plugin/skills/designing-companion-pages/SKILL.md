@@ -88,7 +88,8 @@ One to three, each checked on the page at once:
 - **numeric** — an `answer` and, for an estimate, a `tolerance`;
 - always an **`explanation`**, shown after the student answers: why the answer is right.
 
-They are **practice**, not assessment. The keys are in the page for anyone to read, so **never an
+They are **practice**, not assessment, and small: they support the Guiding Question and never take its
+place, nor most of its time (D-059). The keys are in the page for anyone to read, so **never an
 entry-quiz item or a homework item, nor one of their stems reworded** — it would give the quiz away.
 
 ## Short texts
