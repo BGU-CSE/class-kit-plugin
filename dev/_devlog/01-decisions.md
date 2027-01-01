@@ -1919,3 +1919,93 @@ not run against Google by the tests (only against a stub), so one real run is st
 holds the answer key. The forms collect a typed email, not a verified one. An item changed after its
 forms were made needs new forms. A unit's quiz grows to six items for the teacher to review. A unit
 built before this has no `quiz_group`, so the rules warn there until its quiz is rebuilt.
+
+## D-057 — The Home Session Companion: a page that teaches each Guiding Question
+**Date:** 2026-12-17 · **Status:** stage 1 implemented; stage 3's server and publishing implemented
+(2026-12-19); open to review · sources: a design meeting; `PLUGIN-LOG.md` sessions 30–31
+
+A unit's study sessions say *where* each Guiding Question's answer is found — a slide, a page of the
+book. Students were asked to follow that alone, and a design meeting asked for a page that teaches
+instead: videos, interactive games, questions on the videos, a check of the time, and a way for
+students to rate it. Decided:
+
+1. **A page per unit, after it is built.** `/class-kit:build-companion N`, a command of its own —
+   `/class-kit:build-unit` only asks, at its end, whether the teacher wants one. The content is
+   `units/NN-slug/companion.md`: one **part** per Guiding Question it teaches, each with its items.
+   `classkit export-companion N` makes it a web page, `exports/companion/UNN/`, that runs anywhere.
+2. **Every part teaches; the book is a supplement.** A part has a video (with questions the page
+   checks), a short text written for it, or a prompt the student copies to the **Companion Agent**
+   (the course's public agent repository, run in Claude Code, Codex or the like). A book reference is
+   shown only as *Read more*. `companion_teaches` warns about a part that only points.
+3. **Videos, four ways**, the teacher's choice per video: they record it; one on YouTube, found and
+   opened by the topic researcher; one they have (a file — `classkit add-media` — or a link); or one
+   made in NotebookLM from a brief the designer writes, exported as a PDF. A video not there yet is
+   `pending` and left out of the page. Video files live in `course/companion/media/`, out of git.
+4. **The time is checked** against the session's budget: the companion's minutes for the questions
+   it teaches, the others' estimates, the overhead (`companion_time`) — numbers from the methodology,
+   never fixed ones (invariant 2). The export reports each video file's real length.
+5. **Feedback without a server yet.** A like, a rating and a comment at the end of each part — sent
+   to `course.yaml` `companion.api_url` by a fixed contract (spec §8.11), so any server will do.
+   Without a server the page shows none of it. The addresses (`site_url`, `agent_repo_url`,
+   `api_url`) are asked once per course. Students never configure anything. *(2026-12-20, at the teacher's word: a rating under each
+   block and a comment on each question — no like; the contract keeps `vote`. What goes further is
+   a text or a prompt, never a bare book reference; no times shown; a colour theme per course.
+   2026-12-29: a book reference may stand on the page with its picture, never alone.)*
+6. **The page**: one session at a time, light and dark (the student's system setting first, then
+   their choice), the videos' language when they come in two, a copy button for prompts. Nothing is
+   loaded from elsewhere but the videos it links to.
+7. **Stages.** 1 — the above (session 30). 2 — interactive games, which the teacher chose to have
+   written as code for each one rather than from templates. 3 — **the students' repository**: the
+   plugin builds the Companion Agent once per course, as the course's public repository, and what
+   the teacher publishes goes into it — the companion pages (served from it by GitHub Pages), the
+   homeworks and, if the teacher wants, the study sessions. Only what is exported for students:
+   never an answer or a key (a homework's answers stay out of git, HW-D35), never instructor or
+   private material (D-040) — a session's locators become references a student can read, as a
+   companion's `see_also` already does. Who creates the repository and turns on Pages — the plugin
+   with the teacher's GitHub sign-in, or the teacher — is the teacher's choice, asked then; either
+   way the plugin needs push access, and every publication asks first. `site_url` and
+   `agent_repo_url` then name one repository; whether `course.yaml` keeps both fields is decided
+   then. Stage 3 also has the agent's logs, whose content is Q-047. Until the agent exists, a page's
+   prompts tell students to use any AI assistant. **The server, too:** the plugin proposes a
+   Cloudflare one — a Worker and a D1 database on the teacher's free account, which the teacher
+   creates; the plugin signs in with the teacher's consent and deploys it, asking first. A teacher
+   who has another server describes it; the plugin analyses it against the contract, recommends, and
+   works on the teacher's choice. The contract stays open: whatever server, only `api_url` changes.
+   **Built (session 31):** the server (`classkit server deploy`, `check`) and the pages'
+   publication (`classkit publish-companion`); the agent in the repository, the homeworks and
+   sessions published there, and the agent's logs are still to come.
+
+**Costs, accepted.** A companion's text, prompts and questions replace the book for the student, so
+their correctness matters more than a locator's: the critic checks them against `rests_on`, and the
+validator cannot. The questions' keys are readable in the page — practice only, never an assessed
+item. Video files are out of git, so a colleague's clone has the page without its videos. A YouTube
+video does not play in a page opened from a file (it shows as a link). Games written as code for each
+one must each be tested, and may break mid-semester. The feedback contract is fixed before any server
+exists. Student comments, and later logs, are student data: the teacher must tell students what is
+collected, and may need the university's agreement. The students' repository is public and keeps
+its history: a file published by mistake stays readable after it is deleted, so the export, not the
+teacher's care, must keep answers and private material out. A server the plugin deploys needs
+Node.js (for Cloudflare's `wrangler`), which the plugin did not need before, and ties a part of the
+plugin to one vendor's tools, to be kept working when they change.
+
+---
+
+## D-059 — A guiding question asks for understanding; practice goes elsewhere
+**Status:** locked · 2026-12-31 · Refines D-010
+
+A **guiding question** asks for an idea the student needs to learn ("Why does merge sort need to divide the
+problem?"). A **practice question** asks them to carry something out ("Run merge sort on an array of seven
+elements"). A session's guiding questions are never practice questions: home study time is mostly for
+learning the material, not for exercising it. Small exercises are welcome under a guiding question on the
+companion's page, as long as they do not take its place; practice also belongs in the class hour, the
+quizzes and homework.
+
+The test is what the student has at the end: an explanation that holds for any input, or a result for one.
+Following a worked example to reach an idea is not practice.
+
+**Where:** the `writing-guiding-questions` skill (the table and the test), which the designer and the critic
+both work to; the critic's checks of a unit and of a companion.
+
+**Costs, accepted.** It is a judgement, so no validator rule checks it: a practice question the critic misses
+passes. Home study holds less exercise, so skill at carrying out an algorithm rests on the class hour and
+homework. Units already built are not checked again by themselves: `/class-kit:review-unit N` does it.

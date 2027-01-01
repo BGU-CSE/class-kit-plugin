@@ -291,6 +291,9 @@ Tell the teacher:
 
 - **Edits after approval are normal.** Nothing un-approves; editing any part of the unit makes
   `status` say "built — edited since", and approving again records the new version.
+- **A Home Session Companion?** Ask whether they want one for this unit — the page students follow
+  at home, where each Guiding Question is taught by a video, a short text or a prompt for the
+  Companion Agent (D-057). If yes: `/class-kit:build-companion N`.
 - **Next:** `/class-kit:export-quiz N` for the quiz's Google Forms and slides — now if the unit's
   class is soon; otherwise after a review, since an item changed later needs new forms;
   `/class-kit:review-unit N`

@@ -585,6 +585,23 @@ and commits: `PLUGIN-LOG.md`, `reviews/plugin-spike.md`.
 | ✅ | `commands/export-quiz.md`, `src/classkit/quiz_export.py`, `src/classkit/cli.py`, `src/classkit/write.py`, `tests/test_quiz_export.py` | the forms script and the slides per version; bytes through the write path; the `qrcode` dependency |
 | ⬜ | — | one real run of the forms script in a Google account |
 
+## D-057 — The Home Session Companion: a page that teaches each Guiding Question
+
+| | Artifact | Change |
+|---|---|---|
+| ✅ | `schemas/companion.schema.json`, `schemas/course.schema.json`, `src/classkit/model.py`, `templates/course/gitignore` | `companion.md` per unit; `course.yaml` `companion` (site, agent repository, server); `companion/media/` out of git |
+| ✅ | `src/classkit/validate.py`, `tests/test_course_lifecycle.py` | `companion_goal_reference` (error), `companion_teaches`, `companion_question_key`, `companion_time`, `companion_goal_missing` (warnings), each with a test; the companion's locators checked with the sessions' |
+| ✅ | `src/classkit/companion_export.py`, `src/classkit/cli.py`, `src/classkit/approve.py`, `tests/test_companion_export.py` | `classkit export-companion` (the page; NotebookLM sources), `classkit add-media`, `classkit approve companion` |
+| ✅ | `commands/build-companion.md`, `agents/companion-designer.md`, `skills/designing-companion-pages/`, `agents/course-critic.md`, `commands/build-unit.md` | the command, its designer and its standard; the critic reviews a companion; build-unit asks |
+| ⬜ | — | stage 2: interactive games, written as code for each one |
+| ✅ | `servers/cloudflare/`, `src/classkit/companion_server.py`, `src/classkit/cli.py`, `tests/test_companion_server.py` | stage 3, the server: `classkit server deploy` (the plugin's Cloudflare Worker and D1 database on the teacher's account, `wrangler` through npx) and `classkit server check` (any server against the contract); `course.yaml` `companion.server` |
+| ✅ | `src/classkit/companion_publish.py`, `src/classkit/cli.py`, `tests/test_companion_publish.py`, `commands/build-companion.md` | stage 3, publishing: `classkit publish-companion N` into the students' repository (`companion.repo`), GitHub Pages turned on; the command's steps 0a and 5 |
+| ✅ | `src/classkit/companion_server.py`, `src/classkit/cli.py`, `tests/test_companion_server.py` | stage 3, reading the feedback: `classkit feedback N`, per Guiding Question, with the teacher's Cloudflare sign-in; nothing public |
+| ✅ | `src/classkit/companion_export.py`, `servers/cloudflare/`, `schemas/companion.schema.json`, `validate.py` | the page, 2026-12-20: Guiding Question first; a rating per block and a comment per part (contract `item`); *Go further* (`more`) in place of bare book references (`companion_book_reference`); no times shown; one question at a time with its progress; eight colour themes (`companion.theme`) |
+| ⬜ | — | stage 3, the rest: the Companion Agent built into the students' repository; homeworks and, if the teacher wants, study sessions published there; the agent's logs (Q-047) |
+| ⬜ | — | stage 3 run by a teacher: a real Cloudflare deployment and a real publication from the desktop app |
+| ⬜ | — | a teacher's test of stage 1 on a real unit, in the desktop app |
+
 ## Cross-cutting
 
 | | Artifact | Change |

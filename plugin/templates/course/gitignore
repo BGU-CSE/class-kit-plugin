@@ -14,3 +14,7 @@ assessments/answers/
 
 # macOS Finder litter.
 .DS_Store
+
+# The Home Session Companion's video files (D-057): too large for git. Back them up yourself; a
+# colleague's clone gets the companion's text, not its videos.
+companion/media/

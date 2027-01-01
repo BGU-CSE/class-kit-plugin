@@ -186,6 +186,45 @@ def approve_syllabus(course_root: Path, *, on: str | None = None, dry_run: bool 
     return approval
 
 
+# -- the Home Session Companion (D-057) ---------------------------------------------
+
+def approve_companion(course_root: Path, number: int, *, on: str | None = None, dry_run: bool = False,
+                      why: str = "") -> Approval:
+    """Record the teacher's approval of unit `number`'s Home Session Companion in its
+    `companion.md`, and log it — as for the syllabus: one file, no stage, the same hash."""
+    path = find_unit(course_root, number) / "companion.md"
+    if not path.is_file():
+        raise ApproveError(f"unit {number} has no companion.md — there is nothing to approve. "
+                           f"Run /class-kit:build-companion {number}.")
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise ApproveError(f"{path}: cannot be read: {exc}") from exc
+    data, body = read(text)
+    digest = content_hash(data, body)
+    previous = data.get("approved") if isinstance(data.get("approved"), dict) else None
+    on = on or datetime.date.today().isoformat()
+    if previous and previous.get("hash") == digest:
+        return Approval(path, str(previous.get("date")), digest, previous, text, "")
+
+    new_text = with_record(text, on, digest, what=f"companion {number}")
+    approval = Approval(path, on, digest, previous, new_text, diff(path, new_text))
+    if dry_run:
+        return approval
+    approval.outcome = write(path, new_text, overwrite=True)
+    changed = f"U{number:02d} Home Session Companion approved ({digest[:15]}…)"
+    if previous:
+        changed += f"; was approved {previous.get('date')}" + ("" if previous.get("hash") else " by hand, without a hash")
+    log.append(course_root, log.Entry(
+        title=f"classkit approve companion {number}",
+        changed=changed,
+        why=why or "the teacher approved it",
+        files=[path.relative_to(course_root).as_posix()],
+        date=on,
+    ))
+    return approval
+
+
 # -- units (D-046) ----------------------------------------------------------------
 
 def _file_digest(path: Path) -> str:

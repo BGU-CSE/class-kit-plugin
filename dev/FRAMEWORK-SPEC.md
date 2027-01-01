@@ -25,6 +25,7 @@ tested on a real course, and corrected before the next phase is specified (D-022
 | Exports | The class Gem builder, PPTX, **the rendered syllabus** (one human-readable document — e.g. PDF — combining `syllabus.md`, the identity fields from `course.yaml`, and a unit overview derived from the units). Every exporter **refuses, in code, to bundle or publish instructor-only or private material** (§8.7, D-040) | Deferred |
 | Metrics | Measures for improving a course or its activities | Deferred |
 | Lifecycle | Semester arc, revision, re-offering | Deferred |
+| Companion | The **Home Session Companion** (D-057): a unit's student-facing page that teaches each Guiding Question — videos with questions on them, short texts, prompts for the Companion Agent — with likes, ratings and comments sent to the course's server | **Stage 1 built; stage 3's server and publishing built** (§8.11); games, the Companion Agent's repository and its logs next |
 
 **This document currently specifies Core only** — and homework, the first part of Assessment, is
 specified in `dev/homework/HOMEWORK-SPEC.md`. Later phases are named here so their absence is
@@ -320,6 +321,12 @@ That single choice (D-010, refining D-007) is what makes the two failure modes c
 - Each guiding question carries a teacher-approved study time (`est_minutes`) → the session's home
   budget is the *sum* of those times: arithmetic, not an assertion (D-020).
 
+**It asks for understanding, not for practice (D-059).** "Why does merge sort need to divide the problem?" is a
+guiding question; "run merge sort on seven elements" is a practice question, and belongs under a
+guiding question on the companion, in the class hour, in a quiz or in homework. Home study time is
+mostly for learning the material. The `writing-guiding-questions` skill holds the test, and the critic
+applies it; no code can.
+
 A guiding question carries, about itself: the `prompt` (the question), an `est_minutes` (the
 teacher-approved approximate time to study it), and an `answer` — a set of *precise references to
 where the correct answer lives* (a textbook subsection, a slide, a video timestamp), **never the
@@ -609,6 +616,8 @@ teacher sees what ran. Installing the plugin is the one step usually done outsid
 | `assessments/item-classes.yaml`, `homework-defaults.yaml`, `homework-document.yaml` | `classkit scaffold homework` (create-only), then the teacher and the homework commands | the homework agents, validator | Assessment — homework, optional (HW-D13) |
 | `exports/gems/**` | gem-builder | students, via Gemini | Exports (deferred); never bundles instructor-only or private material (D-040) |
 | `exports/quizzes/**` (beside `course/`) | `classkit export-quiz` (D-056) | the teacher: a forms script to run once; per version, slides for the room | Core. The script holds the answer key; the slides never do |
+| `exports/companion/UNN/` (beside `course/`) | `classkit export-companion` (D-057) | the teacher, in a browser; `classkit publish-companion` | Companion. Out of git, as all exports |
+| `exports/site/` (beside `course/`) | `classkit publish-companion` (D-057): a clone of the students' repository | GitHub Pages, students | Companion. Out of the course's git; what is pushed from it is public |
 
 Nothing downstream reads a methodology's *identity* — only the `goals[]` a session declares (§8.5).
 
@@ -678,6 +687,8 @@ exceptions to validation rules for that file (§8.4). It is not repeated in each
 | `units/NN-slug/` | `NN` = the unit number, zero-padded to two digits. `slug` = the unit title lowercased, every run of non-alphanumeric characters replaced by `-`, leading/trailing `-` stripped; empty result becomes `untitled`. E.g. unit 3 "Asymptotic Analysis" → `03-asymptotic-analysis`. The directory is located by its `NN-` prefix, so the slug may be renamed by hand without breaking anything (D-031f). |
 | `units/NN-slug/sessions/NN.md` | `NN` = the session number within the unit, zero-padded to two digits |
 | `units/NN-slug/in-class.md` | fixed name, one per unit |
+| `units/NN-slug/companion.md` | fixed name, at most one per unit: its Home Session Companion (D-057, §8.11) |
+| `companion/media/NAME` | a companion's video file, added by `classkit add-media`; kept out of git (D-057) |
 | `syllabus/syllabus.md` | fixed name, one per course |
 | `assessments/items/UNN-INN.md` | the item's id |
 | `materials/source/**` | anything, any structure — the teacher's; never modified by agents (§8.7) |
@@ -706,6 +717,7 @@ exceptions to validation rules for that file (§8.4). It is not repeated in each
 | `time_constants` | object | | per-course overrides of `defaults/time-constants.yaml` (any subset) |
 | `in_class` | object | | **(D-031e)** per-course overrides of the methodology's in-class settings. Two keys: `max_unmapped_minutes` (integer ≥0) — the cap on in-class time spent on activities that reference no guiding question. Overrides the methodology default (10). Setting it to the full hour length disables the guardrail, which is the teacher's right (D-014). **`quiz`** (D-056) — the entry quiz's settings, key by key over the methodology's `in_class.quiz` (same keys); `/build-unit` writes the teacher's answer here, every key, the first time it builds a quiz |
 | `agents` | object | | course-local agent-role → replacement name (Q-007) |
+| `companion` | object | | **(D-057)** the Home Session Companion's addresses, each a URL or empty: `site_url` (where the pages are published), `agent_repo_url` (the Companion Agent's repository; the prompts link to it), `api_url` (the server likes, ratings and comments go to — empty: the page shows none of them); `repo` (the students' public GitHub repository, owner/name, that `publish-companion` publishes into); `theme` (the pages' colours: terracotta — the default — indigo, teal, violet, forest, burgundy, ocean or amber); `server` (`provider` cloudflare or other; for the plugin's: `name`, `database_id`, `account_id`, `allowed_origins` — what `classkit server deploy` printed). Settled once per course by `/build-companion` |
 | `rules` | object | | (D-037) rule-code → `error \| alert \| warn \| off`. The teacher's course-wide override of any validation rule; wins over the methodology (§8.4). A bare `off` is read as the severity, although YAML 1.1 parses it as boolean false |
 
 Deferred: a `gem` block (Exports phase).
@@ -1035,6 +1047,11 @@ Severity is the default; **(target)** means not built yet. Every rule is also a 
 | `quiz_group_balance` | within a version the items' `difficulty` differ (and is set); every version has the same mix. Reported against `unit.md` | advisory | warn (D-056) |
 | `quiz_topic_overlap` | no guiding question is tested by two quiz items of the unit; a version's items come from different study sessions | advisory | warn (D-056) |
 | `quiz_minutes` | the class hour's quiz activity takes the settings' `minutes`. Reported against `in-class.md` | advisory | warn (D-056) |
+| `companion_goal_reference` | a companion's part names a Guiding Question its unit does not have. Consistency, silent without `companion.md` | integrity | error (D-057) |
+| `companion_teaches` | a companion's part has no video, text or prompt — it only points to the book, or holds nothing | advisory | warn (D-057) |
+| `companion_question_key` | a question on a companion's video the page cannot check: a multiple-choice one without exactly one correct choice, a numeric one without its `answer` | advisory | warn (D-057) |
+| `companion_time` | a session the companion teaches, timed as a student following it spends it — the companion's item `minutes` for its questions, the others' `est_minutes`, the overhead — against the session's budget, within tolerance; an item with no `minutes` makes it *unverifiable*. Sessions it does not touch are `session_budget_feasibility`'s | advisory | warn (D-057) |
+| `companion_goal_missing` | a Guiding Question, not deferred to class, that the unit's companion does not teach | advisory | warn (D-057) |
 | `guiding_question_assessed` | every guiding question is tested by ≥1 assessment item | advisory | **off in Core**; warn from the Assessment phase **(D-031c)** |
 
 Retired by D-020, in step 4: `path_estimate_missing`, `min_paths_per_goal`, `session_path_feasibility` (now `session_budget_feasibility`), and the per-path `_estimate_path` helper. A course's `rules:` or `accepted:` naming one of them gets `unknown_rule`.
@@ -1864,6 +1881,121 @@ not put the plugin's `bin/` on the path. An eval run therefore starts with the p
 `PATH`, and its cases set `EVAL_CLASSKIT_DATA` to a folder inside the plugin, where `bootstrap.sh`
 then builds the venv. **(target)** An eval suite, run by hand with a cost ceiling; CI runs `pytest`
 and `claude plugin validate --strict` on Windows, macOS and Linux.
+
+### 8.11 The Home Session Companion (D-057)
+
+A unit's **Home Session Companion** is the page students follow at home, session by session: under
+each Guiding Question it teaches, what **teaches** it. It is built after the unit, by
+`/class-kit:build-companion N`, never inside `/build-unit` — which only asks, at its end, whether the
+teacher wants one.
+
+**The content — `units/NN-slug/companion.md`** (`schemas/companion.schema.json`): `unit`, an optional
+`title`, and `parts` — one per Guiding Question it teaches:
+
+| Field | Notes |
+|---|---|
+| `goal` | the Guiding Question, one of the unit's (`companion_goal_reference`) |
+| `items[]` | what teaches it, in order. `kind`: **`video`** (`src` — a link, or `media/NAME`; `source` — teacher, youtube, notebooklm, other; `pending: true` until it exists; `brief` — the NotebookLM source text; `questions[]`), **`text`** (`body`, a little Markdown), **`prompt`** (`text`, copied to the Companion Agent). Each with `minutes`, and optionally `title`, `language` |
+| `questions[]` | on a video, checked on the page: `multiple-choice` (`choices` with one `correct: true`) or `numeric` (`answer`, `tolerance`), each with an `explanation`. **Practice, never an assessed item**: its key is readable in the page |
+| `see_also[]` | `{ref, note, picture}` — where the book treats the question, with its `picture` (`src` as `media/NAME`, `title`, `alt`): the page shows the picture and the reference under it. A reference without one is not shown (`companion_book_reference`). Student-facing (`instructor_material_cited`) |
+| `rests_on[]` | the locators a part's content rests on — the critic's to check, not shown |
+
+It may carry `accepted:` and the teacher's `approved: {date, hash}` (`classkit approve companion N`),
+like any course file. Its locators are checked with the sessions' (`material_locator_resolves`).
+
+**The page — `classkit export-companion N`** writes `exports/companion/UNN/index.html` and the video
+files it shows beside it, in `media/`; `--notebooklm` adds, for each video with a `brief`, its source
+as Markdown and PDF (printed by Edge or Chrome). The page is one file with its style and script in it,
+loading nothing from elsewhere but the videos it links to: one session at a time; light and dark,
+starting from the student's system setting, their choice remembered; the videos' language when they
+come in two; a YouTube video embedded (from a page opened as a file it is a link — YouTube refuses to
+play there). A pending video is left out and reported, with each session's minutes and each video
+file's real length. **It refuses, in code** (§1.1's exporter rule, D-040): a `see_also` to
+instructor-only material, a video or picture outside `companion/media/`, a reference it cannot name.
+`classkit add-media FILE` copies a video into `companion/media/` through the write path. A prompt
+links to the Companion Agent when `agent_repo_url` is set; without it the page tells students to
+paste it into any AI assistant, and `/build-companion` asks the teacher whether to keep prompts.
+
+**The page** (2026-12-20). Each part opens with its Guiding Question, labelled; its blocks — *Watch*,
+*Read*, *Ask an AI* — run down a line at its side; what goes further is optional, *Go further*: a text
+or a prompt in the part's `more`, **never a bare book reference** (a prompt may name the book's
+section, and link slides or figures in the students' public repository). A reference in `see_also` is
+shown only under its `picture` (2026-12-29) — drawn for the page, or from a material that is not
+private; `companion_book_reference` warns about a bare one. **No times are shown** — the items' minutes are the
+teacher's, for the session's time check. The colours are the course's theme, `companion.theme`
+(terracotta, the default, indigo, teal, violet, forest, burgundy, ocean or amber), each light and dark; it is where the page starts, and a student may pick
+another, kept in their browser.
+
+**One guiding question at a time** (2026-12-29). Two panes: at the left the question, which holds still,
+with its *I can answer this question*; at the right what teaches it, which scrolls by, each block's sign
+standing on a line, with *Back* and *Next* as arrows at the foot (*Next* takes the colour once the question is marked) and,
+in a section of another colour, *Help us improve this page*: a rating for each block and a comment, said there to be anonymous (no name is asked or sent; a random id per browser is). Beside them the sessions, each opening and closing on its questions,
+numbered stations on a line: a thin rail of numbers, wide with the titles under the pointer or by its
+button. On a small screen, one column: the rail slides over the page, the session's line stands above
+the question, and a bar at the foot keeps *Back* and *Next* always, and the question once it has scrolled away (opened, it shows the whole of it and its tick). The student marks
+*I can answer this question*: its station fills, and the bar at the top counts the unit's questions; a
+finished session says so. The place and the marks are kept in the student's browser only — nothing is
+sent, and a mark is the student's own judgement, not a grade.
+
+**Feedback — the contract.** A rating (`rating`, 1–5) for each block and a comment, together at the end of
+each part, shown only when `course.yaml` `companion.api_url` is set. (The contract keeps `vote`, 1 or
+-1, which the page no longer sends.) Each is one `POST` to
+`<api_url>/v1/feedback`, body JSON sent as `text/plain` (so no preflight), fields `v` (1), `course`
+(its code, else its title), `unit`, `session`, `goal`, `item` (the rated block, e.g. `U02-S01-G1-2` — empty
+for a comment; optional), `kind` (`vote` / `rating` / `comment`), `value`,
+`text`, `client` (a random id kept in the student's browser — not a person) and `at` (ISO time). The
+contract is open: any server that accepts this will do; the plugin carries a ready one (below). The Companion Agent's logs are
+stage 3, their content Q-047.
+
+**The server — `classkit server`** (stage 3). `deploy` puts the plugin's own — `servers/cloudflare/`:
+a Worker and a D1 database: every comment a row of its own, and one like and one rating per browser
+(`client`), Guiding Question and block (`item`), a new one replacing the last (a table made before
+blocks were rated gains `item` at the next deployment) — on the teacher's own free Cloudflare
+account, through Cloudflare's `wrangler` (`npx --yes wrangler@4`, Node.js 22 or newer). The teacher
+creates the account and signs `wrangler` in; the plugin handles no token. It keeps an existing
+database, creates the table if missing, deploys the current Worker, then checks it, and prints what
+`course.yaml` `companion` records: `api_url`, and `server` — the name, the database's id, the account,
+the sites whose pages may send (`allowed_origins`; by default the students' repository's
+`https://<owner>.github.io`; empty: any site — a filter for browsers, not against a forged request).
+The code stays in the plugin; only those settings are the course's. `check URL` tests any server
+against the contract — it sends test likes, course `classkit-check` — so a teacher's own server is
+analysed before it is chosen. **`classkit feedback N`** is the teacher's view: the unit's likes,
+ratings and comments read from the plugin's server with the teacher's own sign-in (`wrangler d1
+execute --remote`), counted per Guiding Question and named by its words. The Worker still answers no
+reading: nothing about the feedback is public.
+
+**Publishing — `classkit publish-companion N`** (stage 3). The exported page goes into the students'
+public repository (`companion.repo`) under `companion/UNN/`, mirrored (a file the export no longer
+has is removed), and GitHub Pages serves it at `https://<owner>.github.io/<name>/companion/UNN/`.
+Through GitHub's `gh`, signed in by the teacher, from a clone in `exports/site/`. **It refuses, in
+code**: a clone that would enter the course's git, a private repository, one the teacher cannot push
+to, a file over GitHub's 100 MB, and a repository that is not there unless `--create` (the teacher's
+word). Never the NotebookLM sources. It turns on Pages when it is off, if the sign-in may.
+
+**The flow** — `/class-kit:build-companion N`: (0) once per course, the students' repository, the
+server — the plugin's own proposed, or the teacher's analysed with `server check` and recommended on —
+and the agent's address; (0a) on the teacher's yes, `server deploy`, its settings recorded;
+(1) the `companion-designer` drafts each part and proposes, per video, one of four ways — the teacher
+records it, one on YouTube (found and opened by the `topic-researcher`), one the teacher has, or one
+made in NotebookLM from a brief; (2) the videos are got, `companion.md` is written and validated;
+(3) the page is exported, the `course-critic` reviews the companion, the teacher goes through it in a
+browser; (4) the teacher approves; (5) on the teacher's word, asked each time, `publish-companion`.
+The standard is the `designing-companion-pages` skill.
+
+**Stages.** 1 — this section. 2 — interactive games, written as code for each one (the teacher's
+choice over templates). 3 — the students' repository: the plugin builds the Companion Agent once per
+course, as the course's public repository, and what the teacher publishes goes into it — the
+companion pages (GitHub Pages from it), the homeworks and, if the teacher wants, the study sessions.
+Only what is exported for students: never an answer or a key (HW-D35), never instructor or private
+material (D-040), a session's locators turned into references a student can read. The repository is
+made by the plugin with the teacher's GitHub sign-in, or by the teacher; push access either way;
+every publication asked first. `site_url` and `agent_repo_url` then name one repository. The agent's
+logs are stage 3 too (Q-047), and the server: the plugin proposes a Cloudflare one (a Worker and a
+D1 database on the teacher's free account, deployed with the teacher's consent, asked first); a
+teacher with another server describes it, and the plugin analyses it against the contract,
+recommends, and works on the teacher's choice. **Built:** the server and the companion pages'
+publication (above). **Not yet:** the Companion Agent in the repository, the homeworks and sessions
+published there, the agent's logs.
 
 ## 9. Known weaknesses and open risks
 

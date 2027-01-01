@@ -1752,3 +1752,211 @@ tested from its top branch, with the local marketplace following the clone's che
   - Not changed: Google Forms shows a student their mark and the right answers on submitting, by
     default; whether the script can change that is not verified — the teacher checks a form's quiz
     settings.
+
+## Session 30 — 2026-12-17
+
+- **The Home Session Companion, stage 1** (D-057), on the branch `companion/stage-1` from `dev` at
+  `4d14dec`. From a design meeting: a unit's student-facing page that teaches each Guiding Question
+  — videos, questions on them, a check of the time, a way to rate it — and, decided in conversation
+  with the developer: a command of its own, offered at the end of `/class-kit:build-unit`; the four
+  ways to get a video; no page that only points to the book; feedback by a fixed contract to a
+  server named later (Cloudflare was chosen for it, not built); the addresses asked once per course;
+  games written as code for each one (stage 2); publishing and the agent's logs later (stage 3,
+  Q-047).
+- **Content.** `companion.md` per unit (`schemas/companion.schema.json`); `course.yaml` `companion`
+  (`site_url`, `agent_repo_url`, `api_url`); `companion/media/` for video files, in the scaffolded
+  `.gitignore` and, for existing courses, the clone's `.git/info/exclude` (the command adds it).
+- **Rules.** `companion_goal_reference` (error), `companion_teaches`, `companion_question_key`,
+  `companion_time`, `companion_goal_missing` (warnings) — consistency rules, silent without a
+  companion, each with a test at its severity; its `see_also` and `rests_on` locators are checked with
+  the sessions', and its book references count as student-facing.
+- **Tooling.** `classkit export-companion N [--notebooklm]` writes `exports/companion/UNN/` — one
+  self-contained `index.html` and its video files — and reports the minutes per session, the pending
+  videos and each video file's real length (read from its `mvhd` box). It refuses instructor-only
+  material, a video outside `companion/media/` and a reference it cannot name. `classkit add-media`
+  copies a video into the course through the write path; `classkit approve companion N` records the
+  teacher's approval.
+- **Agents.** `/class-kit:build-companion`, the `companion-designer` (read-only, returns the file), the
+  `designing-companion-pages` skill — the designer's and the critic's standard — and a companion
+  section in the `course-critic`. YouTube videos come through the existing `topic-researcher`, which
+  opens what it finds.
+- **Checked by hand** in Chrome (headless, through Playwright) on a throwaway course: light and dark at
+  1280 and 390 px wide, a question checked right, the theme switch, the session tabs and *Next*, a
+  link to a session and to a part, the language switch, feedback shown with a server and hidden
+  without; no script error. Found and fixed: the page scrolled down on load (the session's id in the
+  address — now `#session-N`), and a YouTube video opened from a file shows YouTube's error 153 —
+  there it is now a link. Not checked: the feedback reaching a server (none exists), and the command
+  run by a teacher in the desktop app (owed, in the ledger).
+- 807 tests pass; `claude plugin validate plugin` passes.
+- **Later the same day — a course with no Companion Agent yet.** A page could tell students to ask a
+  Companion Agent that did not exist. Now, without `agent_repo_url`, a prompt tells them to paste it
+  into any AI assistant, and `/build-companion` asks the teacher whether to keep prompts on those
+  terms or leave them out — and asks again for the agent's address when the block has none.
+  Resuming later needs no memory: the addresses, `companion.md` and the log are on disk.
+- **Stage 3 restated** (D-057, spec §8.11, the ledger): the plugin builds the Companion Agent once per
+  course, as the students' public repository, and the companion pages, the homeworks and, if the
+  teacher wants, the study sessions are published into it — never an answer, a key, or instructor or
+  private material. Records only; the `companion` block's fields are left as they are until stage 3.
+
+## Session 31 — 2026-12-19
+
+- **A trial server for the companion's feedback**, set up by hand outside the repository: a
+  Cloudflare Worker and a D1 database (one row per like, rating or comment) on a free account. The
+  contract of §8.11 was tested from another site: a like, a rating and a comment stored, a wrong value
+  refused. R2 was not used: enabling it asks for a payment card, and a file of counters loses votes
+  sent at the same time. The Worker's code is kept outside the repository until stage 3.
+- **Stage 3's server** (D-057, spec §8.11, the ledger): the plugin proposes a Cloudflare server and
+  deploys it on the teacher's own account, asking first; a teacher with another server has it
+  analysed against the contract, gets a recommendation, and decides. The contract stays open.
+  Records only.
+- **Stage 3's server and publishing, built** (on the branch `companion/stage-3`, from
+  `companion/stage-1`). The plugin carries the server (`plugin/servers/cloudflare/`: the Worker, now
+  with an `ALLOWED_ORIGINS` filter, and its table). `classkit server deploy` runs `wrangler` through
+  npx on the teacher's account — Node.js 22+ checked, the sign-in checked (the teacher signs in), the
+  account picked, the database kept or created, the table created if missing, the Worker deployed with
+  a `wrangler.toml` made for the run, then checked — and prints the `companion` block to record:
+  `api_url` and `server` (name, database id, account, allowed sites). `classkit server check URL`
+  tests any server against the contract; a teacher's own is analysed with it. `classkit
+  publish-companion N` mirrors `exports/companion/UNN/` (not `notebooklm/`) into the students'
+  repository (`companion.repo`) from a clone in `exports/site/`, pushes, and turns on GitHub Pages;
+  it refuses a clone that would enter the course's git, a private repository, one the sign-in cannot
+  push to, a file over 100 MB, and creating a repository without `--create`. `course.yaml`
+  `companion` gained `repo` and `server`. `/build-companion` gained step 0a (the server) and step 5
+  (publishing), each asked first.
+- **Checked:** 837 tests pass (29 new: the deploy sequence against a fake `wrangler`, the check
+  against a local server keeping or breaking the contract, publishing with real git into a bare
+  repository and a fake `gh`). The Worker ran under `wrangler dev` with the origin filter: the pages'
+  site accepted, another site and a request with no origin refused, a wrong value refused; `classkit
+  server check` passed it and failed it from a refused site. **Not checked:** a real `wrangler
+  deploy` and a real `gh` publication — no Cloudflare or GitHub credentials here; they are the
+  teacher's test (the ledger). A new Cloudflare account's first deployment registers its
+  `workers.dev` subdomain; wrangler does it without asking when not interactive — not seen here.
+- **A teacher's server that keeps files**, not a database: `/build-companion`'s analysis now names
+  what `check` cannot see — one new line or file per entry (a rewritten count loses likes sent
+  together), a lasting disk (Workers, Vercel, Deno Deploy have none), the files outside what its web
+  server serves. Prompt only; no code.
+- **One like and one rating per browser and Guiding Question** on the plugin's server: a new one
+  replaces the last (an UPDATE, then an INSERT where none exists, in one D1 batch — one transaction —
+  found by a new index `feedback_by_browser` on client, goal, kind; `CREATE INDEX IF NOT EXISTS`, so
+  a redeploy adds it to an existing database without touching its rows). Comments stay one row each.
+  Checked under `wrangler dev`: three likes from one browser leave one row, with the last value; two
+  ratings, one; two comments, two; another browser or question, its own row; two likes sent at the
+  same instant, one row. A browser that clears its storage, or another browser, votes again: this
+  stops repeated clicks, not a determined voter (only a sign-in would).
+- **Version 0.5.0**, on `companion/stage-3`: `plugin.json`, the `CHANGELOG.md` entry (the companion,
+  its server and publishing), the status in `README.md`. Raised before the release because an install
+  that follows `dev` gets a new copy only when the version changes; as with 0.4.0, the version reaches
+  teachers on `main` when `dev` is merged into it.
+- **The first desktop test of `/build-companion` (unit 2 of a test course) mixed its questions:**
+  where the unit stands, whether to rework the sessions first, and the three course settings came in
+  one message; "Companion now" was taken as answering all of them (the settings as "later"), the
+  designer was started in the background, and a server question was then handled while it drafted.
+  Step 0 is now 0.1–0.5, one question per message in a fixed order, each waited for; an unanswered
+  question is asked again, never taken as "later"; nothing runs in the background while a question is
+  open; the answers are recorded together at 0.5. The command's opening rule says the same.
+- **Second desktop test, the server.** `classkit server deploy` deployed (Worker
+  `companion-371-1-0341` on the test account), but its check failed: Cloudflare's filter answered 403
+  `error code: 1010` — it refuses Python's default `User-Agent` (`Python-urllib/…`) before the
+  Worker sees the request. Confirmed from the teacher's machine: the same request with a
+  `classkit/<version>` name reached the Worker (which then refused the foreign site it was sent
+  from, as it should). `check` now names itself `classkit/<version> (+repository)`, and says when a
+  refusal is Cloudflare's 1010 rather than the server's. The local tests ran against `wrangler dev`
+  and a Python server, with no Cloudflare edge in front: they could not catch it.
+- **The same test asked for the Companion Agent's repository after the students' repository was
+  created** — two questions for what D-057 makes one repository. 0.4 now asks only whether the page
+  carries prompts until the agent is in the students' repository; `agent_repo_url` stays empty until
+  then.
+- **The teacher's view of the feedback: `classkit feedback N`.** Asked for "an easy way for the teacher
+  to see the ratings". It reads the unit's rows with the teacher's own `wrangler` sign-in (`d1 execute
+  --remote --json`; course and unit filtered, so the check's `classkit-check` rows are left out),
+  counts likes, ratings and comments per Guiding Question, and names each by its words from
+  `companion.md`, session by session. Nothing is published for it: showing totals on the page was
+  discussed and set aside (public totals, ratings biased by those already shown). Rules
+  (`core.md`), the reference skill and `/build-companion` say how to ask for it.
+- **The page's new look in the style of the Unit 1 design** was built and shown, then set aside at the
+  teacher's word ("design later"); it is kept outside this branch, not committed.
+- **Each part opens with its Guiding Question, labelled ("Guiding question N"), and asks only
+  helpful or not, and a comment** — the 1–5 rating is gone from the page, at the teacher's word: one
+  question is answered more often than two, and they measure the same thing. The server and
+  `classkit feedback` still take and count ratings (old pages, and the open contract). D-057 notes it.
+- **The page, after the teacher's look at a session's own version** (a theme it applied by hand over
+  the export, in the test course's `drafts/`): kept from it, the line at the side of each part's
+  blocks; not kept, the bordered cards and the animated game at the top. In the plugin now: the Unit 1
+  design's layout without borders; each block under its kind (*Watch*, *Read*, *Ask an AI*) on a line
+  with a node; **a rating under each block** (the contract's optional `item`; the Worker stores it and
+  dedupes by it; `upgrade.sql` adds the column to an existing table, "duplicate column" expected on
+  later runs) and **a comment per part**, no like; **Go further** — `more`, a text or a prompt — in place
+  of *Read more*'s bare book references (`see_also` no longer shown; `companion_book_reference`
+  warns); **no times shown** (minutes stay in the file for the time check); **four colour themes**
+  (`companion.theme`), each light and dark, contrast-checked (4.5:1 for text). `classkit feedback`
+  shows ratings per block, by the block's kind and title. Checked: the Worker under `wrangler dev` —
+  an old table upgraded, a block's second rating replacing its first, old rows kept; `server check`
+  passes. The student-guide PDFs the teacher mentioned are not the plugin's (made by hand in a
+  session); nothing to change here.
+- **The page, 2026-12-29: progress and a calm theme**, after the teacher found it neither pleasant nor
+  attractive and asked for elements of linear progress, white space, and a font that does not tire.
+  Grounded in what was found on progress indicators (goal gradient; long bars backfire, so per session),
+  segmenting, white space and line length (50–75 characters), emotional design (small, real effects) and
+  fonts (no single best; x-height, no condensed or extreme weights). Built: a station per guiding
+  question on one line, *I can answer this question* at each part's end, a rail of the session's
+  questions in place of the dark aside, per-session bars in the path, a finished-session note; the text
+  column held to ~34em; theme `clay` (warm ivory, terracotta) as the default, contrast-checked. Found and
+  fixed on the way: `[hidden]` was overridden by `display:flex`, so every session showed at once and the
+  ratings showed without a server.
+- **The page, the same day: one question at a time**, from a canvas of themes the teacher made and chose
+  from. Its "Course workspace" layout replaces the hero, the tabs and the long scroll: a sidebar of
+  sessions and questions (the line of stations moved there), one question on a card, notes at the right.
+  Eight themes replace the earlier ones, their light colours from the canvas, their dark ones in the
+  manner of its "Interactive lab"; text contrast 4.5:1 or more in all sixteen. Cost: a session is no
+  longer seen whole; the sidebar stands in for that. Not taken, being new content to write and approve:
+  *key idea*, *common mistake*, highlighted phrases, *predict before you read on*. The lab with its
+  *next step* is a model for the first interactive game.
+  Then, at the teacher's word: the dark themes brought to one recipe — near-black surfaces with a trace
+  of the hue, one vivid accent, the note in the theme's own hue instead of yellow — and the reading
+  column opened up: a lighter, smaller question title set off by a rule, 1.8 line height, clear space
+  between paragraphs, list items and blocks, prompts in the text's font.
+  The sidebar, too large, became a drawer; the session's line of stations stays above the question.
+  The question and its button stay in view at the side once the title has scrolled away.
+  The drawer then became a rail that never leaves: numbers when thin, titles when wide, every session
+  opened and closed on its own; the line above the question is kept for small screens only.
+  The rail widens under the pointer. A quieter look, at the teacher's word: a serif for the titles,
+  hairlines and space in place of boxes, the progress a thin line under the header, warm greys.
+  On a phone the pinned bar lifts to show the whole question, and its button is a tick alone.
+- **The page reviewed as a whole**, not patched: the question took half the first screen and then left;
+  two strong buttons competed; the notes repeated the headings; the comment box stood open; a checked
+  answer had no sign. Now two panes, the question still and the material moving; one strong button at a
+  time; the notes gone; the comment closed until wanted; answers told right or wrong by sign and colour;
+  Source Sans 3 for the text beside Source Serif 4 for the questions. No scrolling box inside the page:
+  a long prompt opens in place (Windows draws thick scrollbars, which a headless browser hides).
+  The question's type made smaller; once it is marked, *Next* is beside the mark, and in the phone's bar.
+  Nothing in the header can widen the page any more (checked from 280 px, all the questions); the hint
+  under the button gone; a marked question shows a tick alone.
+  The comment stands open again at the end of each question, at the teacher's word: closed, it was not seen.
+  Students may change the colour: a circle beside light and dark, opening on the eight.
+  On a large screen *Back* and *Next* are round arrows fixed at the foot of the page, at the right.
+  The ratings left the blocks for one tinted section at the question's end, with the comment.
+  The phone's question bar set apart by the theme's tint and a strong upper edge.
+  On a phone *Back* and *Next* are always in the bar at the foot; the tick shows there only when the question is opened.
+- **A book reference comes with its picture** (2026-12-29, at the teacher's word: no more *Read more*
+  sections that only name pages). `see_also` is shown again, but only an entry with a `picture` (`src` as
+  `media/NAME`, `title`, `alt`): the picture, and the reference under it. A bare one is still not shown and
+  `companion_book_reference` warns. The skill says where a picture may come from: a material that is not
+  private, another source the teacher may publish, or a drawing made for the page. No code checks that a
+  file was not copied from a private book: that is the teacher's and the critic's to see. A picture file
+  sits on white in the dark theme, and does not take the page's colours.
+- **A long formula no longer runs out of its column**: `code` never broke, so a whole formula in it left the
+  page's column on a wide phone. Code over 24 characters may now break at its spaces.
+
+**2026-12-30.** *Tell your teacher* says that ratings and comments are anonymous. It holds: the page sends no
+name, only a random id per browser, and the Worker stores no address.
+
+**2026-12-31.** Three changes to the companion's page. It uses the whole width of a wide window. The section
+for ratings is called *Help us improve this page*, an invitation instead of a report to the teacher. Prompts
+are short where the course has a Companion Agent (the session, the question, what the student wants to do),
+since the agent has its rules and the course's files; and the page says that a student may change a prompt.
+The cost: an agent that cannot open the files, or an assistant without the rules, gets less from a short
+prompt. The question itself is always in it.
+
+**2026-12-31, guiding and practice questions (D-059).** The skill said a guiding question must have a checkable
+answer, which "sort these seven numbers" also has. It now says what separates the two, with a table and a
+test; the designer, the critic and the companion's skill follow it. Not yet tried on a real unit.

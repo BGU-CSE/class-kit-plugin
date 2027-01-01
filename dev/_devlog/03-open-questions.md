@@ -751,3 +751,15 @@ submissions, grades" out of scope. **Not decided:** whether the quiz is graded; 
 weight is said (the syllabus's grading section, which the agents read, or a setting), whether a
 wrong answer costs points (in the responses' Sheet — the forms cannot), and whether the forms ask
 for a verified sign-in.
+
+## Q-047 — What the Companion Agent logs
+**Raised 2026-12-17.** Builds on D-057 (stage 3).
+
+The Companion Agent runs on the student's own computer, in Claude Code, Codex or the like, and can
+send a record of each session to the course's server (`companion.api_url`) — by a hook where the tool
+has one, by an instruction in the agent's repository otherwise. **For a full transcript:** the
+teacher sees what students actually asked and where they got stuck. **For a summary** (the unit, the
+Guiding Question, the questions asked, the time): far less personal data, and it fits where a
+transcript may not. **Not decided:** which; whether sending is opt-in (it should be, and the student
+should see what is sent); what is never sent (file contents, paths on the student's computer); and
+whether the university must agree first.
