@@ -1985,4 +1985,5 @@ the mentor's behaviour, and the reviewer's on a real unit, not tried yet.
 
 **2027-01-01: the students' home page and the README's description (D-061).** `students_home.py` makes the site's home page
 with the companion's style; `course/students/about.md` describes the course for it and for the README. Looked at in a
-browser, wide, narrow and dark; not yet published from a real course.
+browser, wide, narrow and dark; not yet published from a real course. The README's first prompt now sends the
+student's tool to `agents/mentor.md` by name; the companion's prompts are unchanged.

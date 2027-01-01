@@ -108,7 +108,7 @@ def test_the_course_index_has_a_row_for_each_unit(course_dir):
     assert "[Syllabus](syllabus.pdf)" in text and f"[Open]({site}unit1/companion/)" in text
     assert "(unit1/README.md)" in text and "(unit2/README.md)" in text and f"({site}unit2/slides/slides.html)" in text
     assert "[HW01 student.pdf](unit1/homework/HW01/HW01%20student.pdf)" in text
-    assert f"Clone https://github.com/{REPO} into a folder" in text and "The **Big-O AI Mentor** helps" in text
+    assert f"Clone https://github.com/{REPO} into a folder" in text and "read agents/mentor.md in it" in text and "The **Big-O AI Mentor** helps" in text
     listed = show(remote, "materials.md")
     assert "Syllabus: `syllabus.pdf`" in listed and "`unit1/README.md`" in listed
 

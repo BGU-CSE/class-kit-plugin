@@ -275,7 +275,7 @@ You need [Git](https://git-scm.com/downloads) on your computer, and one of these
 1. Open the tool and paste this:
 
    ```text
-   Clone https://github.com/{repo} into a folder on my computer, read AGENTS.md, and follow it as my mentor for this course.
+   Clone https://github.com/{repo} into a folder on my computer, read agents/mentor.md in it, and follow it as my mentor for this course.
    ```
 
 2. The tool may ask for permission to download the files. Check that the address is the one above, and allow it.
@@ -420,7 +420,7 @@ def readme(course: Course, repo: str, paths: set[str], current: str | None) -> s
         if current.startswith(f"# {title} ({code})\n") and code in about(course)[0]:
             current = f"# {title}\n" + current.split("\n", 1)[1]
     own = _outside(current or "")
-    block = readme_block(course, repo, paths, guide="AGENTS.md" not in own, table=not re.search(r"\bunit\d+/", own))
+    block = readme_block(course, repo, paths, guide=not re.search(r"AGENTS\.md|agents/mentor\.md", own), table=not re.search(r"\bunit\d+/", own))
     return _merge(current, f"# {title}", block)
 
 
