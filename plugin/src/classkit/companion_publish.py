@@ -1,8 +1,8 @@
 """Publishing a Home Session Companion (D-057, spec §8.11): `classkit publish-companion N`.
 
 The page `classkit export-companion N` wrote — `exports/companion/UNN/` — goes into the students' public
-GitHub repository (`course.yaml` `companion.repo`, owner/name), in its unit's folder (D-060), and GitHub
-Pages serves it: `https://<owner>.github.io/<name>/unit3/companion/`. With GitHub's own tool, `gh`, signed in
+GitHub repository (`course.yaml` `companion.repo`, owner/name), in its `companion/` folder (D-064), and GitHub
+Pages serves it: `https://<owner>.github.io/<name>/companion/unit3/`. With GitHub's own tool, `gh`, signed in
 as the teacher (`gh auth login`); this module never signs in or handles a token.
 
 * **The repository.** It must exist and be public (GitHub Pages serves a free account's public
@@ -10,7 +10,7 @@ as the teacher (`gh auth login`); this module never signs in or handles a token.
 * **The clone** the plugin publishes from is `exports/site/`, beside the course — kept out of the
   course's git, as the exports are: publishing refuses when it is not.
 * **What goes.** The export's page and video files, mirrored: a file the export no longer has is
-  removed from `unitN/companion/` too — if the plugin put it there. Never the NotebookLM sources (`notebooklm/`): they are the
+  removed from `companion/unitN/` too — if the plugin put it there. Never the NotebookLM sources (`notebooklm/`): they are the
   teacher's working files. Nothing the export refused (D-040) is there to go. A file over GitHub's
   100 MB limit stops it.
 * **The teacher's files are not touched** (D-060): the repository's `AI-mentor/.class-kit.json` records what the plugin
@@ -74,7 +74,12 @@ def derived_site(repo: str) -> str:
 
 
 def companion_folder(unit_number: int) -> str:
-    """Where a unit's companion is in the students' repository: in the unit's own folder (D-060)."""
+    """Where a unit's companion is in the students' repository: with the others, in `companion/` (D-064)."""
+    return f"companion/unit{unit_number}"
+
+
+def companion_folder_before(unit_number: int) -> str:
+    """Its place before D-064: what the plugin wrote there is removed when the page is published."""
     return f"unit{unit_number}/companion"
 
 
@@ -285,7 +290,9 @@ def publish(course: Course, unit_number: int, *, repo: str | None = None, create
         raise PublishError(f"{repo} already has {', '.join(theirs)}, which the plugin did not write, or which was "
                            "edited there since. Nothing was pushed. Ask the teacher: to replace it, use "
                            f"`classkit students list --replace {where}`.")
-    old = [path for path in record if path.startswith(f"{where}/") and path not in wanted]
+    before = companion_folder_before(unit_number)
+    left = [before] if any(path.startswith(f"{before}/") for path in record) else []
+    old = [path for path in record if path.startswith((f"{where}/", f"{before}/")) and path not in wanted]
     for path in old:
         if not foreign(clone, record, path, None):
             (clone / path).unlink(missing_ok=True)
@@ -301,7 +308,7 @@ def publish(course: Course, unit_number: int, *, repo: str | None = None, create
     if moved or record != read_record(clone):
         write_record(clone, record)
 
-    ours = [where, *[name for name in (RECORD, OLD_RECORD) if name in moved or (clone / name).is_file()]]
+    ours = [where, *left, *[name for name in (RECORD, OLD_RECORD) if name in moved or (clone / name).is_file()]]
     _git(runner, clone, "add", "-A", "--", *ours, what="staging the page")
     changes = _git(runner, clone, "status", "--porcelain", "--", *ours, what="reading the changes").stdout
     if changes.strip():

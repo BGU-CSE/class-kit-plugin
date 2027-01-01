@@ -2120,3 +2120,18 @@ what a student opens, and the two files the tools look for. The old places are s
 
 **Cost, accepted.** A course's own `course/mentor/mentor.md`, built before, names `materials.md` without its folder: it is
 corrected by hand, or by `/class-kit:build-mentor`. A companion published without a mentor makes the folder for the record.
+
+---
+
+## D-064 — One folder for the companion pages, one for all that is the mentor's
+**Status:** locked · 2027-01-01 · Replaces D-060's place of the companion, D-062's place of the entry files
+
+The students' repository has at its top only `README.md`, the syllabus and folders: `companion/` with the site's home page
+(`companion/index.html`) and a folder for each unit's page (`companion/unit2/`); `AI-mentor/` with the rules, `AGENTS.md`,
+`CLAUDE.md`, `materials.md` and the plugin's record; and `unit2/`, … for the units' documents. What the plugin wrote at the
+old places is removed by the next push.
+
+**Costs, accepted.** Tools look for `AGENTS.md` and `CLAUDE.md` in the folder a student opens, so **the mentor no longer
+loads by itself**: the README gives a line to paste first in every new chat, and a student who forgets it has an
+ordinary AI, which may solve homework. A unit's page is apart from its documents; the unit's index links it. The
+site's short address shows the README, not the home page. Published addresses change.

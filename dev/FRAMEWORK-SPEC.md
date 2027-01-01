@@ -1961,8 +1961,8 @@ execute --remote`), counted per Guiding Question and named by its words. The Wor
 reading: nothing about the feedback is public.
 
 **Publishing — `classkit publish-companion N`** (stage 3). The exported page goes into the students'
-public repository (`companion.repo`) under `unitN/companion/`, mirrored (a file the export no longer
-has is removed), and GitHub Pages serves it at `https://<owner>.github.io/<name>/unitN/companion/` (D-060).
+public repository (`companion.repo`) under `companion/unitN/`, mirrored (a file the export no longer
+has is removed), and GitHub Pages serves it at `https://<owner>.github.io/<name>/companion/unitN/` (D-064).
 Through GitHub's `gh`, signed in by the teacher, from a clone in `exports/site/`. **It refuses, in
 code**: a clone that would enter the course's git, a private repository, one the teacher cannot push
 to, a file over GitHub's 100 MB, and a repository that is not there unless `--create` (the teacher's
@@ -2000,13 +2000,13 @@ agent's logs.
 | In the repository | From |
 |---|---|
 | `AI-mentor/mentor.md` | `course/mentor/mentor.md`, filled from `templates/mentor/mentor.md`; refused while a `{{` is in it |
-| `AGENTS.md`; `CLAUDE.md` (`@AGENTS.md`) | made by code from `templates/mentor/entry.md`, with the mentor's name and the course's title |
+| `AI-mentor/AGENTS.md`; `AI-mentor/CLAUDE.md` (`@AGENTS.md`) | made by code from `templates/mentor/entry.md`, with the mentor's name and the course's title |
 | `syllabus.pdf` | `exports/students/syllabus.*` |
-| `unitN/companion/` | `exports/companion/UNN/`, mirrored |
+| `companion/unitN/` | `exports/companion/UNN/`, mirrored |
 | `unitN/homework/HWNN/…`, `unitN/<anything else>` | the same path under `exports/students/` |
 | `README.md`, `unitN/README.md` | indexes, generated between `<!-- class-kit:start -->` and `<!-- class-kit:end -->`; the rest is the teacher's, and what it already does (names `AGENTS.md`, links the units) is not done again. A unit's has its files, a teacher's own included, and its Guiding Questions with their IDs |
-| `index.html` | the site's home page (D-061), generated whole by `students_home.py` with the companion's style and theme; one without the plugin's `generator` mark is the teacher's, until `--replace index.html` |
-| the description in `README.md` and `index.html` | `course/students/about.md`, from `templates/students/about.md`: before `<!-- units -->`, and after it; missing or unfilled, what `course.yaml` knows |
+| `companion/index.html` | the site's home page (D-061, D-064), generated whole by `students_home.py` with the companion's style and theme; one without the plugin's `generator` mark is the teacher's, until `--replace companion/index.html` |
+| the description in `README.md` and the home page | `course/students/about.md`, from `templates/students/about.md`: before `<!-- units -->`, and after it; missing or unfilled, what `course.yaml` knows |
 | `AI-mentor/materials.md` | generated whole: what is published, for the mentor |
 | `AI-mentor/.class-kit.json` | the paths the plugin wrote, each with its digest |
 

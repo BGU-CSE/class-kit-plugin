@@ -23,7 +23,8 @@ One entry per release: what changed for a teacher, and what they must do, if any
   up the course's goals and units in the published files. They go into your students' public GitHub repository,
   created if you have none. `/class-kit:update-mentor` finds what is new for students, lists it, and pushes it only
   once you approve.
-- **The students' repository is arranged by unit:** `unit2/companion/`, `unit2/home-sessions/`, `unit2/slides/`,
+- **The students' repository is arranged by unit,** with the companion pages in `companion/` and all that is the
+  mentor's in `AI-mentor/`: `unit2/home-sessions/`, `unit2/slides/`,
   `unit2/homework/HW01/`, with an index for the course and one for each unit. Put a document in its place under
   `exports/students/`: nothing else in `exports/` is ever looked at. A file you put in the repository yourself is
   not touched, and a conflict is shown first. `classkit students preview` shows the whole of it on your computer.

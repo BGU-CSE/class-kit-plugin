@@ -1993,3 +1993,6 @@ repository that has them. A first try of the mentor, by a fresh Claude given the
 before explaining, kept back a question left for class, and recovered from a wrong ID. Loading by itself in a new
 chat, Codex and Antigravity: not tried. Later the same day `materials.md` and `.class-kit.json` moved into it
 too (D-063).
+
+**2027-01-01, two folders (D-064).** The companion pages and the home page are in `companion/`, everything of the mentor's in
+`AI-mentor/`. The mentor therefore starts from a line the student pastes in each new chat, which the README gives.

@@ -28,6 +28,7 @@ What you say must be rigorous and correct. This comes before being quick, friend
 ## The course's files
 
 This course lives in its repository: https://github.com/{{students_repo}}
+Paths here start at the repository's main folder, the one above `AI-mentor/`.
 
 - `AI-mentor/materials.md` lists everything that is published. What is not in it is not published yet: say that,
   and do not guess what will be in it.

@@ -400,7 +400,7 @@ def build_parser() -> argparse.ArgumentParser:
     students_push.add_argument("--create", action="store_true",
                                help="create the repository, public, when it is not there — only if the teacher agrees")
     for command in (students_list, students_push):
-        command.add_argument("--only", nargs="+", metavar="ID", help="only these of the list, e.g. mentor unit2/companion")
+        command.add_argument("--only", nargs="+", metavar="ID", help="only these of the list, e.g. mentor companion/unit2")
         command.add_argument("--replace", nargs="+", metavar="ID",
                              help="replace the repository's own files that are in the way of these — only on the "
                                   "teacher's word")

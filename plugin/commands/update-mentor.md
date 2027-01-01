@@ -79,12 +79,12 @@ classkit students push --plan <the number of the approved list>
 ```
 
 It refuses when anything changed since the list: list again, and ask again. Never go round it with `git`,
-and do not open files in `exports/site/`: its `CLAUDE.md` is the mentor's, for students' sessions, not yours.
+and do not open files in `exports/site/`: the rules in its `AI-mentor/` are the mentor's, for students' sessions, not yours.
 Not signed in to GitHub, or no repository: `/class-kit:build-mentor`, step 3.
 
 It writes, by itself:
-- **`index.html`** — the site's home page, in the companion's colours: the course, its units, the links. One that was
-  made by hand is left until the teacher says `--replace index.html`.
+- **`companion/index.html`** — the site's home page, in the companion's colours: the course, its units, the links. One that was
+  made by hand is left until the teacher says `--replace companion/index.html`.
 - **`README.md`** — what the course is, the site's address, a table of the units with their links, and how to start the mentor. Only the part between the
   two `class-kit` marks is written: the teacher's own words around it stay, and what they already do — a list of the
   units, a guide to the mentor — is not done twice.

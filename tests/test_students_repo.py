@@ -63,8 +63,8 @@ def show(remote: Path, path: str) -> str:
     return git("-C", str(remote), "show", f"main:{path}")
 
 
-MENTOR_FILES = {"AGENTS.md", "CLAUDE.md", "AI-mentor/mentor.md"}
-OURS = {"AI-mentor/.class-kit.json", "README.md", "index.html", "AI-mentor/materials.md"}
+MENTOR_FILES = {"AI-mentor/AGENTS.md", "AI-mentor/CLAUDE.md", "AI-mentor/mentor.md"}
+OURS = {"AI-mentor/.class-kit.json", "README.md", "companion/index.html", "AI-mentor/materials.md"}
 
 
 def files_of(remote: Path) -> set[str]:
@@ -76,12 +76,12 @@ def test_the_list_pushes_nothing_and_the_push_puts_everything_in_its_unit(course
     fake = GitHub(remote)
     plan = listing(root, fake)
     assert {(i.id, i.state) for i in plan.items} == {
-        ("mentor", "new"), ("unit1/companion", "new"), ("unit1/homework/HW01", "new"), ("syllabus.pdf", "new"),
+        ("mentor", "new"), ("companion/unit1", "new"), ("unit1/homework/HW01", "new"), ("syllabus.pdf", "new"),
         ("unit1/home-sessions/home-session-1.pdf", "new")}
     assert fake.empty()
     push(root, fake)
     assert files_of(remote) == MENTOR_FILES | OURS | {
-        "syllabus.pdf", "unit1/README.md", "unit1/companion/index.html", "unit1/companion/media/race.mp4",
+        "syllabus.pdf", "unit1/README.md", "companion/unit1/index.html", "companion/unit1/media/race.mp4",
         "unit1/homework/HW01/HW01 student.pdf", "unit1/home-sessions/home-session-1.pdf"}
     again = listing(root, fake)
     assert not again.pending and not again.generated and "Nothing new to push" in students_repo.dump(again)
@@ -90,13 +90,13 @@ def test_the_list_pushes_nothing_and_the_push_puts_everything_in_its_unit(course
 def test_a_tool_starts_at_agents_md_which_leads_to_the_mentors_rules(course_dir):
     root, remote = course_dir
     push(root, GitHub(remote))
-    assert show(remote, "CLAUDE.md") == "@AGENTS.md\n" and show(remote, "AI-mentor/mentor.md") == RULES
-    entry = show(remote, "AGENTS.md")
+    assert show(remote, "AI-mentor/CLAUDE.md") == "@AGENTS.md\n" and show(remote, "AI-mentor/mentor.md") == RULES
+    entry = show(remote, "AI-mentor/AGENTS.md")
     assert entry.startswith("# Big-O AI Mentor") and "Data Structures" in entry and "{{" not in entry
-    assert "@./AI-mentor/mentor.md" in entry.split("\n") and "Be correct first" in entry
+    assert "@./mentor.md" in entry.split("\n") and "Be correct first" in entry
     (root / "mentor" / "mentor.md").write_text("# Ada\n\nRules.\n", encoding="utf-8")
     push(root, GitHub(remote))
-    assert show(remote, "AGENTS.md").startswith("# Ada") and "Big-O" not in show(remote, "AGENTS.md")
+    assert show(remote, "AI-mentor/AGENTS.md").startswith("# Ada") and "Big-O" not in show(remote, "AI-mentor/AGENTS.md")
 
 
 def test_the_course_index_has_a_row_for_each_unit(course_dir):
@@ -106,7 +106,7 @@ def test_the_course_index_has_a_row_for_each_unit(course_dir):
     push(root, GitHub(remote))
     text = show(remote, "README.md")
     site = "https://bgu-cse.github.io/Data-structures-27-students-/"
-    assert "[Syllabus](syllabus.pdf)" in text and f"[Open]({site}unit1/companion/)" in text
+    assert "[Syllabus](syllabus.pdf)" in text and f"[Open]({site}companion/unit1/)" in text
     assert "(unit1/README.md)" in text and "(unit2/README.md)" in text and f"({site}unit2/slides/slides.html)" in text
     assert "[HW01 student.pdf](unit1/homework/HW01/HW01%20student.pdf)" in text
     assert f"Clone https://github.com/{REPO} into a folder" in text and "read AI-mentor/mentor.md in it" in text and "The **Big-O AI Mentor** helps" in text
@@ -137,7 +137,7 @@ def test_a_unit_with_only_slides_does_not_show_its_questions_yet(course_dir):
 
 def test_what_the_teachers_readme_already_does_is_not_done_twice(course_dir):
     root, _ = course_dir
-    paths = {"AGENTS.md", "unit1/home-sessions/home-session-1.pdf"}
+    paths = {"AI-mentor/mentor.md", "unit1/home-sessions/home-session-1.pdf"}
     block = f"{students_repo.START}\nold\n{students_repo.END}"
     current = f"# Course\n\n## My guide\n\nClone it and read AGENTS.md.\n\n{block}\n"
     text = students_repo.readme(course(root), REPO, paths, current)
@@ -157,7 +157,7 @@ def test_only_what_changed_is_pushed_and_the_teachers_words_in_an_index_stay(cou
     (root.parent / "exports/students/unit1/home-sessions/home-session-2.pdf").write_bytes(b"%PDF \x00 two")
     plan = listing(root, fake)
     assert [i.id for i in plan.pending] == ["unit1/home-sessions/home-session-2.pdf"]
-    assert set(plan.generated) == {"README.md", "index.html", "AI-mentor/materials.md", "unit1/README.md"}
+    assert set(plan.generated) == {"README.md", "companion/index.html", "AI-mentor/materials.md", "unit1/README.md"}
     push(root, fake)
     text = show(remote, "README.md")
     assert text.startswith("# Welcome!") and "Office hours." in text and "Home session 2" in text
@@ -216,6 +216,9 @@ def test_the_preview_is_the_repository_without_github(course_dir):
     assert seen == files_of(remote)
     assert all((out / name).read_text(encoding="utf-8") == show(remote, name) for name in seen if name.endswith(".md"))
     students_repo.preview(course(root), out)            # again: its own folder may be replaced
+    (out / "AI-mentor/.class-kit.json").rename(out / ".class-kit.json")      # one made before D-063
+    students_repo.preview(course(root), out)
+    assert not (out / ".class-kit.json").exists()
     other = root.parent / "mine"
     other.mkdir()
     (other / "a.txt").write_text("a", encoding="utf-8")
@@ -277,8 +280,8 @@ def test_the_list_says_what_a_companion_would_lose(course_dir):
     push(root, fake)
     (root.parent / "exports/companion/U01/media/race.mp4").unlink()
     plan = listing(root, fake)
-    assert [i for i in plan.pending if i.id == "unit1/companion"][0].removes == ["unit1/companion/media/race.mp4"]
-    assert "removes unit1/companion/media/race.mp4" in students_repo.dump(plan)
+    assert [i for i in plan.pending if i.id == "companion/unit1"][0].removes == ["companion/unit1/media/race.mp4"]
+    assert "removes companion/unit1/media/race.mp4" in students_repo.dump(plan)
 
 
 def test_a_missing_repository_is_created_only_when_asked(course_dir):
@@ -289,7 +292,7 @@ def test_a_missing_repository_is_created_only_when_asked(course_dir):
     with pytest.raises(PublishError, match="--create"):
         students_repo.push(course(root), plan.number, runner=fake)
     _, done = students_repo.push(course(root), plan.number, create=True, runner=fake)
-    assert done.created_repo and "AGENTS.md" in published(remote)
+    assert done.created_repo and "AI-mentor/AGENTS.md" in published(remote)
 
 
 def test_an_unfilled_template_and_an_old_mentor_are_refused(course_dir):
@@ -348,12 +351,12 @@ def test_the_readme_and_the_home_page_say_what_the_course_is(course_dir):
     root, remote = course_dir
     describe(root)
     push(root, GitHub(remote))
-    readme, home = show(remote, "README.md"), show(remote, "index.html")
+    readme, home = show(remote, "README.md"), show(remote, "companion/index.html")
     order = ["Spring 2027", "Learn to sort.", "## Syllabus", "## Units", "## Start here", "## How each week works", "## Textbook"]
     assert [readme.index(x) for x in order] == sorted(readme.index(x) for x in order)
-    assert "**The course's website:** https://bgu-cse.github.io/Data-structures-27-students-/" in readme
+    assert "**The course's website:** https://bgu-cse.github.io/Data-structures-27-students-/companion/" in readme
     assert "Learn to sort." in home and "<h2>How each week works</h2>" in home and "<em>book</em>" in home
-    assert "unit1/companion/" in home and 'href="syllabus.pdf"' in home and "Start the Big-O AI Mentor" in home
+    assert "companion/unit1/" in home and 'href="../syllabus.pdf"' in home and "Start the Big-O AI Mentor" in home
 
 
 def test_the_home_page_has_the_companions_theme(course_dir):
@@ -362,7 +365,7 @@ def test_the_home_page_has_the_companions_theme(course_dir):
     text = config.read_text(encoding="utf-8")
     config.write_text(text.replace("companion:\n", "companion:\n  theme: teal\n", 1), encoding="utf-8")
     push(root, GitHub(remote))
-    home = show(remote, "index.html")
+    home = show(remote, "companion/index.html")
     assert 'data-palette="teal"' in home
     # A student's own colour goes with them from one page to the other.
     script = (FRAMEWORK_ROOT / "src/classkit/companion_export.py").read_text(encoding="utf-8")
@@ -384,12 +387,12 @@ def test_a_home_page_made_by_hand_is_replaced_only_on_the_teachers_word(course_d
     root, remote = course_dir
     fake = GitHub(remote)
     push(root, fake, only=["mentor"])
-    by_hand(root, {"index.html": "<h1>mine</h1>"})
-    assert any("index.html is there" in n for n in listing(root, fake).notes)
+    by_hand(root, {"companion/index.html": "<h1>mine</h1>"})
+    assert any("companion/index.html is there" in n for n in listing(root, fake).notes)
     push(root, fake)
-    assert show(remote, "index.html") == "<h1>mine</h1>"
-    push(root, fake, replace=["index.html"])
-    assert "Data Structures" in show(remote, "index.html") and not listing(root, fake).generated
+    assert show(remote, "companion/index.html") == "<h1>mine</h1>"
+    push(root, fake, replace=["companion/index.html"])
+    assert "Data Structures" in show(remote, "companion/index.html") and not listing(root, fake).generated
 
 
 def test_the_readme_of_an_earlier_version_does_not_say_it_twice(course_dir):
@@ -435,3 +438,43 @@ def test_the_list_and_the_record_move_from_their_old_places(course_dir, theirs):
     assert ("materials.md" in files_of(remote)) == theirs and ".class-kit.json" not in files_of(remote)
     assert {"AI-mentor/.class-kit.json", "AI-mentor/materials.md"} <= files_of(remote)
     assert show(remote, "AI-mentor/.class-kit.json") == record and not listing(root, fake).moved
+
+
+def test_the_places_before_the_two_folders_are_emptied(course_dir):
+    """D-064: what the plugin wrote at the top and in the unit's folder goes; what the teacher added there stays."""
+    root, remote = course_dir
+    fake = GitHub(remote)
+    push(root, fake)
+    clone = root.parent / "exports" / "site"
+    record = json.loads(show(remote, "AI-mentor/.class-kit.json"))["files"]
+    for old, new in (("AGENTS.md", "AI-mentor/AGENTS.md"), ("CLAUDE.md", "AI-mentor/CLAUDE.md"),
+                     ("unit1/companion/index.html", "companion/unit1/index.html"),
+                     ("unit1/companion/media/race.mp4", "companion/unit1/media/race.mp4"), ("index.html", "companion/index.html")):
+        (clone / old).parent.mkdir(parents=True, exist_ok=True)
+        (clone / new).rename(clone / old)
+        if new in record:
+            record[old] = record.pop(new)
+    by_hand(root, {"AI-mentor/.class-kit.json": students_repo.record_text(record).decode(), "unit1/companion/mine.html": "theirs"})
+    plan = listing(root, fake)
+    assert not any(i.state == "conflict" for i in plan.items) and plan.moved == ["index.html"]
+    push(root, fake)
+    files = files_of(remote)
+    assert {f for f in files if "/" not in f} == {"README.md", "syllabus.pdf"}
+    assert "unit1/companion/mine.html" in files and "unit1/companion/index.html" not in files
+    assert MENTOR_FILES | {"companion/index.html", "companion/unit1/index.html", "companion/unit1/media/race.mp4"} <= files
+    again = listing(root, fake)
+    assert not again.pending and not again.generated and not again.moved
+
+
+def test_the_readme_gives_the_line_that_starts_the_mentor_in_every_chat(course_dir):
+    root, remote = course_dir
+    push(root, GitHub(remote))
+    text = show(remote, "README.md")
+    assert "Read AI-mentor/mentor.md and follow it as my mentor for this course." in text and "load by themselves" not in text
+
+
+def test_the_home_pages_links_lead_to_files_that_are_there(course_dir):
+    root, remote = course_dir
+    push(root, GitHub(remote))
+    links = re.findall(r'href="(\.\./[^"]+)"', show(remote, "companion/index.html"))
+    assert links and all(link[3:].replace("%20", " ") in files_of(remote) for link in links)

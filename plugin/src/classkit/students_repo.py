@@ -3,14 +3,14 @@
 One public GitHub repository per course (`course.yaml` `companion.repo`) holds what students use, by unit:
 
     README.md              for students: what the course is, and its index; the part between the marks is generated
-    index.html             the same as a web page, in the companion's theme: the site's home page; generated
+    companion/index.html   the same as a web page, in the companion's theme: the site's home page; generated
+    companion/unit2/       unit 2's Home Session Companion, from exports/companion/U02/
     AGENTS.md              where an AI tool starts: the rules it must not miss, and where the rest are; generated
     CLAUDE.md              one line, @AGENTS.md
     AI-mentor/mentor.md    the AI Mentor's rules, from course/mentor/mentor.md
     AI-mentor/materials.md everything published, for the mentor to read; generated
     syllabus.pdf           from exports/students/
     unit2/README.md        the unit's index: its files, and its guiding questions with their IDs; generated
-    unit2/companion/       the Home Session Companion, from exports/companion/U02/
     unit2/home-sessions/, unit2/slides/, unit2/homework/HW01/, …      from exports/students/unit2/
 
 * **`exports/students/` is the door.** A document goes out only because the teacher's go-ahead put it
@@ -35,7 +35,7 @@ from pathlib import Path
 
 from .companion_export import source_state
 from .companion_publish import (LARGE_FILE, MAX_FILE, OLD_RECORD, RECORD, NoRepository, Publication, PublishError, _git,
-                                companion_folder, derived_site, digest, export_files, foreign, open_clone,
+                                companion_folder, companion_folder_before, derived_site, digest, export_files, foreign, open_clone,
                                 read_record, record_text, students_repo, turn_on_pages, write_record)
 from .companion_server import Runner, run
 from .model import Course
@@ -52,6 +52,8 @@ PREVIEW = Path("exports") / "students-preview"
 START, END = "<!-- class-kit:start -->", "<!-- class-kit:end -->"
 BY_CLASS_KIT = "Class Kit writes this file at each update."
 COMPANION_DIR = re.compile(r"^U(\d+)$")
+#: A unit's page; the second form is its place before D-064.
+COMPANION_PAGE = re.compile(r"^(?:companion/unit([1-9]\d*)|unit([1-9]\d*)/companion)/index\.html$")
 UNIT_DIR = re.compile(r"^unit([1-9]\d*)$")
 HOMEWORK_DIR = re.compile(r"^HW\d+$")
 #: A word in a file's name that says it is not for students.
@@ -59,8 +61,10 @@ TEACHERS = {"answer", "answers", "solution", "solutions", "rubric", "rubrics", "
             "instructor", "instructors", "key", "quiz", "quizzes", "exam", "exams", "plan"}
 RULES = "AI-mentor/mentor.md"                  # the mentor's rules, in the students' repository
 MATERIALS = "AI-mentor/materials.md"           # everything published, for the mentor
-#: What an earlier version put there for the mentor: removed, where it is still the plugin's own (D-062).
-MENTOR_BEFORE = ["agents/mentor.md", ".gemini/settings.json"]
+#: What an earlier version put there for the mentor: removed, where it is still the plugin's own (D-062, D-064).
+MENTOR_BEFORE = ["agents/mentor.md", ".gemini/settings.json", "AGENTS.md", "CLAUDE.md"]
+HOME = "companion/index.html"                  # the site's home page
+OLD_HOME = "index.html"                        # its place before D-064
 #: What a unit's folder can hold, in the order a student reads it: kind → its heading, its column.
 KINDS = {"companion": "Home Session Companion", "sessions": "Home sessions", "slides": "Slides",
          "class": "Bring to class", "homework": "Homework", "other": "Other files"}
@@ -77,7 +81,7 @@ class Item:
     title: str
     files: dict[str, bytes]
     mirrors: str = ""                       # the folder of the repository it fills, if any
-    before: list[str] = field(default_factory=list)         # its files of an earlier version, to remove
+    before: list[str] = field(default_factory=list)         # its files (folders end in /) of an earlier version, to remove
     state: str = ""                         # new | changed | same | conflict
     removes: list[str] = field(default_factory=list)
     conflicts: list[str] = field(default_factory=list)      # the repository's files it would replace, not the plugin's
@@ -141,8 +145,8 @@ def collect(course: Course) -> tuple[list[Item], list[str], list[str]]:
             refused.append(f"course/{MENTOR.as_posix()}: a {{{{placeholder}}}} is still in it")
         else:
             items.append(Item("mentor", "the AI Mentor", {
-                RULES: data, "AGENTS.md": entry(course, data.decode("utf-8")),
-                "CLAUDE.md": b"@AGENTS.md\n"}, before=MENTOR_BEFORE))
+                RULES: data, "AI-mentor/AGENTS.md": entry(course, data.decode("utf-8")),
+                "AI-mentor/CLAUDE.md": b"@AGENTS.md\n"}, before=MENTOR_BEFORE))
     elif (course.root / OLD_MENTOR).is_file():
         refused.append(f"course/{OLD_MENTOR.as_posix()}: the mentor of an earlier version — /class-kit:build-mentor "
                        f"builds the new one, course/{MENTOR.as_posix()}")
@@ -162,7 +166,7 @@ def collect(course: Course) -> tuple[list[Item], list[str], list[str]]:
             where = companion_folder(number)
             items.append(Item(where, f"unit {number}'s Home Session Companion", {
                 f"{where}/{f.relative_to(folder).as_posix()}": f.read_bytes() for f in export_files(folder)},
-                mirrors=where))
+                mirrors=where, before=[companion_folder_before(number) + "/"]))
             state = source_state(course, number, folder / "index.html")
             if state:
                 notes.append(f"{where}: {state}")
@@ -220,13 +224,17 @@ def published(paths: set[str]) -> tuple[dict[int, dict[str, list[str]]], str]:
     syllabus = ""
     for path in sorted(paths, key=_natural):
         folder, _, rest = path.partition("/")
+        paged = COMPANION_PAGE.match(path)
+        if paged:
+            units.setdefault(int(paged.group(1) or paged.group(2)), {})["companion"] = [path]
+            continue
         match = UNIT_DIR.match(folder)
         if not rest and Path(folder).stem.lower() == "syllabus":
             syllabus = syllabus or path
         if not match or not rest or rest == "README.md" or Path(rest).suffix.lower() not in DOCUMENTS:
             continue
         kind = _kind(rest)
-        if kind == "companion" and rest != "companion/index.html":
+        if kind == "companion":
             continue
         units.setdefault(int(match.group(1)), {}).setdefault(kind, []).append(path)
     return dict(sorted(units.items())), syllabus
@@ -244,7 +252,7 @@ def _titles(course: Course) -> dict[int, str]:
 
 def _label(path: str) -> str:
     """A file as a student reads it: `home-session-1.pdf` → "Home session 1"."""
-    if path.endswith("/companion/index.html"):
+    if COMPANION_PAGE.match(path):
         return "Home Session Companion"
     words = re.sub(r"[-_]+", " ", Path(path).stem).strip()
     if _kind(path.partition("/")[2]) == "homework":
@@ -284,14 +292,23 @@ You need [Git](https://git-scm.com/downloads) on your computer, and one of these
    ```
 
 2. The tool may ask for permission to download the files. Check that the address is the one above, and allow it.
-3. Open the new folder, `{repo.split("/")[1]}`, as your project in the tool, and start a new chat there. From now on, \
-the mentor's rules load by themselves.
+3. Open the new folder, `{repo.split("/")[1]}`, as your project in the tool.
+
+### In every new chat
+
+**Paste this line first.** Without it, the tool is an ordinary AI, not the course's mentor:
+
+```text
+Read {RULES} and follow it as my mentor for this course.
+```
+
+Then ask your question, or paste a prompt from the home study page.
 
 ### Every week
 
 - **Keep one folder for the whole semester**, and open every chat from it. Then all your chats for the course stay together.
 - **Get the newest files first.** Write: *"Pull the latest version of the course repository."*
-- **Start a new chat for each unit**, or for each study session. Very long chats get slower, and the mentor can lose \
+- **Start a new chat for each unit**, or for each study session, with the line above. Very long chats get slower, and the mentor can lose \
 earlier details.
 - **Say where you are.** A new chat may not know what you said in an old one: name the unit, the session, and what you \
 did not understand.
@@ -328,15 +345,16 @@ def home(course: Course, repo: str, paths: set[str]) -> str:
     summaries = {int(u["number"]): str(u.get("summary") or "") for u in
                  ((course.syllabus.data.get("unit_map") or []) if course.syllabus else [])
                  if isinstance(u, dict) and str(u.get("number") or "").isdigit()}
+    up = lambda address: address if address.startswith("https://") else "../" + address  # noqa: E731
     rule = (course.root / MENTOR).read_text(encoding="utf-8") if (course.root / MENTOR).is_file() else ""
     return home_page(
         title=str(course.config.get("title") or "The course").strip(), language=str(course.config.get("language") or "en"),
         theme=str(course.companion_settings.get("theme") or ""), intro=before, after=after,
-        syllabus=_address(syllabus, "") if syllabus else "", repository=f"https://github.com/{repo}",
-        mentor=f"Start the {mentor_name(rule)}" if rule and "AGENTS.md" in paths else "",
+        syllabus="../" + _address(syllabus, "") if syllabus else "", repository=f"https://github.com/{repo}",
+        mentor=f"Start the {mentor_name(rule)}" if rule and RULES in paths else "",
         units=[UnitLinks(number, titles.get(number, ""), summaries.get(number, ""),
                          _address(have["companion"][0], site) if have.get("companion") else "",
-                         [(_label(p), _address(p, site)) for kind in KINDS if kind != "companion" for p in have.get(kind, [])])
+                         [(_label(p), up(_address(p, site))) for kind in KINDS if kind != "companion" for p in have.get(kind, [])])
                for number, have in units.items()])
 
 
@@ -374,8 +392,8 @@ def readme_block(course: Course, repo: str, paths: set[str], guide: bool = True,
     before, after = about(course) if table else ("", "")
     if before:
         lines += [before, ""]
-    if "index.html" in paths:
-        lines += [f"**The course's website:** {site}", ""]
+    if HOME in paths:
+        lines += [f"**The course's website:** {_address(HOME, site)}", ""]
     if table and syllabus:
         lines += ["## Syllabus", "", f"- [Syllabus]({_address(syllabus, site)})", ""]
     if table and units:
@@ -390,7 +408,7 @@ def readme_block(course: Course, repo: str, paths: set[str], guide: bool = True,
     if not table and units:
         lines += ["Everything that is published, with the guiding questions of each unit: "
                   f"[materials.md]({MATERIALS}).", ""]
-    if guide and "AGENTS.md" in paths:
+    if guide and RULES in paths:
         lines += mentor_guide(course, repo)
     if after:
         lines += [after, ""]
@@ -445,7 +463,7 @@ def materials(course: Course, repo: str, paths: set[str]) -> str:
              "Everything published for students; each path starts at the repository's main folder. The AI Mentor reads this list to find the files: what is not "
              f"here is not published. {BY_CLASS_KIT}", "",
              f"Repository: https://github.com/{repo}", "",
-             *([f"Website: {site}", ""] if "index.html" in paths else []),
+             *([f"Website: {_address(HOME, site)}", ""] if HOME in paths else []),
              f"Syllabus: {where(syllabus) if syllabus else 'not published yet'}", ""]
     if not units:
         lines += ["No unit is published yet.", ""]
@@ -467,7 +485,7 @@ def _plan(course: Course, repo: str, clone: Path | None, there: set[str], only: 
           replace: list[str] | None = None) -> Plan:
     items, refused, notes = collect(course)
     asked = set(only or []) | set(replace or [])
-    unknown = sorted(asked - {item.id for item in items} - {"index.html"})
+    unknown = sorted(asked - {item.id for item in items} - {HOME})
     if unknown:
         raise PublishError(f"not in the list: {', '.join(unknown)}. The list has: "
                            f"{', '.join(item.id for item in items) or 'nothing'}.")
@@ -491,7 +509,8 @@ def _plan(course: Course, repo: str, clone: Path | None, there: set[str], only: 
             continue
         if item.mirrors or item.before:
             item.removes = sorted(p for p in record if p in there
-                                  and (p in item.before or item.mirrors and p.startswith(item.mirrors + "/"))
+                                  and (p.startswith(tuple(b for b in item.before if b.endswith("/"))) or p in item.before
+                                       or item.mirrors and p.startswith(item.mirrors + "/"))
                                   and p not in item.files and not foreign(clone, record, p, None))
         changed = item.removes or old != set(item.files) or not all(
             _same(data, (clone / path).read_bytes()) for path, data in item.files.items())
@@ -502,14 +521,14 @@ def _plan(course: Course, repo: str, clone: Path | None, there: set[str], only: 
     def now(name: str) -> str | None:
         return (clone / name).read_text(encoding="utf-8") if clone and name in there else None
 
-    homes = now("index.html")
-    if homes is not None and MARK not in homes and "index.html" not in (replace or []):
-        plan.notes.append("index.html is there and is not the plugin's: it is left as it is; to have the site's home page "
-                          "in the companion's theme, on the teacher's word: --replace index.html")
+    homes = now(HOME)
+    if homes is not None and MARK not in homes and HOME not in (replace or []):
+        plan.notes.append(f"{HOME} is there and is not the plugin's: it is left as it is; to have the site's home page "
+                          f"in the companion's theme, on the teacher's word: --replace {HOME}")
         indexes = {}
     else:
-        after.add("index.html")
-        indexes = {"index.html": home(course, repo, after)}
+        after.add(HOME)
+        indexes = {HOME: home(course, repo, after)}
     indexes |= {"README.md": readme(course, repo, after, now("README.md")), MATERIALS: materials(course, repo, after)}
     for number, have in published(after)[0].items():
         name = f"unit{number}/README.md"
@@ -521,15 +540,16 @@ def _plan(course: Course, repo: str, clone: Path | None, there: set[str], only: 
                               "reads it instead of the plugin's list")
         elif current is None or not _same(text.encode(), current.encode()):
             plan.generated[name] = text.encode()
-            if name not in (MATERIALS, "index.html") and current is not None and START not in current:
+            if name not in (MATERIALS, HOME) and current is not None and START not in current:
                 plan.notes.append(f"{name} is the teacher's: a marked part is added at its end, and the rest stays")
     before = now("materials.md")
-    plan.moved = (["materials.md"] if before and BY_CLASS_KIT in before else []) + [OLD_RECORD] * (OLD_RECORD in there)
+    first = now(OLD_HOME)
+    plan.moved = ([OLD_HOME] if first and MARK in first else []) + (["materials.md"] if before and BY_CLASS_KIT in before else []) + [OLD_RECORD] * (OLD_RECORD in there)
     if not published(after)[1]:
         plan.notes.append("no syllabus is published: the mentor cannot look up the course's goals and rules — put "
                           "syllabus.pdf in exports/students/")
     plan.old_layout = sorted({"/".join(p.split("/")[:2]) for p in there
-                              if p.split("/")[0] in ("companion", "sessions", "homework") and "/" in p}) if not only else []
+                              if re.match(r"(companion/U\d+|sessions|homework)/", p)}) if not only else []
     number = hashlib.sha256(repo.encode())
     for path, data in sorted([(p, d) for i in plan.pending for p, d in i.files.items()] + list(plan.generated.items())):
         number.update(path.encode() + b"\0" + hashlib.sha256(data).digest())
@@ -593,7 +613,7 @@ def push(course: Course, number: str, *, repo: str | None = None, only: list[str
 def preview(course: Course, out: Path, *, repo: str | None = None) -> Plan:
     """The repository as a first push would make it, in a folder on this computer: no GitHub, nothing public."""
     if out.exists() and any(out.iterdir()):
-        if not (out / RECORD).is_file():
+        if not any((out / name).is_file() for name in (RECORD, OLD_RECORD)):
             raise PublishError(f"{out} is there and is not a preview: name another folder with --out.")
         shutil.rmtree(out)
     plan = _plan(course, students_repo(course, repo), None, set(), None)
@@ -626,7 +646,7 @@ def dump(plan: Plan) -> str:
     if plan.generated:
         out += ["", f"Brought up to date by itself: {', '.join(plan.generated)}"]
     if plan.moved:
-        out += ["", f"Moved into AI-mentor/: {', '.join(plan.moved)}"]
+        out += ["", f"Moved from the top into AI-mentor/ or companion/: {', '.join(plan.moved)}"]
     same = [item.id for item in plan.items if item.state == "same"]
     if same:
         out += ["", f"Already there, unchanged: {', '.join(same)}"]

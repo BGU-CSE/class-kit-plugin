@@ -1,4 +1,4 @@
-"""The students' site's home page — `index.html` of their repository (D-061, spec §8.12).
+"""The students' site's home page — `companion/index.html` of their repository (D-061, D-064, spec §8.12).
 
 It is made with the companion's own colours, letters and header, so that a student who goes from it to a unit's page
 stays in one place: the course's theme (`companion.theme`), and the colour and the light or dark the student chose,

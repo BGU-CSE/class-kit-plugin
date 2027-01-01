@@ -255,7 +255,7 @@ It records `approved: {date, hash}` in `companion.md` and logs it.
 
 Publishing is public, and git keeps every version. **Ask each time**, saying what goes — the page and
 its video files, with their total size — where (`companion.repo`, and the page's address
-`https://<owner>.github.io/<name>/unit3/companion/`), and that a published file stays in the
+`https://<owner>.github.io/<name>/companion/unit3/`), and that a published file stays in the
 repository's history after it is removed. An unapproved companion is published only on the teacher's
 explicit word (say it is unapproved).
 
