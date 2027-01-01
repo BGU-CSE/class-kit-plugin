@@ -89,8 +89,8 @@ It writes, by itself:
   two `class-kit` marks is written: the teacher's own words around it stay, and what they already do — a list of the
   units, a guide to the mentor — is not done twice.
 - **`unit2/README.md`** — the unit's files, and its guiding questions with their IDs, which the mentor looks up.
-- **`materials.md`** — everything that is published, for the mentor.
-- **`.class-kit.json`** — which files the plugin wrote, so that it changes no other.
+- **`AI-mentor/materials.md`** — everything that is published, for the mentor.
+- **`AI-mentor/.class-kit.json`** — which files the plugin wrote, so that it changes no other.
 
 ## Step 5 — After.
 

@@ -64,7 +64,7 @@ def show(remote: Path, path: str) -> str:
 
 
 MENTOR_FILES = {"AGENTS.md", "CLAUDE.md", "AI-mentor/mentor.md"}
-OURS = {".class-kit.json", "README.md", "index.html", "materials.md"}
+OURS = {"AI-mentor/.class-kit.json", "README.md", "index.html", "AI-mentor/materials.md"}
 
 
 def files_of(remote: Path) -> set[str]:
@@ -110,7 +110,7 @@ def test_the_course_index_has_a_row_for_each_unit(course_dir):
     assert "(unit1/README.md)" in text and "(unit2/README.md)" in text and f"({site}unit2/slides/slides.html)" in text
     assert "[HW01 student.pdf](unit1/homework/HW01/HW01%20student.pdf)" in text
     assert f"Clone https://github.com/{REPO} into a folder" in text and "read AI-mentor/mentor.md in it" in text and "The **Big-O AI Mentor** helps" in text
-    listed = show(remote, "materials.md")
+    listed = show(remote, "AI-mentor/materials.md")
     assert "Syllabus: `syllabus.pdf`" in listed and "`unit1/README.md`" in listed
 
 
@@ -144,7 +144,7 @@ def test_what_the_teachers_readme_already_does_is_not_done_twice(course_dir):
     assert "## My guide" in text and "Start here" not in text and "## Units" in text
     assert students_repo.readme(course(root), REPO, paths, text) == text
     text = students_repo.readme(course(root), REPO, paths, "# Course\n\n- [One](unit1/slides.html)\n")
-    assert "Start here" in text and "## Units" not in text and "(materials.md)" in text
+    assert "Start here" in text and "## Units" not in text and "(AI-mentor/materials.md)" in text
     assert students_repo.readme(course(root), REPO, paths, text) == text
 
 
@@ -157,7 +157,7 @@ def test_only_what_changed_is_pushed_and_the_teachers_words_in_an_index_stay(cou
     (root.parent / "exports/students/unit1/home-sessions/home-session-2.pdf").write_bytes(b"%PDF \x00 two")
     plan = listing(root, fake)
     assert [i.id for i in plan.pending] == ["unit1/home-sessions/home-session-2.pdf"]
-    assert set(plan.generated) == {"README.md", "index.html", "materials.md", "unit1/README.md"}
+    assert set(plan.generated) == {"README.md", "index.html", "AI-mentor/materials.md", "unit1/README.md"}
     push(root, fake)
     text = show(remote, "README.md")
     assert text.startswith("# Welcome!") and "Office hours." in text and "Home session 2" in text
@@ -176,7 +176,7 @@ def test_a_file_the_teacher_put_there_is_a_conflict_until_they_say_so(course_dir
     push(root, fake)
     assert show(remote, where) == "the teacher's own" and show(remote, "unit1/slides.html") == "theirs"
     # What the teacher put there is in the indexes too.
-    assert "unit1/slides.html" in show(remote, "README.md") and "unit3/notes.pdf" in show(remote, "materials.md")
+    assert "unit1/slides.html" in show(remote, "README.md") and "unit3/notes.pdf" in show(remote, "AI-mentor/materials.md")
     push(root, fake, replace=[where])
     assert "guide" in show(remote, where) and show(remote, "unit1/slides.html") == "theirs"
 
@@ -202,7 +202,7 @@ def test_the_layout_before_units_is_named_and_left(course_dir):
     assert plan.old_layout == ["companion/U01", "sessions/U01-guide.pdf"] and "before units" in students_repo.dump(plan)
     push(root, fake)
     assert {"companion/U01/index.html", "sessions/U01-guide.pdf"} <= files_of(remote)
-    assert "sessions/U01" not in show(remote, "materials.md")
+    assert "sessions/U01" not in show(remote, "AI-mentor/materials.md")
 
 
 def test_the_preview_is_the_repository_without_github(course_dir):
@@ -407,12 +407,31 @@ def test_the_mentors_files_of_an_earlier_version_are_removed_if_they_are_the_plu
     fake = GitHub(remote)
     push(root, fake)
     old = {"agents/mentor.md": RULES, ".gemini/settings.json": "{}\n"}
-    record = json.loads(show(remote, ".class-kit.json"))["files"]
+    record = json.loads(show(remote, "AI-mentor/.class-kit.json"))["files"]
     record |= {path: students_repo.digest(text.encode()) for path, text in old.items()}
-    by_hand(root, {**old, "agents/notes.md": "the teacher's", ".class-kit.json": students_repo.record_text(record).decode()})
+    by_hand(root, {**old, "agents/notes.md": "the teacher's", "AI-mentor/.class-kit.json": students_repo.record_text(record).decode()})
     plan = listing(root, fake)
     item = next(i for i in plan.items if i.id == "mentor")
     assert item.state == "changed" and item.removes == sorted(old) and "removes agents/mentor.md" in students_repo.dump(plan)
     push(root, fake)
     assert not set(old) & files_of(remote) and {"agents/notes.md", "AI-mentor/mentor.md"} <= files_of(remote)
     assert not listing(root, fake).pending
+
+
+@pytest.mark.parametrize("theirs", [False, True])
+def test_the_list_and_the_record_move_from_their_old_places(course_dir, theirs):
+    root, remote = course_dir
+    fake = GitHub(remote)
+    push(root, fake)
+    clone = root.parent / "exports" / "site"
+    record, listed = show(remote, "AI-mentor/.class-kit.json"), show(remote, "AI-mentor/materials.md")
+    for name in ("AI-mentor/.class-kit.json", "AI-mentor/materials.md"):
+        (clone / name).unlink()
+    by_hand(root, {".class-kit.json": record, "materials.md": "my own list" if theirs else listed})
+    plan = listing(root, fake)
+    assert not any(i.state == "conflict" for i in plan.items)          # the old record is still read
+    assert plan.moved == ([] if theirs else ["materials.md"]) + [".class-kit.json"]
+    push(root, fake)
+    assert ("materials.md" in files_of(remote)) == theirs and ".class-kit.json" not in files_of(remote)
+    assert {"AI-mentor/.class-kit.json", "AI-mentor/materials.md"} <= files_of(remote)
+    assert show(remote, "AI-mentor/.class-kit.json") == record and not listing(root, fake).moved

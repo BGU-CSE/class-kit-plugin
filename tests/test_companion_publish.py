@@ -124,7 +124,7 @@ def test_a_first_publication_pushes_the_page_and_turns_on_pages(setup):
     root, remote = setup
     fake = GitHub(remote)
     done = publish(root, fake)
-    assert published(remote) == [".class-kit.json", "unit1/companion/index.html", "unit1/companion/media/race.mp4"]
+    assert published(remote) == ["AI-mentor/.class-kit.json", "unit1/companion/index.html", "unit1/companion/media/race.mp4"]
     assert done.committed and done.pages_turned_on and not done.created_repo
     assert done.site_url == SITE and done.page_url == SITE + "unit1/companion/"
     assert (root.parent / "exports" / "site" / ".git").is_dir()
@@ -141,7 +141,7 @@ def test_publishing_again_mirrors_the_export(setup):
     assert any("nothing to push" in step for step in again.steps)
     (root.parent / "exports" / "companion" / "U01" / "media" / "race.mp4").unlink()
     third = publish(root, fake)
-    assert third.committed and published(remote) == [".class-kit.json", "unit1/companion/index.html"]
+    assert third.committed and published(remote) == ["AI-mentor/.class-kit.json", "unit1/companion/index.html"]
 
 
 def test_a_missing_repository_is_created_only_when_asked(setup):
@@ -235,3 +235,16 @@ def test_a_page_the_plugin_did_not_write_is_not_replaced(setup):
         publish(root, fake)
     assert git("-C", str(remote), "show", "main:unit1/companion/index.html") == "edited on GitHub"
     assert "unit1/slides.html" in published(remote)
+
+
+def test_the_record_at_its_old_place_is_read_and_moved(setup):
+    root, remote = setup
+    fake = GitHub(remote)
+    publish(root, fake)
+    clone = root.parent / "exports" / "site"
+    (clone / "AI-mentor/.class-kit.json").rename(clone / ".class-kit.json")
+    git("-C", str(clone), "add", "-A")
+    git("-C", str(clone), "commit", "-qm", "the old place")
+    git("-C", str(clone), "push", "-q", "origin", "HEAD:main")
+    publish(root, fake)
+    assert "AI-mentor/.class-kit.json" in published(remote) and ".class-kit.json" not in published(remote)

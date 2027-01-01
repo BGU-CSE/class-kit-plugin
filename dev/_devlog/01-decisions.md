@@ -2109,3 +2109,14 @@ student opens, and without them the mentor would be there only in a chat that st
 
 **Cost, accepted.** Gemini CLI no longer loads the mentor by itself: its student asks it to read the file. A link to
 the old address stops working.
+
+---
+
+## D-063 — The mentor's list and the plugin's record are in `AI-mentor/` too
+**Status:** locked · 2027-01-01 · Refines D-060, D-062
+
+`materials.md` and `.class-kit.json` are in `AI-mentor/`: no student needs them, and the top of the repository holds only
+what a student opens, and the two files the tools look for. The old places are still read, and the next push moves them.
+
+**Cost, accepted.** A course's own `course/mentor/mentor.md`, built before, names `materials.md` without its folder: it is
+corrected by hand, or by `/class-kit:build-mentor`. A companion published without a mentor makes the folder for the record.

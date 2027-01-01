@@ -13,7 +13,7 @@ as the teacher (`gh auth login`); this module never signs in or handles a token.
   removed from `unitN/companion/` too — if the plugin put it there. Never the NotebookLM sources (`notebooklm/`): they are the
   teacher's working files. Nothing the export refused (D-040) is there to go. A file over GitHub's
   100 MB limit stops it.
-* **The teacher's files are not touched** (D-060): the repository's `.class-kit.json` records what the plugin
+* **The teacher's files are not touched** (D-060): the repository's `AI-mentor/.class-kit.json` records what the plugin
   wrote. A file it did not write, or one edited on GitHub since, stops the publication.
 * **GitHub Pages** is turned on from the default branch's root when it is not on yet (the repository's
   admin may; otherwise the teacher is told where to do it).
@@ -39,7 +39,8 @@ REPO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+$")
 #: The clone the pages are published from, beside course/ (like exports/companion/).
 SITE_DIR = Path("exports") / "site"
 #: What the plugin wrote into the students' repository, by path, each with its content's digest (D-060).
-RECORD = ".class-kit.json"
+RECORD = "AI-mentor/.class-kit.json"
+OLD_RECORD = ".class-kit.json"                 # its place before D-063: still read, and moved at the next push
 DESCRIPTION = "Home Session Companion pages for the course's students"
 
 
@@ -86,7 +87,8 @@ def digest(data: bytes) -> str:
 
 def read_record(clone: Path | None) -> dict[str, str]:
     try:
-        files = json.loads((clone / RECORD).read_text(encoding="utf-8"))["files"] if clone else {}
+        at = RECORD if clone and (clone / RECORD).is_file() else OLD_RECORD
+        files = json.loads((clone / at).read_text(encoding="utf-8"))["files"] if clone else {}
     except (OSError, ValueError, KeyError, TypeError):
         return {}
     return {str(k): str(v) for k, v in files.items()} if isinstance(files, dict) else {}
@@ -95,6 +97,12 @@ def read_record(clone: Path | None) -> dict[str, str]:
 def record_text(files: dict[str, str]) -> bytes:
     note = "Written by Class Kit: the files it put here. It changes no other file. Do not edit."
     return (json.dumps({"note": note, "files": dict(sorted(files.items()))}, indent=1, ensure_ascii=False) + "\n").encode()
+
+
+def write_record(clone: Path, files: dict[str, str]) -> None:
+    (clone / RECORD).parent.mkdir(exist_ok=True)
+    (clone / RECORD).write_bytes(record_text(files))
+    (clone / OLD_RECORD).unlink(missing_ok=True)
 
 
 def foreign(clone: Path, record: dict[str, str], path: str, data: bytes | None) -> bool:
@@ -289,14 +297,16 @@ def publish(course: Course, unit_number: int, *, repo: str | None = None, create
             destination.write_bytes(data)
         record[path] = digest(data)
         publication.files.append(path)
-    if record != read_record(clone):
-        (clone / RECORD).write_bytes(record_text(record))
+    moved = [OLD_RECORD] if (clone / OLD_RECORD).is_file() else []
+    if moved or record != read_record(clone):
+        write_record(clone, record)
 
-    _git(runner, clone, "add", "-A", "--", where, RECORD, what="staging the page")
-    changes = _git(runner, clone, "status", "--porcelain", "--", where, RECORD, what="reading the changes").stdout
+    ours = [where, *[name for name in (RECORD, OLD_RECORD) if name in moved or (clone / name).is_file()]]
+    _git(runner, clone, "add", "-A", "--", *ours, what="staging the page")
+    changes = _git(runner, clone, "status", "--porcelain", "--", *ours, what="reading the changes").stdout
     if changes.strip():
         _git(runner, clone, "commit", "-q", "-m", f"Publish the Home Session Companion of unit {unit_number}",
-             "--", where, RECORD, what="committing the page")
+             "--", *ours, what="committing the page")
         _git(runner, clone, "push", "origin", f"HEAD:{branch}", what=f"pushing to {repo}")
         publication.committed = True
         publication.steps.append(f"pushed {len(files)} file(s) to {repo}, branch {branch}")

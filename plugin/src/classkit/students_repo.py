@@ -7,7 +7,7 @@ One public GitHub repository per course (`course.yaml` `companion.repo`) holds w
     AGENTS.md              where an AI tool starts: the rules it must not miss, and where the rest are; generated
     CLAUDE.md              one line, @AGENTS.md
     AI-mentor/mentor.md    the AI Mentor's rules, from course/mentor/mentor.md
-    materials.md           everything published, for the mentor to read; generated
+    AI-mentor/materials.md everything published, for the mentor to read; generated
     syllabus.pdf           from exports/students/
     unit2/README.md        the unit's index: its files, and its guiding questions with their IDs; generated
     unit2/companion/       the Home Session Companion, from exports/companion/U02/
@@ -19,7 +19,7 @@ One public GitHub repository per course (`course.yaml` `companion.repo`) holds w
 * **`list` changes nothing** outside `exports/site/`: it compares with the repository, says what is new
   or changed, and gives the plan a number. **`push` takes that number** and refuses when anything has
   changed since: what is pushed is what the teacher was shown.
-* **The teacher's own files are not touched.** `.class-kit.json` records what the plugin wrote. A file it did
+* **The teacher's own files are not touched.** `AI-mentor/.class-kit.json` records what the plugin wrote. A file it did
   not write, or one edited on GitHub since, is a conflict: left as it is, and named, until the teacher says
   `--replace`. In an index, only the part between the two marks is written.
 * **`preview`** writes the same files into a folder on this computer, with no GitHub.
@@ -34,9 +34,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .companion_export import source_state
-from .companion_publish import (LARGE_FILE, MAX_FILE, RECORD, NoRepository, Publication, PublishError, _git,
+from .companion_publish import (LARGE_FILE, MAX_FILE, OLD_RECORD, RECORD, NoRepository, Publication, PublishError, _git,
                                 companion_folder, derived_site, digest, export_files, foreign, open_clone,
-                                read_record, record_text, students_repo, turn_on_pages)
+                                read_record, record_text, students_repo, turn_on_pages, write_record)
 from .companion_server import Runner, run
 from .model import Course
 from .students_home import MARK, UnitLinks, home_page
@@ -58,6 +58,7 @@ HOMEWORK_DIR = re.compile(r"^HW\d+$")
 TEACHERS = {"answer", "answers", "solution", "solutions", "rubric", "rubrics", "teacher", "teachers",
             "instructor", "instructors", "key", "quiz", "quizzes", "exam", "exams", "plan"}
 RULES = "AI-mentor/mentor.md"                  # the mentor's rules, in the students' repository
+MATERIALS = "AI-mentor/materials.md"           # everything published, for the mentor
 #: What an earlier version put there for the mentor: removed, where it is still the plugin's own (D-062).
 MENTOR_BEFORE = ["agents/mentor.md", ".gemini/settings.json"]
 #: What a unit's folder can hold, in the order a student reads it: kind → its heading, its column.
@@ -91,6 +92,7 @@ class Plan:
     old_layout: list[str] = field(default_factory=list)
     refused: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    moved: list[str] = field(default_factory=list)      # the plugin's own, at their place of an earlier version: removed
     missing_repo: bool = False
 
     @property
@@ -387,7 +389,7 @@ def readme_block(course: Course, repo: str, paths: set[str], guide: bool = True,
         lines.append("")
     if not table and units:
         lines += ["Everything that is published, with the guiding questions of each unit: "
-                  "[materials.md](materials.md).", ""]
+                  f"[materials.md]({MATERIALS}).", ""]
     if guide and "AGENTS.md" in paths:
         lines += mentor_guide(course, repo)
     if after:
@@ -440,7 +442,7 @@ def materials(course: Course, repo: str, paths: set[str]) -> str:
     site, titles = derived_site(repo), _titles(course)
     where = lambda p: f"`{p}` — {site}{p.removesuffix('index.html').replace(' ', '%20')}"  # noqa: E731
     lines = ["# Course materials", "",
-             "Everything published for students. The AI Mentor reads this list to find the files: what is not "
+             "Everything published for students; each path starts at the repository's main folder. The AI Mentor reads this list to find the files: what is not "
              f"here is not published. {BY_CLASS_KIT}", "",
              f"Repository: https://github.com/{repo}", "",
              *([f"Website: {site}", ""] if "index.html" in paths else []),
@@ -508,19 +510,21 @@ def _plan(course: Course, repo: str, clone: Path | None, there: set[str], only: 
     else:
         after.add("index.html")
         indexes = {"index.html": home(course, repo, after)}
-    indexes |= {"README.md": readme(course, repo, after, now("README.md")), "materials.md": materials(course, repo, after)}
+    indexes |= {"README.md": readme(course, repo, after, now("README.md")), MATERIALS: materials(course, repo, after)}
     for number, have in published(after)[0].items():
         name = f"unit{number}/README.md"
         indexes[name] = unit_readme(course, repo, number, have, now(name))
     for name, text in indexes.items():
         current = now(name)
-        if name == "materials.md" and current is not None and BY_CLASS_KIT not in current:
-            plan.notes.append("materials.md is there and is not the plugin's: it is left as it is, and the mentor "
+        if name == MATERIALS and current is not None and BY_CLASS_KIT not in current:
+            plan.notes.append(f"{MATERIALS} is there and is not the plugin's: it is left as it is, and the mentor "
                               "reads it instead of the plugin's list")
         elif current is None or not _same(text.encode(), current.encode()):
             plan.generated[name] = text.encode()
-            if name not in ("materials.md", "index.html") and current is not None and START not in current:
+            if name not in (MATERIALS, "index.html") and current is not None and START not in current:
                 plan.notes.append(f"{name} is the teacher's: a marked part is added at its end, and the rest stays")
+    before = now("materials.md")
+    plan.moved = (["materials.md"] if before and BY_CLASS_KIT in before else []) + [OLD_RECORD] * (OLD_RECORD in there)
     if not published(after)[1]:
         plan.notes.append("no syllabus is published: the mentor cannot look up the course's goals and rules — put "
                           "syllabus.pdf in exports/students/")
@@ -529,7 +533,7 @@ def _plan(course: Course, repo: str, clone: Path | None, there: set[str], only: 
     number = hashlib.sha256(repo.encode())
     for path, data in sorted([(p, d) for i in plan.pending for p, d in i.files.items()] + list(plan.generated.items())):
         number.update(path.encode() + b"\0" + hashlib.sha256(data).digest())
-    for path in sorted(p for i in plan.pending for p in i.removes):
+    for path in sorted([p for i in plan.pending for p in i.removes] + plan.moved):
         number.update(b"-" + path.encode() + b"\0")
     plan.number = number.hexdigest()[:10]
     return plan
@@ -559,7 +563,7 @@ def push(course: Course, number: str, *, repo: str | None = None, only: list[str
     clone, branch = open_clone(course, publication, create=create, runner=runner, clone_dir=clone_dir)
     plan = _plan(course, name, clone, _tracked(runner, clone), only, replace)
     writes = {path: data for item in plan.pending for path, data in item.files.items()} | plan.generated
-    removes = [path for item in plan.pending for path in item.removes]
+    removes = [path for item in plan.pending for path in item.removes] + plan.moved
     if not writes and not removes:
         publication.steps.append(f"{name} already holds all of it: nothing to push")
     else:
@@ -574,7 +578,7 @@ def push(course: Course, number: str, *, repo: str | None = None, only: list[str
         # An index is shared with the teacher, by its marks: it is not recorded as the plugin's own.
         record |= {path: digest(data) for item in plan.items if item.state != "conflict"
                    for path, data in item.files.items()}
-        (clone / RECORD).write_bytes(record_text(record))
+        write_record(clone, record)
         paths = sorted([*writes, *removes])
         _git(runner, clone, "add", "-A", "--", *paths, RECORD, what="staging the files")
         what = ", ".join(item.id for item in plan.pending) or "the indexes"
@@ -621,6 +625,8 @@ def dump(plan: Plan) -> str:
         out += [f"  {item.id}: {', '.join(item.conflicts)}" for item in conflicts]
     if plan.generated:
         out += ["", f"Brought up to date by itself: {', '.join(plan.generated)}"]
+    if plan.moved:
+        out += ["", f"Moved into AI-mentor/: {', '.join(plan.moved)}"]
     same = [item.id for item in plan.items if item.state == "same"]
     if same:
         out += ["", f"Already there, unchanged: {', '.join(same)}"]
@@ -631,7 +637,7 @@ def dump(plan: Plan) -> str:
         out += ["", "Refused:", *[f"  {line}" for line in plan.refused]]
     if plan.notes:
         out += ["", "Notes:", *[f"  {line}" for line in plan.notes]]
-    if plan.pending or plan.generated:
+    if plan.pending or plan.generated or plan.moved:
         out += ["", f"Plan {plan.number}. After the teacher's yes: classkit students push --plan {plan.number}"]
     else:
         out += ["", "Nothing new to push."]
