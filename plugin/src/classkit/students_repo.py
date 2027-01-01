@@ -283,32 +283,28 @@ It can be wrong, so check what it tells you.
 
 ### The first time
 
-You need [Git](https://git-scm.com/downloads) on your computer, and one of these tools: Claude Code, Codex or Antigravity.
+You need one of these tools: Claude Code, Codex or Antigravity. If the tool downloads the files, it also needs \
+[Git](https://git-scm.com/downloads) on your computer.
 
 1. Open the tool and paste this:
 
    ```text
-   Clone https://github.com/{repo} into a folder on my computer, read {RULES} in it, and follow it as my mentor for this course.
+   Use https://github.com/{repo} , read {RULES} in it, and follow it as my mentor for this course.
    ```
 
-2. The tool may ask for permission to download the files. Check that the address is the one above, and allow it.
-3. Open the new folder, `{repo.split("/")[1]}`, as your project in the tool.
+2. The tool may ask for permission to open or download the files. Check that the address is the one above, and allow it.
+3. If it made a folder, `{repo.split("/")[1]}`, open that folder as your project in the tool from now on.
 
 ### In every new chat
 
-**Paste this line first.** Without it, the tool is an ordinary AI, not the course's mentor:
-
-```text
-Read {RULES} and follow it as my mentor for this course.
-```
-
-Then ask your question, or paste a prompt from the home study page.
+**Paste the same prompt first.** Without it, the tool is an ordinary AI, not the course's mentor. Then ask your \
+question, or paste a prompt from the home study page.
 
 ### Every week
 
 - **Keep one folder for the whole semester**, and open every chat from it. Then all your chats for the course stay together.
-- **Get the newest files first.** Write: *"Pull the latest version of the course repository."*
-- **Start a new chat for each unit**, or for each study session, with the line above. Very long chats get slower, and the mentor can lose \
+- **Get the newest files first,** if you have a copy on your computer. Write: *"Pull the latest version of the course repository."*
+- **Start a new chat for each unit**, or for each study session, with the prompt above. Very long chats get slower, and the mentor can lose \
 earlier details.
 - **Say where you are.** A new chat may not know what you said in an old one: name the unit, the session, and what you \
 did not understand.

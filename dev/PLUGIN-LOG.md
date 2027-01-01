@@ -1995,4 +1995,6 @@ chat, Codex and Antigravity: not tried. Later the same day `materials.md` and `.
 too (D-063).
 
 **2027-01-01, two folders (D-064).** The companion pages and the home page are in `companion/`, everything of the mentor's in
-`AI-mentor/`. The mentor therefore starts from a line the student pastes in each new chat, which the README gives.
+`AI-mentor/`. The mentor therefore starts from a line the student pastes in each new chat, which the README gives. One prompt does both, the first chat and
+every new one: "Use <the repository's address> , read AI-mentor/mentor.md in it, and follow it as my mentor for this
+course." It no longer asks for a download, so a tool may read the files online. Not tried yet.

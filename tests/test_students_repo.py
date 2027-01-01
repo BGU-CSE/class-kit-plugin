@@ -109,7 +109,7 @@ def test_the_course_index_has_a_row_for_each_unit(course_dir):
     assert "[Syllabus](syllabus.pdf)" in text and f"[Open]({site}companion/unit1/)" in text
     assert "(unit1/README.md)" in text and "(unit2/README.md)" in text and f"({site}unit2/slides/slides.html)" in text
     assert "[HW01 student.pdf](unit1/homework/HW01/HW01%20student.pdf)" in text
-    assert f"Clone https://github.com/{REPO} into a folder" in text and "read AI-mentor/mentor.md in it" in text and "The **Big-O AI Mentor** helps" in text
+    assert f"Use https://github.com/{REPO} , read AI-mentor/mentor.md in it, and follow it as my mentor" in text and "The **Big-O AI Mentor** helps" in text
     listed = show(remote, "AI-mentor/materials.md")
     assert "Syllabus: `syllabus.pdf`" in listed and "`unit1/README.md`" in listed
 
@@ -466,11 +466,11 @@ def test_the_places_before_the_two_folders_are_emptied(course_dir):
     assert not again.pending and not again.generated and not again.moved
 
 
-def test_the_readme_gives_the_line_that_starts_the_mentor_in_every_chat(course_dir):
+def test_the_readme_says_to_start_every_chat_with_the_prompt(course_dir):
     root, remote = course_dir
     push(root, GitHub(remote))
     text = show(remote, "README.md")
-    assert "Read AI-mentor/mentor.md and follow it as my mentor for this course." in text and "load by themselves" not in text
+    assert "**Paste the same prompt first.**" in text and "load by themselves" not in text
 
 
 def test_the_home_pages_links_lead_to_files_that_are_there(course_dir):
