@@ -3,6 +3,7 @@ only what the teacher was shown, and never what is the teacher's."""
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -62,7 +63,7 @@ def show(remote: Path, path: str) -> str:
     return git("-C", str(remote), "show", f"main:{path}")
 
 
-MENTOR_FILES = {".gemini/settings.json", "AGENTS.md", "CLAUDE.md", "agents/mentor.md"}
+MENTOR_FILES = {"AGENTS.md", "CLAUDE.md", "AI-mentor/mentor.md"}
 OURS = {".class-kit.json", "README.md", "index.html", "materials.md"}
 
 
@@ -89,10 +90,10 @@ def test_the_list_pushes_nothing_and_the_push_puts_everything_in_its_unit(course
 def test_a_tool_starts_at_agents_md_which_leads_to_the_mentors_rules(course_dir):
     root, remote = course_dir
     push(root, GitHub(remote))
-    assert show(remote, "CLAUDE.md") == "@AGENTS.md\n" and show(remote, "agents/mentor.md") == RULES
+    assert show(remote, "CLAUDE.md") == "@AGENTS.md\n" and show(remote, "AI-mentor/mentor.md") == RULES
     entry = show(remote, "AGENTS.md")
     assert entry.startswith("# Big-O AI Mentor") and "Data Structures" in entry and "{{" not in entry
-    assert "@./agents/mentor.md" in entry.split("\n") and "Be correct first" in entry
+    assert "@./AI-mentor/mentor.md" in entry.split("\n") and "Be correct first" in entry
     (root / "mentor" / "mentor.md").write_text("# Ada\n\nRules.\n", encoding="utf-8")
     push(root, GitHub(remote))
     assert show(remote, "AGENTS.md").startswith("# Ada") and "Big-O" not in show(remote, "AGENTS.md")
@@ -108,7 +109,7 @@ def test_the_course_index_has_a_row_for_each_unit(course_dir):
     assert "[Syllabus](syllabus.pdf)" in text and f"[Open]({site}unit1/companion/)" in text
     assert "(unit1/README.md)" in text and "(unit2/README.md)" in text and f"({site}unit2/slides/slides.html)" in text
     assert "[HW01 student.pdf](unit1/homework/HW01/HW01%20student.pdf)" in text
-    assert f"Clone https://github.com/{REPO} into a folder" in text and "read agents/mentor.md in it" in text and "The **Big-O AI Mentor** helps" in text
+    assert f"Clone https://github.com/{REPO} into a folder" in text and "read AI-mentor/mentor.md in it" in text and "The **Big-O AI Mentor** helps" in text
     listed = show(remote, "materials.md")
     assert "Syllabus: `syllabus.pdf`" in listed and "`unit1/README.md`" in listed
 
@@ -184,12 +185,12 @@ def test_a_file_edited_on_github_is_not_overwritten(course_dir):
     root, remote = course_dir
     fake = GitHub(remote)
     push(root, fake)
-    by_hand(root, {"agents/mentor.md": "# Big-O AI Mentor\n\nEdited there.\n"})
+    by_hand(root, {"AI-mentor/mentor.md": "# Big-O AI Mentor\n\nEdited there.\n"})
     (root / "mentor" / "mentor.md").write_text(RULES + "More.\n", encoding="utf-8")
     plan = listing(root, fake)
-    assert next(i for i in plan.items if i.id == "mentor").conflicts == ["agents/mentor.md"]
+    assert next(i for i in plan.items if i.id == "mentor").conflicts == ["AI-mentor/mentor.md"]
     push(root, fake)
-    assert "Edited there." in show(remote, "agents/mentor.md")
+    assert "Edited there." in show(remote, "AI-mentor/mentor.md")
 
 
 def test_the_layout_before_units_is_named_and_left(course_dir):
@@ -399,3 +400,19 @@ def test_the_readme_of_an_earlier_version_does_not_say_it_twice(course_dir):
     old = f"# {c.config['title']} ({c.config['code']})\n\n{students_repo.DEFAULT_LINE}\n\n{block}\n"
     text = students_repo.readme(c, REPO, {"unit1/slides.pdf"}, old)
     assert text.count(c.config["code"]) == 1 and students_repo.DEFAULT_LINE not in text
+
+
+def test_the_mentors_files_of_an_earlier_version_are_removed_if_they_are_the_plugins(course_dir):
+    root, remote = course_dir
+    fake = GitHub(remote)
+    push(root, fake)
+    old = {"agents/mentor.md": RULES, ".gemini/settings.json": "{}\n"}
+    record = json.loads(show(remote, ".class-kit.json"))["files"]
+    record |= {path: students_repo.digest(text.encode()) for path, text in old.items()}
+    by_hand(root, {**old, "agents/notes.md": "the teacher's", ".class-kit.json": students_repo.record_text(record).decode()})
+    plan = listing(root, fake)
+    item = next(i for i in plan.items if i.id == "mentor")
+    assert item.state == "changed" and item.removes == sorted(old) and "removes agents/mentor.md" in students_repo.dump(plan)
+    push(root, fake)
+    assert not set(old) & files_of(remote) and {"agents/notes.md", "AI-mentor/mentor.md"} <= files_of(remote)
+    assert not listing(root, fake).pending

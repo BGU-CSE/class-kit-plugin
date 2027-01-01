@@ -5,8 +5,8 @@ One public GitHub repository per course (`course.yaml` `companion.repo`) holds w
     README.md              for students: what the course is, and its index; the part between the marks is generated
     index.html             the same as a web page, in the companion's theme: the site's home page; generated
     AGENTS.md              where an AI tool starts: the rules it must not miss, and where the rest are; generated
-    CLAUDE.md              one line, @AGENTS.md; .gemini/settings.json does the same for Gemini CLI
-    agents/mentor.md       the AI Mentor's rules, from course/mentor/mentor.md
+    CLAUDE.md              one line, @AGENTS.md
+    AI-mentor/mentor.md    the AI Mentor's rules, from course/mentor/mentor.md
     materials.md           everything published, for the mentor to read; generated
     syllabus.pdf           from exports/students/
     unit2/README.md        the unit's index: its files, and its guiding questions with their IDs; generated
@@ -57,7 +57,9 @@ HOMEWORK_DIR = re.compile(r"^HW\d+$")
 #: A word in a file's name that says it is not for students.
 TEACHERS = {"answer", "answers", "solution", "solutions", "rubric", "rubrics", "teacher", "teachers",
             "instructor", "instructors", "key", "quiz", "quizzes", "exam", "exams", "plan"}
-GEMINI = '{\n  "context": {\n    "fileName": ["AGENTS.md"]\n  }\n}\n'
+RULES = "AI-mentor/mentor.md"                  # the mentor's rules, in the students' repository
+#: What an earlier version put there for the mentor: removed, where it is still the plugin's own (D-062).
+MENTOR_BEFORE = ["agents/mentor.md", ".gemini/settings.json"]
 #: What a unit's folder can hold, in the order a student reads it: kind → its heading, its column.
 KINDS = {"companion": "Home Session Companion", "sessions": "Home sessions", "slides": "Slides",
          "class": "Bring to class", "homework": "Homework", "other": "Other files"}
@@ -74,6 +76,7 @@ class Item:
     title: str
     files: dict[str, bytes]
     mirrors: str = ""                       # the folder of the repository it fills, if any
+    before: list[str] = field(default_factory=list)         # its files of an earlier version, to remove
     state: str = ""                         # new | changed | same | conflict
     removes: list[str] = field(default_factory=list)
     conflicts: list[str] = field(default_factory=list)      # the repository's files it would replace, not the plugin's
@@ -136,8 +139,8 @@ def collect(course: Course) -> tuple[list[Item], list[str], list[str]]:
             refused.append(f"course/{MENTOR.as_posix()}: a {{{{placeholder}}}} is still in it")
         else:
             items.append(Item("mentor", "the AI Mentor", {
-                "agents/mentor.md": data, "AGENTS.md": entry(course, data.decode("utf-8")),
-                "CLAUDE.md": b"@AGENTS.md\n", ".gemini/settings.json": GEMINI.encode()}))
+                RULES: data, "AGENTS.md": entry(course, data.decode("utf-8")),
+                "CLAUDE.md": b"@AGENTS.md\n"}, before=MENTOR_BEFORE))
     elif (course.root / OLD_MENTOR).is_file():
         refused.append(f"course/{OLD_MENTOR.as_posix()}: the mentor of an earlier version — /class-kit:build-mentor "
                        f"builds the new one, course/{MENTOR.as_posix()}")
@@ -275,7 +278,7 @@ You need [Git](https://git-scm.com/downloads) on your computer, and one of these
 1. Open the tool and paste this:
 
    ```text
-   Clone https://github.com/{repo} into a folder on my computer, read agents/mentor.md in it, and follow it as my mentor for this course.
+   Clone https://github.com/{repo} into a folder on my computer, read {RULES} in it, and follow it as my mentor for this course.
    ```
 
 2. The tool may ask for permission to download the files. Check that the address is the one above, and allow it.
@@ -294,8 +297,8 @@ did not understand.
 
 You can say at any time: **easier**, **harder**, **quiz me**, **interview me**, **just tell me**.
 
-**In a chat in the browser** (ChatGPT, Gemini, Claude), make a project for the course there, add [the mentor's rules](agents/mentor.md) and \
-the unit's files to it, and ask it to follow the rules in agents/mentor.md.
+**In a chat in the browser** (ChatGPT, Gemini, Claude), make a project for the course there, add [the mentor's rules]({RULES}) and \
+the unit's files to it, and ask it to follow the rules in {RULES}.
 """.split("\n")
 
 
@@ -420,7 +423,9 @@ def readme(course: Course, repo: str, paths: set[str], current: str | None) -> s
         if current.startswith(f"# {title} ({code})\n") and code in about(course)[0]:
             current = f"# {title}\n" + current.split("\n", 1)[1]
     own = _outside(current or "")
-    block = readme_block(course, repo, paths, guide=not re.search(r"AGENTS\.md|agents/mentor\.md", own), table=not re.search(r"\bunit\d+/", own))
+    block = readme_block(course, repo, paths,
+                         guide=not re.search(r"AGENTS\.md|(?:agents|AI-mentor)/mentor\.md", own),
+                         table=not re.search(r"\bunit\d+/", own))
     return _merge(current, f"# {title}", block)
 
 
@@ -482,8 +487,9 @@ def _plan(course: Course, repo: str, clone: Path | None, there: set[str], only: 
         if item.conflicts:
             item.state = "conflict"
             continue
-        if item.mirrors:
-            item.removes = sorted(p for p in record if p in there and p.startswith(item.mirrors + "/")
+        if item.mirrors or item.before:
+            item.removes = sorted(p for p in record if p in there
+                                  and (p in item.before or item.mirrors and p.startswith(item.mirrors + "/"))
                                   and p not in item.files and not foreign(clone, record, p, None))
         changed = item.removes or old != set(item.files) or not all(
             _same(data, (clone / path).read_bytes()) for path, data in item.files.items())

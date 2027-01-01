@@ -1987,3 +1987,8 @@ the mentor's behaviour, and the reviewer's on a real unit, not tried yet.
 with the companion's style; `course/students/about.md` describes the course for it and for the README. Looked at in a
 browser, wide, narrow and dark; not yet published from a real course. The README's first prompt now sends the
 student's tool to `agents/mentor.md` by name; the companion's prompts are unchanged.
+
+**2027-01-01, the mentor's folder (D-062).** `agents/` is now `AI-mentor/`, `.gemini/` is gone, and the push removes both from a
+repository that has them. A first try of the mentor, by a fresh Claude given the README's prompt: it read the rules, asked
+before explaining, kept back a question left for class, and recovered from a wrong ID. Loading by itself in a new
+chat, Codex and Antigravity: not tried.

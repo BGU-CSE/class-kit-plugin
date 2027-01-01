@@ -1,5 +1,5 @@
 ---
-description: Build the course's AI Mentor — the rules students' AI assistants follow (read by Claude Code, Codex, Cursor, Copilot, Antigravity and Gemini CLI) — with the teacher, and put it in the students' public GitHub repository, creating the repository when there is none
+description: Build the course's AI Mentor — the rules students' AI assistants follow (read by Claude Code, Codex, Cursor, Copilot and Antigravity) — with the teacher, and put it in the students' public GitHub repository, creating the repository when there is none
 argument-hint: "[optional: the mentor's name or style, or what to change]"
 ---
 
@@ -11,8 +11,8 @@ student reach the answer rather than handing it over. Once per course; run it ag
 |---|---|
 | The template: what every course's mentor does, with places to fill | `${CLAUDE_PLUGIN_ROOT}/templates/mentor/mentor.md` |
 | This course's mentor, which this command writes and the teacher owns | `course/mentor/mentor.md` |
-| The same, for students | `agents/mentor.md` in their repository |
-| Where a tool starts: `AGENTS.md`, `CLAUDE.md`, `.gemini/settings.json` | made by `classkit` from `${CLAUDE_PLUGIN_ROOT}/templates/mentor/entry.md`; never written by hand |
+| The same, for students | `AI-mentor/mentor.md` in their repository |
+| Where a tool starts: `AGENTS.md`, `CLAUDE.md`; they stay at the top of the repository, where tools look for them | made by `classkit` from `${CLAUDE_PLUGIN_ROOT}/templates/mentor/entry.md`; never written by hand |
 
 The rules say **how** to teach. **What** to teach — objectives, scope, units, conventions — stays in the published
 files, which the mentor reads: do not copy it into the rules.
@@ -67,7 +67,7 @@ a question with no ID; one where the first answer that comes to mind is wrong. F
 log it (`classkit log`), and say in one line that it is built, and where.
 
 A teacher who wants to see it first: `classkit students preview` writes the whole repository as students would get
-it into `exports/students-preview/`, on this computer only. `agents/mentor.md` and `AGENTS.md` there are what to
+it into `exports/students-preview/`, on this computer only. `AI-mentor/mentor.md` and `AGENTS.md` there are what to
 review, or to send to a colleague; opened as a project in an AI tool, that folder lets them try the mentor.
 
 ## Step 3 — The students' repository.

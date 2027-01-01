@@ -18,7 +18,7 @@ One entry per release: what changed for a teacher, and what they must do, if any
   course a server's address. Video files stay in `course/companion/media/`, out of git. Games come
   later.
 - **An AI Mentor for the course, and one place for students' materials.** `/class-kit:build-mentor` builds
-  the rules a student's AI assistant follows — Claude Code, Codex, Cursor, Copilot, Antigravity, Gemini CLI: a
+  the rules a student's AI assistant follows — Claude Code, Codex, Cursor, Copilot, Antigravity: a
   learning companion that checks what it says, helps a student reach an answer instead of giving it, and looks
   up the course's goals and units in the published files. They go into your students' public GitHub repository,
   created if you have none. `/class-kit:update-mentor` finds what is new for students, lists it, and pushes it only

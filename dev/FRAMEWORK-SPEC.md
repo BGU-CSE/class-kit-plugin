@@ -1999,8 +1999,8 @@ agent's logs.
 
 | In the repository | From |
 |---|---|
-| `agents/mentor.md` | `course/mentor/mentor.md`, filled from `templates/mentor/mentor.md`; refused while a `{{` is in it |
-| `AGENTS.md`; `CLAUDE.md` (`@AGENTS.md`), `.gemini/settings.json` | made by code from `templates/mentor/entry.md`, with the mentor's name and the course's title |
+| `AI-mentor/mentor.md` | `course/mentor/mentor.md`, filled from `templates/mentor/mentor.md`; refused while a `{{` is in it |
+| `AGENTS.md`; `CLAUDE.md` (`@AGENTS.md`) | made by code from `templates/mentor/entry.md`, with the mentor's name and the course's title |
 | `syllabus.pdf` | `exports/students/syllabus.*` |
 | `unitN/companion/` | `exports/companion/UNN/`, mirrored |
 | `unitN/homework/HWNN/…`, `unitN/<anything else>` | the same path under `exports/students/` |
@@ -2012,7 +2012,7 @@ agent's logs.
 
 **What is not the plugin's is not touched.** A path not in the record, or whose content is no longer the recorded one, is
 a *conflict* when an item would replace it: the item is left out and named, until `--replace ID`. Nothing is
-removed but the plugin's own files in a companion's folder. The folders of the earlier layout are named, not moved.
+removed but the plugin's own files: in a companion's folder, and the mentor's of an earlier version (D-062). The folders of the earlier layout are named, not moved.
 
 `classkit students list` compares and prints: new, changed, removed, conflicts, refused, notes (a page older than
 its source or not approved; no syllabus), and the plan's number — a digest of every file it would write or remove.

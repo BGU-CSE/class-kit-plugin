@@ -49,8 +49,8 @@ Ideas were taken from these; the rules are written in our own words.
 |---|---|
 | The reusable template: the same for every course, with places to fill (`{{…}}`) | `plugin/templates/mentor/mentor.md` |
 | One course's mentor: the template, the syllabus's facts, the teacher's choices | `course/mentor/mentor.md`, in the teacher's course |
-| What students get | `agents/mentor.md`, in their repository |
-| Where an AI tool starts: the rules it must not miss, and where the rest are | `AGENTS.md`, made by code from `plugin/templates/mentor/entry.md`; `CLAUDE.md` and `.gemini/settings.json` point to it |
+| What students get | `AI-mentor/mentor.md`, in their repository |
+| Where an AI tool starts: the rules it must not miss, and where the rest are | `AGENTS.md`, made by code from `plugin/templates/mentor/entry.md`; `CLAUDE.md` points to it. Both stay at the top, where tools look for them |
 
 **To review a course's mentor before anything is public:** `/class-kit:build-mentor`, then `classkit students
 preview`. It writes the whole repository, as students would get it, into `exports/students-preview/`.

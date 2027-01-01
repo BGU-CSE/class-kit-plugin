@@ -2096,3 +2096,16 @@ file the teacher owns, `course/students/about.md`, filled from a template; while
 
 **Costs, accepted.** One more file for the teacher to keep, which can drift from the syllabus. A home page made by hand
 stays until the teacher says to replace it.
+
+---
+
+## D-062 — The mentor's folder is `AI-mentor/`; only two small files stay at the top
+**Status:** locked · 2027-01-01 · Refines D-060 (its point 3)
+
+The mentor's rules are in `AI-mentor/mentor.md` (before: `agents/mentor.md`), a name a student understands, and the README's
+first prompt names it. `AGENTS.md` and `CLAUDE.md` stay at the top of the repository: tools look for them in the folder a
+student opens, and without them the mentor would be there only in a chat that starts with the prompt.
+`.gemini/settings.json` is gone. The next push removes the old files, where they are still the plugin's own.
+
+**Cost, accepted.** Gemini CLI no longer loads the mentor by itself: its student asks it to read the file. A link to
+the old address stops working.
