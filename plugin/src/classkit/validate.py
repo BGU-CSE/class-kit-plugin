@@ -198,7 +198,7 @@ LOCATOR_FIELDS: dict[str, tuple[tuple[str, ...], ...]] = {
 
 # The student-facing subset of LOCATOR_FIELDS (D-040): a material cited here is one a student
 # is pointed at, so it must not be `audience: instructor` (`instructor_material_cited`). Later
-# phases add a Gem's knowledge files. `activities[].materials` is deliberately absent: the
+# phases may add others. `activities[].materials` is deliberately absent: the
 # in-class plan is the teacher's, and "discuss the manual's solution on p. 13" is legitimate there.
 STUDENT_FACING_FIELDS: dict[str, tuple[tuple[str, ...], ...]] = {
     "session": (
@@ -744,7 +744,7 @@ class Validator(HomeworkChecks):
                     session.path,
                     f"{session.id} offers {len(paths)} study path{'' if len(paths) == 1 else 's'}; "
                     f"the methodology suggests at least {min_paths}. A path is any resource a "
-                    "student may use for the whole session — the class Gem, a chapter, a video.",
+                    "student may use for the whole session — the AI Mentor, a chapter, a video.",
                 )
 
             self.check_session_feasibility(session, goals)

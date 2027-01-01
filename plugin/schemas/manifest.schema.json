@@ -62,7 +62,7 @@
           { "type": "array", "items": { "type": "string", "pattern": "^U\\d{2}$" } },
           { "const": "all" }
         ],
-        "description": "Units this material appears to support — a hint set by the classifying agent. `all` = course-wide (the textbook, a course Gem); [] = no particular unit (D-040). Consumers treat `all` as every unit."
+        "description": "Units this material appears to support — a hint set by the classifying agent. `all` = course-wide (the textbook, the syllabus); [] = no particular unit (D-040). Consumers treat `all` as every unit."
       },
       "found_in": {
         "type": "string",

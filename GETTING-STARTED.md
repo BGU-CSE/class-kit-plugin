@@ -259,7 +259,7 @@ Open Claude Code in your course folder and run these in order:
 | `/class-kit:plan-homework 3 4` | A homework on the units named: a short interview, then a plan — which guiding questions each item tests, its kind, its minutes — revised with you, approved as *planned* |
 | `/class-kit:build-homework 1` | The homework's items, reviewed by an independent critic and attempted by a solver, then approved as *built* |
 
-*Exams and the class Gem (`/class-kit:build-gem`) are later phases. They are not built.*
+*Exams are a later phase. They are not built.*
 
 ### The syllabus first — and approving it
 
@@ -309,7 +309,7 @@ written:
    takes to study** (`est_minutes`). You approve these times: a session's minutes are their sum plus
    a small overhead, and the validator warns when a session overruns. A question may instead be a
    thinking prompt **deferred to class** (`defer_to_class: true`) — the class hour must then pick it
-   up. Each session also lists optional study paths (the class Gem, a chapter, a video). If students
+   up. Each session also lists optional study paths (the AI Mentor, a chapter, a video). If students
    may start a session a week early, say so: the session's text will tell them.
 2. **The entry quiz** — a few items that open the class hour: each tests a guiding question, its
    wrong choices each a misconception you can debrief. It comes in **versions**, one for each group
@@ -331,17 +331,27 @@ Revise one part later with
 
 **A Home Session Companion** — optional: `/class-kit:build-companion 3` makes the page students
 follow at home. Under each guiding question, what teaches it: a video with a few questions on it, a
-short text, or a prompt they copy to the course's Companion Agent; the book appears only as *Read
+short text, or a short prompt they copy to the course's AI Mentor; the book appears only as *Read
 more*. For each video you choose: you record it, one found on YouTube (opened and checked for you),
 one you already have, or one you make in NotebookLM from a source Claude writes. The page is checked
-against each session's minutes, reviewed by a critic, and exported to `exports/companion/U03/` — a
+against each session's minutes, reviewed by an independent content reviewer — it works out every claim again,
+and tells you what to look at first and what it could not check — and exported to `exports/companion/U03/` — a
 folder that runs in any browser, light or dark. The first time, Claude asks about three things, each
 of which may wait: your students' public GitHub repository, the server that receives students'
-likes and comments (without one, the page shows none of them), and the Companion Agent's
-repository. For the server it proposes its own, on your own free Cloudflare account — you create the
+ratings and comments (without one, the page shows none of them), and the prompts for the AI Mentor. For the server it proposes its own, on your own free Cloudflare account — you create the
 account; it sets the server up, with Node.js 22 or newer installed — or checks the one you have and
 recommends. When you say so, it publishes the page to the students' repository with GitHub Pages
-(GitHub's `gh` installed and signed in). Video files are kept in `course/companion/media/`, out of git.
+(GitHub's `gh` installed and signed in). Video files are kept in `course/companion/media/`, out of git. To change what the page says, ask for the change: it is made in
+`companion.md` and the page is made again. A page older than its source is named before anything is published.
+
+**An AI Mentor, and one place for students** — optional: `/class-kit:build-mentor`, once, builds the rules a
+student's AI assistant follows for this course: correct first, hints before answers, no solutions to written
+homework. They are in `course/mentor/mentor.md`, yours to change. `/class-kit:update-mentor` puts what is ready into
+your students' public repository, arranged by unit: put a document in its place under `exports/students/`
+(`syllabus.pdf`, `unit2/home-sessions/`, `unit2/slides/`, `unit2/homework/HW01/`), see the list, and approve it.
+What the README and the site's home page say of the course is in `course/students/about.md`, yours to change.
+A repository you already have is fine: files the plugin did not write are not touched. To see it all first,
+on your computer only, ask for a preview (`classkit students preview`).
 
 ### Homework — once its units are built
 

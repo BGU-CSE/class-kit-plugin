@@ -157,7 +157,7 @@ about them: both are valid to cite. Pass the agent's remark on as information �
 deck. `classkit material merge ID --into ID` exists, optional, for a teacher who asks for it; never
 prompt it.
 
-**Links the agent noticed** inside materials (the course Gem in a deck): show them, and add one only
+**Links the agent noticed** inside materials (an AI tutor in a deck): show them, and add one only
 if the teacher says so — `classkit add-url URL --note "…"`, then `classkit ingest --no-log` records it.
 
 Then log:

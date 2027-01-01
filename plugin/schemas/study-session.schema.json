@@ -79,7 +79,7 @@
           "id": {
             "type": "string",
             "pattern": "^U\\d{2}-S\\d{2}-G\\d+$",
-            "description": "e.g. 'U01-S02-G1'. THE atomic addressable unit — referenced by activities, assessment items and the Gem."
+            "description": "e.g. 'U01-S02-G1'. THE atomic addressable unit — referenced by activities, assessment items and the AI Mentor."
           },
           "type": {
             "enum": [
@@ -132,6 +132,7 @@
               "properties": {
                 "kind": {
                   "enum": [
+                    "mentor",
                     "gem",
                     "video",
                     "textbook",
@@ -163,7 +164,7 @@
     },
     "paths": {
       "type": "array",
-      "description": "The session's study paths (D-020): an open, optional pool of alternative resources — a chapter, a video, the class Gem. None is mandatory and the list is not exhaustive; a student may use their own. Not tagged to questions, not time-summed.",
+      "description": "The session's study paths (D-020): an open, optional pool of alternative resources — a chapter, a video, the AI Mentor. None is mandatory and the list is not exhaustive; a student may use their own. Not tagged to questions, not time-summed.",
       "items": {
         "$ref": "#/$defs/path"
       }
@@ -189,10 +190,11 @@
             "link",
             "video",
             "other",
+            "mentor",
             "gem",
             "web"
           ],
-          "description": "The resource-kind vocabulary (D-040): a material's kinds, plus `gem` and `web`. Optional when `ref` is a material locator — the manifest records its kind; required otherwise."
+          "description": "The resource-kind vocabulary (D-040): a material's kinds, plus `mentor` and `web`. (`gem`, the name of the AI Mentor in older courses, is still read.) Optional when `ref` is a material locator — the manifest records its kind; required otherwise."
         },
         "ref": {
           "type": "string",
@@ -236,10 +238,11 @@
             "link",
             "video",
             "other",
+            "mentor",
             "gem",
             "web"
           ],
-          "description": "The resource-kind vocabulary (D-040): a material's kinds, plus `gem` and `web`. Optional when `ref` is a material locator — the manifest records its kind; required otherwise."
+          "description": "The resource-kind vocabulary (D-040): a material's kinds, plus `mentor` and `web`. (`gem`, the name of the AI Mentor in older courses, is still read.) Optional when `ref` is a material locator — the manifest records its kind; required otherwise."
         },
         "ref": {
           "type": "string",

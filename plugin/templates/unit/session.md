@@ -50,9 +50,9 @@ goals:
         ref: "TODO"
 
 # Study paths — an optional pool of other resources for the whole session (a chapter, a video,
-# the class Gem). None is mandatory; a student may use their own. They are not timed.
+# the AI Mentor). None is mandatory; a student may use their own. They are not timed.
 paths:
-  - kind: gem
+  - kind: mentor
     ref: "{{unit_id}}"
 ---
 

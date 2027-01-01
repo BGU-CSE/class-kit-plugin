@@ -35,7 +35,7 @@ Two words are **banned**, because each used to mean two things: **"topic"**, and
 | **Homework** | A set of Assessment Items students do at home after the units it covers. One file, `assessments/homework/HW01.md`: its settings, its plan, its items' list, its approval |
 | **Item Class** | The kind of a homework item — DIY, Practicing, Coding, Research, or the course's own: its typical time, tools, Bloom range, and how it is checked |
 | **Home Session Companion** | A unit's student-facing page of its home study, `units/NN-slug/companion.md` (D-057): under each Guiding Question it takes on, what **teaches** it — a video, a short text, a prompt for the Companion Agent; what goes further is a text or a prompt; a book reference only with its picture, never bare; no times shown. What students sent on it — ratings and comments: `classkit feedback N` |
-| **Companion Agent** | The course's public agent repository students run in Claude Code, Codex or the like; the companion's prompts are written for it |
+| **Companion Agent** | The course's **AI Mentor**, as students know it (D-058): the rules in `course/mentor/mentor.md`, which students' AI assistants — Claude Code, Codex and others — follow in the course's public repository; the companion's prompts are written for it |
 
 ## ID conventions — checked by the validator
 

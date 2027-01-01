@@ -86,10 +86,10 @@ plugin/                    everything a teacher receives (FRAMEWORK-SPEC §8.10)
   .claude-plugin/plugin.json   name and version — the version changes only at a release
   commands/                /class-kit:<name> — new-course, ingest, build-syllabus, review-syllabus,
                            plan-unit, build-unit, export-quiz, build-companion, review-unit,
-                           write-items, build-gem;
+                           write-items, build-mentor, update-mentor;
                            homework: plan-homework, build-homework, new-item-class
   agents/                  syllabus-designer, curriculum-architect, study-session-designer,
-                           lesson-planner, assessment-writer, topic-researcher, gem-builder,
+                           lesson-planner, assessment-writer, topic-researcher,
                            course-critic, material-classifier, companion-designer; homework: homework-planner,
                            homework-item-writer, item-critic, item-solver
   skills/                  course-reference, writing-a-syllabus, planning-units,
@@ -118,6 +118,8 @@ plugin/                    everything a teacher receives (FRAMEWORK-SPEC §8.10)
     companion_export.py    `classkit export-companion`, `add-media`: the Home Session Companion's page (D-057)
     companion_server.py    `classkit server deploy | check`, `classkit feedback`: the companion's server — the plugin's on Cloudflare, or any (D-057)
     companion_publish.py   `classkit publish-companion`: the page into the students' repository, GitHub Pages (D-057)
+    students_repo.py       `classkit students list | push | preview`: the AI Mentor and all that is for students, by unit, into their repository (D-058, D-060)
+    students_home.py       the students' site's home page, in the companion's theme (D-061)
     doctor.py              `classkit doctor`: this machine's copy — private files, .gitignore, deps (D-040)
     validate.py            schema layer + semantic rules; validate_homework.py, the homework rules
     cli.py                 argparse entry point
@@ -125,6 +127,7 @@ tests/                     scaffold → validate round-trip and the rest (fixtur
 .claude/                   this repository's own settings — never shipped
 dev/                       never shipped
   VISION.md, FRAMEWORK-SPEC.md, ROADMAP.md, MANUAL-TESTING.md
+  AI-MENTOR.md             how the AI Mentor behaves, and the sources of its rules (D-058)
   PLUGIN-MIGRATION.md, PLUGIN-LOG.md   the migration: plan and log
   homework/                homework's specification, plan, ledger and design history (HW-D…)
   reviews/                 assessments, reviews, the plugin trial's measurements

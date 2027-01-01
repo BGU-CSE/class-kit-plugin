@@ -1001,7 +1001,7 @@ def _checked(material_id: str, kind, units, title, audience=None, roles=None) ->
             raise MaterialError(f"{material_id}: kind must be one of {', '.join(KINDS)}, not {kind!r}")
         fields["kind"] = kind
     if units is not None:
-        # `all` = course-wide (D-040): the textbook, a course Gem. Accepted as the value itself or
+        # `all` = course-wide (D-040): the textbook, the syllabus. Accepted as the value itself or
         # as the only entry of a list (`--unit all` on the command line).
         if isinstance(units, str) and units.strip().lower() == ALL_UNITS:
             units = [ALL_UNITS]

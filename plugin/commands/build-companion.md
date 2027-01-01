@@ -107,13 +107,12 @@ page shows no ratings or comments). **Wait.**
 
 Running `deploy` again later is safe: it updates the Worker and keeps the data.
 
-### 0.4 — The Companion Agent's prompts. Once per course.
+### 0.4 — The AI Mentor's prompts. Once per course.
 
-The Companion Agent goes into the **students' repository** (0.2; D-057) — there is no other
-repository to ask about. The plugin does not build it yet, so normally it is not there: say so,
-leave `agent_repo_url` empty (once the agent is in the repository, it is
-`https://github.com/<repo>`), and ask only whether the page should carry **prompts** students paste
-into any AI assistant (Claude, ChatGPT, Gemini) until it exists, or leave them out until then.
+The Companion Agent is the course's **AI Mentor**, in the students' repository (0.2):
+`/class-kit:build-mentor` builds it. It is there: `agent_repo_url` is `https://github.com/<repo>`. Not yet: say
+so, leave `agent_repo_url` empty, and ask only whether the page should carry **prompts** students paste
+into any AI assistant until it exists, or leave them out until then.
 **Wait.** Pass the answer to the designer in step 1. (Only a teacher with no students' repository who
 says they have an agent elsewhere gives its address.)
 
@@ -220,9 +219,16 @@ and comments are shown. **Keep the exports out of git** as `/class-kit:export-qu
 `git check-ignore -q exports/x`; if not ignored, add `/exports/` to `.git/info/exclude`. A file
 already there is refused: export again with `--overwrite` only on the teacher's OK.
 
-Then run the **class-kit:course-critic** agent on the **companion** of unit N, and show what it
-finds — every finding, with what you would change. Apply what the teacher accepts (`--diff`, then
-`--overwrite`; validate; export again).
+Then run the **class-kit:course-critic** agent on the **companion** of unit N: the content reviewer, which did
+not write it and works out each claim again. Say it takes a few minutes. Show its report as it is: *look at
+these first*, the findings by severity, and **what it could not check**, which is the teacher's to check. Add
+what you would change. Apply what the teacher accepts (`--diff`, then `--overwrite`; validate; export again); when
+an **error** was fixed, run the critic again on the parts that changed. A clean report is not a proof: say so,
+and that the approval is theirs.
+
+**`companion.md` is the source; the page is made from it** (D-060). A change of content — a word, a number, a
+question — is made in `companion.md` or the session, validated, and exported again: never in
+`exports/companion/`, even when the teacher points at the page. Only the look belongs to the plugin.
 
 Tell the teacher to **open `exports/companion/U03/index.html`** in their browser and go through it
 as a student: the sessions, the light and dark switch, a question on a video. Opened from a file, a
@@ -249,7 +255,7 @@ It records `approved: {date, hash}` in `companion.md` and logs it.
 
 Publishing is public, and git keeps every version. **Ask each time**, saying what goes — the page and
 its video files, with their total size — where (`companion.repo`, and the page's address
-`https://<owner>.github.io/<name>/companion/UNN/`), and that a published file stays in the
+`https://<owner>.github.io/<name>/companion/unit3/`), and that a published file stays in the
 repository's history after it is removed. An unapproved companion is published only on the teacher's
 explicit word (say it is unapproved).
 
@@ -261,7 +267,8 @@ explicit word (say it is unapproved).
 3. `classkit publish-companion N` — add `--create` only when the teacher chose to have the plugin
    create the repository and agreed now. It refuses when `exports/` is not kept out of git (add
    `/exports/` to `.git/info/exclude`, as in step 3), when the repository is private or not theirs to
-   push to, and when a file is over GitHub's 100 MB. It publishes from a clone in `exports/site/`,
+   push to, when a file is over GitHub's 100 MB, and when the repository has a file in the way that the plugin
+   did not write. It says when the page is **old** — `companion.md` changed after the export: export again first. It publishes from a clone in `exports/site/`,
    turns on GitHub Pages if it is off, and prints the page's address.
 4. Record `repo` and `site_url` if it says to (diff, `--overwrite` on the OK), and log
    (`--changed "U03 companion published at <address>"`).

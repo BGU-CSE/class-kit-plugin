@@ -19,6 +19,7 @@ from . import (
     log,
     quiz_export,
     status,
+    students_repo,
 )
 from .frontmatter import FrontMatterError
 from .ingest import links as linkfile
@@ -385,6 +386,31 @@ def build_parser() -> argparse.ArgumentParser:
                              help="create the repository, public, when it is not there — only if the "
                                   "teacher agrees")
     publish_cmd.add_argument("--course", help="course directory (default: search upward)")
+
+    # The students' repository (D-058): the AI Mentor and everything published for students.
+    students_cmd = subcommands.add_parser(
+        "students", help="the students' GitHub repository: list what is new for it, and push what the teacher approved")
+    students_actions = students_cmd.add_subparsers(dest="action", required=True)
+    students_list = students_actions.add_parser(
+        "list", help="compare the mentor, the companions and the units' documents with the repository; "
+                     "pushes nothing")
+    students_push = students_actions.add_parser(
+        "push", help="push the list the teacher approved, by its plan number — `gh auth login` needed")
+    students_push.add_argument("--plan", required=True, help="the number `classkit students list` gave")
+    students_push.add_argument("--create", action="store_true",
+                               help="create the repository, public, when it is not there — only if the teacher agrees")
+    for command in (students_list, students_push):
+        command.add_argument("--only", nargs="+", metavar="ID", help="only these of the list, e.g. mentor companion/unit2")
+        command.add_argument("--replace", nargs="+", metavar="ID",
+                             help="replace the repository's own files that are in the way of these — only on the "
+                                  "teacher's word")
+        command.add_argument("--repo", help="owner/name (default: course.yaml companion.repo)")
+        command.add_argument("--course", help="course directory (default: search upward)")
+    students_preview = students_actions.add_parser(
+        "preview", help="write the repository as it would be into a folder on this computer: no GitHub, nothing public")
+    students_preview.add_argument("--out", help="the folder (default: exports/students-preview/, beside course/)")
+    students_preview.add_argument("--repo", help="owner/name (default: course.yaml companion.repo)")
+    students_preview.add_argument("--course", help="course directory (default: search upward)")
 
     return parser
 
@@ -970,6 +996,40 @@ def run_publish_companion(args) -> int:
     return 0
 
 
+def run_students(args) -> int:
+    course = _course(args)
+    try:
+        if args.action == "list":
+            print(students_repo.dump(students_repo.listing(course, repo=args.repo, only=args.only, replace=args.replace)))
+            return 0
+        if args.action == "preview":
+            out = Path(args.out) if args.out else course.root.parent / students_repo.PREVIEW
+            plan = students_repo.preview(course, out, repo=args.repo)
+            print(f"{len([p for p in out.rglob('*') if p.is_file()])} file(s) in {out} — on this computer only.")
+            for line in [*(f"refused: {x}" for x in plan.refused), *(f"note: {x}" for x in plan.notes)]:
+                print(f"  {line}")
+            return 0
+        _, publication = students_repo.push(course, args.plan, repo=args.repo, only=args.only, replace=args.replace,
+                                            create=args.create)
+    except companion_publish.PublishError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    for step in publication.steps:
+        print(f"  {step}")
+    print(f"\nFor students: https://github.com/{publication.repo}\nThe site: {publication.site_url}")
+    for note in publication.notes:
+        print(f"  {note}")
+    settings = course.companion_settings
+    wanted = {"repo": publication.repo, "site_url": publication.site_url}
+    if (course.root / students_repo.MENTOR).is_file():
+        wanted["agent_repo_url"] = f"https://github.com/{publication.repo}"
+    if any(settings.get(key) != value for key, value in wanted.items()):
+        print("\nRecord in course.yaml, under `companion:` (with the teacher's OK, through `classkit write`):")
+        for key, value in wanted.items():
+            print(f"  {key}: {value}")
+    return 0
+
+
 def use_utf8() -> None:
     """Read and write UTF-8 whatever the console's code page. On Windows a piped stream — the way
     Claude Code runs `classkit` — is otherwise in the code page (cp1252, cp1256, …): printing `→`
@@ -1012,6 +1072,8 @@ def main(argv: list[str] | None = None) -> int:
             return run_add_media(args)
         if args.command == "server":
             return run_server(args)
+        if args.command == "students":
+            return run_students(args)
         if args.command == "publish-companion":
             return run_publish_companion(args)
         if args.command == "feedback":

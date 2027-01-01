@@ -10,13 +10,34 @@ One entry per release: what changed for a teacher, and what they must do, if any
   elements"). To check a unit you already have: `/class-kit:review-unit N`.
 - **A Home Session Companion for a unit** — `/class-kit:build-companion N`, once the unit is built: the
   page students follow at home, session by session, where each guiding question is taught — a video
-  with a few questions on it, a short text, or a prompt they copy to the course's Companion Agent —
+  with a few questions on it, a short text, or a prompt they copy to the course's AI Mentor —
   and what goes further is a text or a prompt too. For each video you choose how to get it: you record it, one found
   on YouTube, one you have, or one you make in NotebookLM from a source Claude writes. The page is
   checked against each session's minutes, reviewed by a critic, and exported as a folder that runs in
   any browser, with a light and dark switch. Ratings and comments appear once you give the
   course a server's address. Video files stay in `course/companion/media/`, out of git. Games come
   later.
+- **An AI Mentor for the course, and one place for students' materials.** `/class-kit:build-mentor` builds
+  the rules a student's AI assistant follows — Claude Code, Codex, Cursor, Copilot, Antigravity: a
+  learning companion that checks what it says, helps a student reach an answer instead of giving it, and looks
+  up the course's goals and units in the published files. They go into your students' public GitHub repository,
+  created if you have none. `/class-kit:update-mentor` finds what is new for students, lists it, and pushes it only
+  once you approve.
+- **The students' repository is arranged by unit,** with the companion pages in `companion/` and all that is the
+  mentor's in `AI-mentor/`: `unit2/home-sessions/`, `unit2/slides/`,
+  `unit2/homework/HW01/`, with an index for the course and one for each unit. Put a document in its place under
+  `exports/students/`: nothing else in `exports/` is ever looked at. A file you put in the repository yourself is
+  not touched, and a conflict is shown first. `classkit students preview` shows the whole of it on your computer.
+- **A home page and a description of the course.** The repository's README and the site's home page open with what the
+  course is — from `course/students/about.md`, which Claude fills from your syllabus — and the home page has the same
+  colours as the companion.
+- **Short prompts for the mentor.** What a student copies from the page is the question's ID, the question, and what
+  they want to do; they may edit it.
+- **A content reviewer for the companion** works out each claim again, sorts what it finds by severity, and says
+  what to look at first and what it could not check. It does not replace your approval.
+- **A page older than its source is named** before it is published.
+- **The Google Gem is gone** (`/class-kit:build-gem`): the AI Mentor takes its place. A course that still says
+  `kind: gem` reads as before; new units say `kind: mentor`.
 - **The companion's server and publishing.** `/class-kit:build-companion` now proposes a server for
   the ratings and comments — the plugin's own, on your own free Cloudflare account, set up for
   you once you have created the account and signed in (it needs Node.js 22 or newer) — or checks the

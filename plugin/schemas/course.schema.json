@@ -47,20 +47,7 @@
     },
     "gem": {
       "type": "object",
-      "description": "Google Gem export settings (D-005). The Gem is a first-class study path, not just an export.",
-      "additionalProperties": false,
-      "properties": {
-        "scope": {
-          "enum": ["course", "unit", "both"],
-          "default": "unit",
-          "description": "Whether to build one Gem for the course, one per unit, or both."
-        },
-        "tutoring_stance": {
-          "type": "string",
-          "default": "socratic",
-          "description": "How the Gem should handle a guiding question: tutor toward the answer rather than stating it."
-        }
-      }
+      "description": "Not used any more: the AI Mentor (/class-kit:build-mentor) replaced it. Accepted so that an older course.yaml still reads; delete it."
     },
     "companion": {
       "type": "object",

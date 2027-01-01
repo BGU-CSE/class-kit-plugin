@@ -119,7 +119,7 @@ with them (late work, minimum grades, what a missed quiz costs). -->
 ### Use of AI tools
 
 <!-- What students may and may not use AI for in this course, and how to acknowledge it. A course
-that gives students an AI study path (a Gem) needs this section most. -->
+that gives students an AI study path (the AI Mentor) needs this section most. -->
 
 ### Attendance and academic integrity
 

@@ -1990,6 +1990,41 @@ plugin to one vendor's tools, to be kept working when they change.
 
 ---
 
+## D-058 — The AI Mentor and the students' repository: list, approve, push
+**Status:** locked · 2026-12-30 · Builds on D-057 (stage 3), D-040, HW-D35
+
+The Companion Agent is built, under the name students see: the course's **AI Mentor**.
+
+1. **One set of rules**, `course/mentor/AGENTS.md`, for every unit — not a file per unit. A prompt from a
+   companion carries its own question, and `materials.md` lists what is published. `AGENTS.md` is read by
+   Codex, Cursor, Copilot, Antigravity and Claude Code; a one-line `CLAUDE.md` and
+   `.gemini/settings.json` point older Claude Code and Gemini CLI to it. No `GEMINI.md`: Antigravity adds up every
+   rules file it finds, and would read the rules twice.
+2. **Two commands.** `/class-kit:build-mentor`, once: the defaults said in two lines, one approval, then
+   the rules built from a template and tried, the repository (created on the teacher's word). `/class-kit:update-mentor`, as often as wanted: look, list, ask, push.
+   Commands, not an agent: every step is a gate in the teacher's conversation (D-044).
+3. **Folders by type** — `companion/`, `sessions/`, `homework/` — not by unit: a homework may cover several
+   units, and the published companion addresses stay.
+4. **One door for documents**, `exports/students/`. Nothing is picked up from the rest of `exports/`,
+   where answers and teacher guides are too; a name that says teacher, answers, solution, quiz, exam … is
+   refused even there. Claude reads each document before it goes in.
+5. **What is pushed is what was approved.** `classkit students list` gives its list a number, a digest of the
+   contents; `push` takes the number and refuses when anything has changed.
+6. **The README is the teacher's**, but for the part between two marks, generated from what the repository
+   holds: how to start the mentor, a table of units with links, the homeworks. Nothing is removed but
+   inside a companion's own folder, and the list says what.
+
+**Costs, accepted.** A name check does not read a file: a wrong document under a good name goes out if
+Claude and the teacher both miss it, and git keeps it. Students on a chat in the browser must be given
+the rules by hand. A student can get round the rules; the mentor is help, not a guard. The clone in
+`exports/site/` holds a `CLAUDE.md` meant for students, which the teacher's own Claude could load by
+opening files there: the command says not to. `publish-companion` stays, for one page alone.
+
+**Open:** the agent's logs (Q-047); a short prompt for the mentor beside the full one on the companion's pages;
+whether `/class-kit:build-gem` is retired.
+
+---
+
 ## D-059 — A guiding question asks for understanding; practice goes elsewhere
 **Status:** locked · 2026-12-31 · Refines D-010
 
@@ -2009,3 +2044,94 @@ both work to; the critic's checks of a unit and of a companion.
 **Costs, accepted.** It is a judgement, so no validator rule checks it: a practice question the critic misses
 passes. Home study holds less exercise, so skill at carrying out an algorithm rests on the class hour and
 homework. Units already built are not checked again by themselves: `/class-kit:review-unit N` does it.
+
+---
+
+## D-060 — The mentor is correct first; the students' repository is by unit; no Gem
+**Status:** locked · 2026-12-31 · Refines D-058 (its points 1, 3 and 5), D-057; replaces D-005's Gem
+
+After a review of the first drafts with the course's teacher.
+
+1. **The mentor's goal and its first rule.** A learning companion for the whole course, above all for the home
+   sessions. Being rigorous and correct comes before everything else it does, checking in proportion: a proof or a
+   running time is worked out again, a simple fact is not. Friendly and patient; no character to play.
+2. **How, what, where.** The mentor's rules say how to teach; the published files say what; the companion's page is
+   where a student meets it. Objectives, units and the book are no longer copied into the rules: the mentor looks
+   them up in the syllabus and in the unit's index.
+3. **One file of rules, `agents/mentor.md`, and a short `AGENTS.md` made by code.** `AGENTS.md` holds the few rules
+   that must not be missed, and an import: Claude Code and Gemini CLI load the file by it; Codex loads only
+   `AGENTS.md`, and Antigravity passes a reference on, so for them it says to open the file. Not split
+   further: one coherent file is read, three may not be.
+4. **One protocol.** A prompt from the page begins `Home session U02-S04-G2`; `classkit` writes that line and the
+   Guiding Question, the same way every time, and `companion.md` holds only what the student wants to do. The ID is
+   looked up in `unit2/README.md`. The question stays in the prompt, for a chat that cannot open the files.
+5. **By unit** — `unit2/companion/`, `unit2/home-sessions/`, `unit2/slides/`, `unit2/homework/HW01/` — with an index for
+   the course and for each unit, all made from one inventory. This reverses D-058's folders by type: a student
+   works through one unit at a time, and so does the mentor.
+6. **What the plugin did not write, it does not touch.** `.class-kit.json` records what it wrote, with digests. Anything
+   else in the way, or edited on GitHub since, is a conflict, replaced only by `--replace` on the teacher's word.
+7. **The source is the source.** An exported page carries the digest of `companion.md` and the sessions; the list
+   and the publication say when it is old, or not approved.
+8. **The critic is the companion's content reviewer:** correctness first, worked out again; findings by severity; what to
+   look at first; what was not checked.
+9. **No Gem.** The command, the agent and the settings are gone. `kind: gem` in an older course still validates, and
+   means `kind: mentor`.
+
+**Costs, accepted.** A published companion's address changes (`companion/U02/` → `unit2/companion/`), with no forwarding:
+nothing is in use by students yet. There is no migration of an old repository: the old folders are named, and the
+teacher deletes them or starts again. A homework that covers several units is in one of them. In Codex the full rules
+load only if the model opens the file. No rule makes a model correct: the mentor and the reviewer can both be
+wrong, and the tests check what the files say, not how a model behaves. A document (a PDF) carries no record of
+its source: only the date says whether it is old.
+
+---
+
+## D-061 — The students' README and home page say what the course is
+**Status:** locked · 2027-01-01 · Refines D-060
+
+The repository's README opens with the course — code, semester, staff, what it is about, how a week works, the
+textbook — and the site has a home page, `index.html`, in the companion's own style and theme. Both are made from one
+file the teacher owns, `course/students/about.md`, filled from a template; while it is missing or unfilled, from what
+`course.yaml` knows. The README links the home page; the units come before the mentor's guide.
+
+**Costs, accepted.** One more file for the teacher to keep, which can drift from the syllabus. A home page made by hand
+stays until the teacher says to replace it.
+
+---
+
+## D-062 — The mentor's folder is `AI-mentor/`; only two small files stay at the top
+**Status:** locked · 2027-01-01 · Refines D-060 (its point 3)
+
+The mentor's rules are in `AI-mentor/mentor.md` (before: `agents/mentor.md`), a name a student understands, and the README's
+first prompt names it. `AGENTS.md` and `CLAUDE.md` stay at the top of the repository: tools look for them in the folder a
+student opens, and without them the mentor would be there only in a chat that starts with the prompt.
+`.gemini/settings.json` is gone. The next push removes the old files, where they are still the plugin's own.
+
+**Cost, accepted.** Gemini CLI no longer loads the mentor by itself: its student asks it to read the file. A link to
+the old address stops working.
+
+---
+
+## D-063 — The mentor's list and the plugin's record are in `AI-mentor/` too
+**Status:** locked · 2027-01-01 · Refines D-060, D-062
+
+`materials.md` and `.class-kit.json` are in `AI-mentor/`: no student needs them, and the top of the repository holds only
+what a student opens, and the two files the tools look for. The old places are still read, and the next push moves them.
+
+**Cost, accepted.** A course's own `course/mentor/mentor.md`, built before, names `materials.md` without its folder: it is
+corrected by hand, or by `/class-kit:build-mentor`. A companion published without a mentor makes the folder for the record.
+
+---
+
+## D-064 — One folder for the companion pages, one for all that is the mentor's
+**Status:** locked · 2027-01-01 · Replaces D-060's place of the companion, D-062's place of the entry files
+
+The students' repository has at its top only `README.md`, the syllabus and folders: `companion/` with the site's home page
+(`companion/index.html`) and a folder for each unit's page (`companion/unit2/`); `AI-mentor/` with the rules, `AGENTS.md`,
+`CLAUDE.md`, `materials.md` and the plugin's record; and `unit2/`, … for the units' documents. What the plugin wrote at the
+old places is removed by the next push.
+
+**Costs, accepted.** Tools look for `AGENTS.md` and `CLAUDE.md` in the folder a student opens, so **the mentor no longer
+loads by itself**: the README gives a line to paste first in every new chat, and a student who forgets it has an
+ordinary AI, which may solve homework. A unit's page is apart from its documents; the unit's index links it. The
+site's short address shows the README, not the home page. Published addresses change.

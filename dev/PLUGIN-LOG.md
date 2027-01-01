@@ -1950,13 +1950,51 @@ tested from its top branch, with the local marketplace following the clone's che
 **2026-12-30.** *Tell your teacher* says that ratings and comments are anonymous. It holds: the page sends no
 name, only a random id per browser, and the Worker stores no address.
 
+**2026-12-30 — the AI Mentor and the students' repository (D-058).** `classkit students list | push`,
+`/class-kit:build-mentor`, `/class-kit:update-mentor`, a template for the rules. `publish-companion`'s clone and Pages
+steps moved into functions both use. Tried on the test course against a clone of its real repository with a
+stand-in for `gh`: not yet run by a teacher with a real sign-in, and the mentor itself not yet tried by a student.
+**The first real run** stopped to ask about name and style, whose places in the template were empty. Now the template
+carries the style and the exercises, the command describes the defaults in one brief, and builds on the teacher's approval.
+The brief was still too long and explained itself: now two lines and one question, and a
+syllabus's "course Gem" is read as the mentor. The word *Gem* is still in several skills and in the syllabus writer (D-058, open).
+Published for the first time by a teacher's session, with a real sign-in. The README now says how to start from the
+repository's address alone, and to keep the semester's chats in one project.
+The README's start guide replaced by the one written in the course's own repository; it is not generated when the
+teacher's part already has one.
+The mentor practises on request: "interview me" is new, and "quiz me", until now only named, says what it does.
+
 **2026-12-31.** Three changes to the companion's page. It uses the whole width of a wide window. The section
 for ratings is called *Help us improve this page*, an invitation instead of a report to the teacher. Prompts
 are short where the course has a Companion Agent (the session, the question, what the student wants to do),
 since the agent has its rules and the course's files; and the page says that a student may change a prompt.
 The cost: an agent that cannot open the files, or an assistant without the rules, gets less from a short
-prompt. The question itself is always in it.
+prompt. The question itself is always in it. The AI Mentor is told to look up what a short prompt leaves out. Its goal is now to learn the
+course's material, from home and from class; it was only to answer the guiding questions.
 
 **2026-12-31, guiding and practice questions (D-059).** The skill said a guiding question must have a checkable
 answer, which "sort these seven numbers" also has. It now says what separates the two, with a table and a
 test; the designer, the critic and the companion's skill follow it. Not yet tried on a real unit.
+
+**2026-12-31, evening: the mentor, the repository by unit, no Gem (D-060).** Rewritten: the mentor's template (correct
+first; no character; the course looked up, not copied), a short `AGENTS.md` made by code, the students' repository by
+unit with an index each, a record of what the plugin wrote, `classkit students preview`. The page writes the prompt's
+first line itself; the feedback section is smaller; a page older than its source is named. The critic reviews a
+companion's content. The Gem command, agent and settings are removed. Tested on a temporary course and repository;
+the mentor's behaviour, and the reviewer's on a real unit, not tried yet.
+
+**2027-01-01: the students' home page and the README's description (D-061).** `students_home.py` makes the site's home page
+with the companion's style; `course/students/about.md` describes the course for it and for the README. Looked at in a
+browser, wide, narrow and dark; not yet published from a real course. The README's first prompt now sends the
+student's tool to `agents/mentor.md` by name; the companion's prompts are unchanged.
+
+**2027-01-01, the mentor's folder (D-062).** `agents/` is now `AI-mentor/`, `.gemini/` is gone, and the push removes both from a
+repository that has them. A first try of the mentor, by a fresh Claude given the README's prompt: it read the rules, asked
+before explaining, kept back a question left for class, and recovered from a wrong ID. Loading by itself in a new
+chat, Codex and Antigravity: not tried. Later the same day `materials.md` and `.class-kit.json` moved into it
+too (D-063).
+
+**2027-01-01, two folders (D-064).** The companion pages and the home page are in `companion/`, everything of the mentor's in
+`AI-mentor/`. The mentor therefore starts from a line the student pastes in each new chat, which the README gives. One prompt does both, the first chat and
+every new one: "Use <the repository's address> , read AI-mentor/mentor.md in it, and follow it as my mentor for this
+course." It no longer asks for a download, so a tool may read the files online. Not tried yet.

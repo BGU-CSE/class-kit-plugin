@@ -22,7 +22,7 @@ tested on a real course, and corrected before the next phase is specified (D-022
 |---|---|---|
 | **Core** | Course initiation, syllabus, course outcomes, units, at-home study sessions, the in-class hour **including the entry quiz** | **Specified below** |
 | Assessment | Homework, programming assignments, exams, the grading scheme | **Homework: specified and built** — in its own document, `dev/homework/HOMEWORK-SPEC.md` (HW-D35); a programming assignment is a homework of Coding items. Exams and the grading scheme: deferred |
-| Exports | The class Gem builder, PPTX, **the rendered syllabus** (one human-readable document — e.g. PDF — combining `syllabus.md`, the identity fields from `course.yaml`, and a unit overview derived from the units). Every exporter **refuses, in code, to bundle or publish instructor-only or private material** (§8.7, D-040) | Deferred |
+| Exports | PPTX, **the rendered syllabus** (one human-readable document — e.g. PDF — combining `syllabus.md`, the identity fields from `course.yaml`, and a unit overview derived from the units). Every exporter **refuses, in code, to bundle or publish instructor-only or private material** (§8.7, D-040) | Deferred |
 | Metrics | Measures for improving a course or its activities | Deferred |
 | Lifecycle | Semester arc, revision, re-offering | Deferred |
 | Companion | The **Home Session Companion** (D-057): a unit's student-facing page that teaches each Guiding Question — videos with questions on them, short texts, prompts for the Companion Agent — with likes, ratings and comments sent to the course's server | **Stage 1 built; stage 3's server and publishing built** (§8.11); games, the Companion Agent's repository and its logs next |
@@ -208,7 +208,7 @@ their answers, their study time, the session's study-path pool); the in-class ho
 activities; and the **entry quiz** — its assessment items and their answer keys.
 
 **Not in Core** (named in §1.1, specified in later phases): homework and programming assignments,
-exams, grading weights, the Gem builder, PPTX export, metrics, and course lifecycle.
+exams, grading weights, PPTX export, metrics, and course lifecycle.
 
 **Agents and commands active in Core.** Agents: `syllabus-designer` (the whole syllabus: goal,
 Course Outcomes, the unit map, grading, the descriptor; D-029, D-043),
@@ -227,13 +227,12 @@ reports coverage; read-only — it returns, the command records, §8.7), `course
 | *plan* | the first of two steps: **what** one unit or one homework holds, approved before it is built | `/plan-unit N` — one unit (D-046, D-051); a homework's plan, `/plan-homework` (HW-D35) |
 | *build* | produce it: the syllabus, in one command; **how** students learn a unit — its sessions, entry quiz and class hour; a homework's items | `/build-syllabus` (D-043; `/plan-syllabus` until D-051); `/build-unit N [session K \| quiz \| class]` — a part names what to revise alone **(target, D-043)**. The verb was *design*, `/design-unit`, until D-050. `/build-homework N` (HW-D35) |
 | *review* | an independent agent critiques what it did not write | `/review-syllabus` (D-043); `/review-unit N` |
-| *export* | a file for use outside the course **(target, D-051)** | `/export-quiz N [script=true\|false] [slides=pptx\|pdf\|html]` — the entry quiz's forms script and slides, one per version (D-056); Exports: the Gem (`/build-gem` keeps its name for now), later the syllabus document and slides |
+| *export* | a file for use outside the course **(target, D-051)** | `/export-quiz N [script=true\|false] [slides=pptx\|pdf\|html]` — the entry quiz's forms script and slides, one per version (D-056); Exports: later the syllabus document and slides |
 
 `/write-items` is **retired from Core** (D-043): it hands the entry quiz to `/build-unit N quiz` (step 5); homework is
 `/plan-homework` and `/build-homework` (`/write-items N homework` hands off to the first, and
 `/new-item-class` adds an item class — HOMEWORK-SPEC); exam items return with the Assessment phase. A study session has no command of its
-own — it is always built in the context of its unit. Deferred: `gem-builder` and `/build-gem`
-(Exports); the homework and exam roles of `assessment-writer` (Assessment).
+own — it is always built in the context of its unit. Deferred: the homework and exam roles of `assessment-writer` (Assessment).
 
 **Tooling commands used across Core:** `classkit ingest` (the deterministic half of `/ingest`,
 §8.7), `classkit add-url` (add a link to the course's materials, §8.7), `classkit material` (record
@@ -263,7 +262,7 @@ UNIT — one week's subject, 150 min
 │       │     25 minutes is the sum of those times.
 │       │
 │       └── STUDY PATHS (one pool per session)
-│             Alternative resources — a video, a chapter, the class Gem.
+│             Alternative resources — a video, a chapter, the AI Mentor.
 │             Optional and non-exhaustive; the student may use their own instead.
 │
 └── IN CLASS — 50 min, one meeting per unit (the Lesson Plan)
@@ -311,7 +310,7 @@ the course log reduce that risk but do not remove it (§9).
 A study goal is phrased as a question a student should be able to answer — *"Why is appending to a
 dynamic array O(1) amortized when some appends cost O(n)?"* rather than *"Amortized analysis"*. It
 has a stable ID (`U01-S02-G1`), and **everything else references it**: in-class activities, assessment
-items, and later the class Gem.
+items, and the AI Mentor.
 
 That single choice (D-010, refining D-007) is what makes the two failure modes checkable:
 
@@ -332,7 +331,7 @@ teacher-approved approximate time to study it), and an `answer` — a set of *pr
 where the correct answer lives* (a textbook subsection, a slide, a video timestamp), **never the
 answer in prose** (that would put course content in the repo and invite fabrication). The answer is
 the authoritative location of the correct answer: it grounds the assessment writer's correct-answer
-key, the critic's check, and later the Gem's tutoring (D-019).
+key, the critic's check, and the AI Mentor's tutoring (D-019).
 
 The one exception is a question deliberately left open: a goal may set `defer_to_class: true` and
 carry no answer — a pre-class *thinking prompt* whose resolution is deferred to the in-class meeting
@@ -342,7 +341,7 @@ study-session questions are answerable; deferral is the minority case.
 
 **Study Paths are separate, and live on the Study Session, not the question** (D-020). They are an
 *open, optional pool* of alternative resources for studying the session — a video, a chapter, the
-class Gem — none mandatory, not exhaustive; a student may use their own (another AI, another video)
+AI Mentor — none mandatory, not exhaustive; a student may use their own (another AI, another video)
 instead. They are teacher-facing for now, an inventory of what students can reach, and are **not**
 time-summed: the 25-minute guarantee rides on the per-question `est_minutes`, not on the paths.
 
@@ -553,7 +552,7 @@ assumption across four sessions, an hour, and a quiz. Gates keep the blast radiu
 **Every command starts by showing where the course stands** — the overview from `classkit status`
 (§8.9): what is approved, what is approved but edited since, what is not started (D-043; built for
 `/ingest`, `/build-syllabus`, `/review-syllabus`, `/plan-unit`, `/build-unit`, `/review-unit` and the
-homework commands; `/build-gem` is the Exports phase's).
+homework commands).
 
 **Where the gate lives.** A gate is *conversational* — the command states what it produced and waits
 for the teacher's reply. It must therefore sit in the **orchestrating command, between agent
@@ -614,7 +613,6 @@ teacher sees what ran. Installing the plugin is the one step usually done outsid
 | `assessments/answers/*.md` | homework-item-writer | item-critic, item-solver, validator, the teacher's answers document | Assessment — homework: a homework item's answers, gitignored, this computer only (HW-D35) |
 | `assessments/homework/HW*.md` | `/plan-homework` (the plan), `/build-homework` (the items it lists), `classkit approve homework` | the homework agents, validator, the documents | Assessment — homework (HOMEWORK-SPEC §3.1) |
 | `assessments/item-classes.yaml`, `homework-defaults.yaml`, `homework-document.yaml` | `classkit scaffold homework` (create-only), then the teacher and the homework commands | the homework agents, validator | Assessment — homework, optional (HW-D13) |
-| `exports/gems/**` | gem-builder | students, via Gemini | Exports (deferred); never bundles instructor-only or private material (D-040) |
 | `exports/quizzes/**` (beside `course/`) | `classkit export-quiz` (D-056) | the teacher: a forms script to run once; per version, slides for the room | Core. The script holds the answer key; the slides never do |
 | `exports/companion/UNN/` (beside `course/`) | `classkit export-companion` (D-057) | the teacher, in a browser; `classkit publish-companion` | Companion. Out of git, as all exports |
 | `exports/site/` (beside `course/`) | `classkit publish-companion` (D-057): a clone of the students' repository | GitHub Pages, students | Companion. Out of the course's git; what is pushed from it is public |
@@ -720,8 +718,6 @@ exceptions to validation rules for that file (§8.4). It is not repeated in each
 | `companion` | object | | **(D-057)** the Home Session Companion's addresses, each a URL or empty: `site_url` (where the pages are published), `agent_repo_url` (the Companion Agent's repository; the prompts link to it), `api_url` (the server likes, ratings and comments go to — empty: the page shows none of them); `repo` (the students' public GitHub repository, owner/name, that `publish-companion` publishes into); `theme` (the pages' colours: terracotta — the default — indigo, teal, violet, forest, burgundy, ocean or amber); `server` (`provider` cloudflare or other; for the plugin's: `name`, `database_id`, `account_id`, `allowed_origins` — what `classkit server deploy` printed). Settled once per course by `/build-companion` |
 | `rules` | object | | (D-037) rule-code → `error \| alert \| warn \| off`. The teacher's course-wide override of any validation rule; wins over the methodology (§8.4). A bare `off` is read as the severity, although YAML 1.1 parses it as boolean false |
 
-Deferred: a `gem` block (Exports phase).
-
 #### `syllabus/syllabus.md` — the top layer (D-021)
 
 | Field | Type | Req | Notes |
@@ -753,7 +749,7 @@ anything else the institution's form asks for — are **body sections**. (`level
 built, and they moved to the body.) **The agent mirrors the institution's form**: it takes the body's
 section structure from the teacher's old syllabus when one is ingested, else from the template's
 default skeleton — which is how the framework stays general without one schema per university.
-For a course that uses AI study paths (a Gem), the agent **always proposes an AI-use policy**
+For a course that uses AI study paths (the AI Mentor), the agent **always proposes an AI-use policy**
 section: the framework itself creates the need for one.
 
 Two categories are deliberately *not* in the syllabus at all:
@@ -824,7 +820,7 @@ Goal object (the Guiding Question):
 
 > **The resource-kind vocabulary (D-040).** One list for a material's `kind`, a study path's `kind`
 > and an `answer` locator's `kind`: `slides | textbook | notes | exam | exercise | syllabus | reading |
-> link | video | other`, plus `gem` and `web` for paths and answers. Before D-040 there were three
+> link | video | other`, plus `mentor` and `web` for paths and answers. Before D-040 there were three
 > overlapping lists (`slide` vs `slides`; a teacher's own deck could only be `other`). Where `ref` is
 > a material locator (`M0006#slide-2`), `kind` may be omitted — the manifest knows it, and a second
 > copy could only repeat or contradict it. *Built in step 4. A deprecated per-question path keeps
@@ -867,7 +863,7 @@ Activity object:
 | `unit` | `U<NN>` | ✓ | |
 | `format` | enum | ✓ | `multiple-choice \| multiple-select \| open \| numeric \| true-false \| code` |
 | `guiding_questions` | array\<`U<NN>-S<NN>-G<N>`\> | ✓ (≥1) | what the item tests |
-| `usage` | array\<enum\> | | `in-class-quiz \| homework \| exam \| self-check \| gem-practice`; **Core writes `in-class-quiz`** |
+| `usage` | array\<enum\> | | `in-class-quiz \| homework \| exam \| self-check \| mentor-practice`; **Core writes `in-class-quiz`** |
 | `quiz_group` | integer ≥1 | | **(D-056)** an entry-quiz item's version — one per group that meets separately, from 1 to the quiz settings' `groups` (`quiz_groups`). Not on a homework item |
 | `difficulty` | enum | | `easy \| medium \| hard`. Within a quiz version the items differ; every version has the same mix (`quiz_group_balance`) |
 | `bloom` | enum | | |
@@ -1238,7 +1234,7 @@ rejecting a malformed URL or one already listed (exit 2).
 URLs from inside slides and documents: in the hand test that recorded a book's whole bibliography as
 course materials, broke URLs at line wraps, and buried the one link that mattered. A link inside a
 deck is readable in the deck's ingested text (kept as `[text](url)`). The classifying agent *mentions* links it
-noticed that look like course resources ("the Unit 1 deck links to the course Gem — add it with
+noticed that look like course resources ("the Unit 1 deck links to an AI tutor — add it with
 `classkit add-url`?"); the teacher decides. Each listed link becomes a material of kind `video` (a
 known video host or a video file extension) or `link`. **In Core only the link and safely fetchable metadata (title,
 duration) are recorded — not its content.** Fetching is best-effort — 5-second timeout, HTML only,
@@ -1265,7 +1261,7 @@ unless `links.md` lists it, and listing it restores its old id, so a locator to 
 | `ingested_hash` | string | | hash of the `.md` ingest last wrote — lets a hand edit be detected |
 | `status` | enum | ✓ | `ingested \| unsupported \| no-text \| media \| link` |
 | `status_reason` | string | | e.g. "install LibreOffice, or export to PDF" |
-| `units` | array\<`U<NN>`\> or `all` | | units this material appears to support — a hint, proposed by the agent. **`all`** = course-wide (the textbook, a course Gem); `[]` = no particular unit (D-040). Set by `/ingest` before any unit exists, from the material's own numbering; **re-mapped by `/plan-unit` once the unit map is approved (target, D-039, step 3)** |
+| `units` | array\<`U<NN>`\> or `all` | | units this material appears to support — a hint, proposed by the agent. **`all`** = course-wide (the textbook, the syllabus); `[]` = no particular unit (D-040). Set by `/ingest` before any unit exists, from the material's own numbering; **re-mapped by `/plan-unit` once the unit map is approved (target, D-039, step 3)** |
 | `found_in` | `M<NNNN>` or `M<NNNN>#anchor` | | **retired (D-040)** — links are no longer harvested from materials; kept in the schema only so a manifest written before D-040 still validates |
 | `note` | string | | for a link: the note after it in `links.md` |
 | `duration` | string | | for a video link, when its page declares one: `12:03`, `1:02:45` |
@@ -1443,7 +1439,7 @@ classifying agent with its reason and confirmed by the teacher at gate 3. Defaul
 material is student-facing, and gate 3 follows conversion directly.
 
 - **Citing it from a student-facing place is an `alert`** (`instructor_material_cited`): a study
-  path's `ref`, a guiding question's `answer` (D-019), and later a Gem's knowledge files. **Not**
+  path's `ref`, a guiding question's `answer` (D-019), and others later. **Not**
   the in-class plan or an assessment item's model answer — those are the teacher's, and "discuss the
   manual's solution on p. 13" is legitimate there.
 - An alert, not an error (D-037): a study path in the course repo does not reach a student until it
@@ -1965,8 +1961,8 @@ execute --remote`), counted per Guiding Question and named by its words. The Wor
 reading: nothing about the feedback is public.
 
 **Publishing — `classkit publish-companion N`** (stage 3). The exported page goes into the students'
-public repository (`companion.repo`) under `companion/UNN/`, mirrored (a file the export no longer
-has is removed), and GitHub Pages serves it at `https://<owner>.github.io/<name>/companion/UNN/`.
+public repository (`companion.repo`) under `companion/unitN/`, mirrored (a file the export no longer
+has is removed), and GitHub Pages serves it at `https://<owner>.github.io/<name>/companion/unitN/` (D-064).
 Through GitHub's `gh`, signed in by the teacher, from a clone in `exports/site/`. **It refuses, in
 code**: a clone that would enter the course's git, a private repository, one the teacher cannot push
 to, a file over GitHub's 100 MB, and a repository that is not there unless `--create` (the teacher's
@@ -1994,8 +1990,42 @@ logs are stage 3 too (Q-047), and the server: the plugin proposes a Cloudflare o
 D1 database on the teacher's free account, deployed with the teacher's consent, asked first); a
 teacher with another server describes it, and the plugin analyses it against the contract,
 recommends, and works on the teacher's choice. **Built:** the server and the companion pages'
-publication (above). **Not yet:** the Companion Agent in the repository, the homeworks and sessions
-published there, the agent's logs.
+publication (above). The Companion Agent, the homeworks and the study guides: §8.12. **Not yet:** the
+agent's logs.
+
+### 8.12 The students' repository and the AI Mentor (D-058, D-060)
+
+`course.yaml` `companion.repo` names one public repository per course, arranged by unit. What it holds, and from where:
+
+| In the repository | From |
+|---|---|
+| `AI-mentor/mentor.md` | `course/mentor/mentor.md`, filled from `templates/mentor/mentor.md`; refused while a `{{` is in it |
+| `AI-mentor/AGENTS.md`; `AI-mentor/CLAUDE.md` (`@AGENTS.md`) | made by code from `templates/mentor/entry.md`, with the mentor's name and the course's title |
+| `syllabus.pdf` | `exports/students/syllabus.*` |
+| `companion/unitN/` | `exports/companion/UNN/`, mirrored |
+| `unitN/homework/HWNN/…`, `unitN/<anything else>` | the same path under `exports/students/` |
+| `README.md`, `unitN/README.md` | indexes, generated between `<!-- class-kit:start -->` and `<!-- class-kit:end -->`; the rest is the teacher's, and what it already does (names `AGENTS.md`, links the units) is not done again. A unit's has its files, a teacher's own included, and its Guiding Questions with their IDs |
+| `companion/index.html` | the site's home page (D-061, D-064), generated whole by `students_home.py` with the companion's style and theme; one without the plugin's `generator` mark is the teacher's, until `--replace companion/index.html` |
+| the description in `README.md` and the home page | `course/students/about.md`, from `templates/students/about.md`: before `<!-- units -->`, and after it; missing or unfilled, what `course.yaml` knows |
+| `AI-mentor/materials.md` | generated whole: what is published, for the mentor |
+| `AI-mentor/.class-kit.json` | the paths the plugin wrote, each with its digest |
+
+**What is not the plugin's is not touched.** A path not in the record, or whose content is no longer the recorded one, is
+a *conflict* when an item would replace it: the item is left out and named, until `--replace ID`. Nothing is
+removed but the plugin's own files: in a companion's folder, and the mentor's of an earlier version (D-062). The folders of the earlier layout are named, not moved.
+
+`classkit students list` compares and prints: new, changed, removed, conflicts, refused, notes (a page older than
+its source or not approved; no syllabus), and the plan's number — a digest of every file it would write or remove.
+`classkit students push --plan <number>` does exactly that plan, or refuses; `--only <ids>` narrows both; `--create`
+makes a missing repository. `classkit students preview` writes the same into `exports/students-preview/`, with no GitHub.
+
+**The prompt protocol.** `companion_export.home_session_prompt` writes `Home session <Guiding Question ID>`, the Guiding
+Question, then the companion's own words; the mentor's template says how to read it. An ID that is missing or wrong is
+no error: the mentor goes by the question.
+
+**Source and page.** An exported page carries `<meta name="class-kit-source">`, the digest of `companion.md` and the unit's
+sessions without their approval records. It says that a page is old; it does not judge whether two texts agree:
+that is the critic's work, and the teacher's.
 
 ## 9. Known weaknesses and open risks
 

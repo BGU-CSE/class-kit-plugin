@@ -95,7 +95,7 @@ Return, in this order:
    **course code** if `course.yaml` has none and no material states it (D-048), credits
    and the credit system, grading components and weights, prerequisites, level and when offered,
    attendance or integrity policies specific to the course, staff and office hours, whether students
-   will use an AI study path (a Gem). For each, say **what the draft will do if it stays unanswered**
+   will use an AI study path (the AI Mentor). For each, say **what the draft will do if it stays unanswered**
    ("leave `workload` out; the body says TBD"). Do not ask what the evidence already answers.
 
 ## Task `draft` — the full syllabus

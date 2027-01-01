@@ -38,7 +38,7 @@ A well-formed Research stem has three parts:
 
 2. **The AI-use expectation.** "Use an AI assistant to..." — makes
    explicit that AI is a tool, not an adversary to avoid. Optionally
-   name which AI (the class Gem is a common choice, since it can be
+   name which AI (the course's AI Mentor is a common choice, since it can be
    tuned for course context).
 
 3. **The deliverable beyond the AI's output.** What the student
@@ -99,7 +99,7 @@ demonstration.
 Make the AI's role explicit in the stem, not implicit in the class label.
 Students see the stem; they may not know what "Research class" implies.
 
-- Name which AI is expected or allowed. "Use the class Gem" or "any AI
+- Name which AI is expected or allowed. "Use the course's AI Mentor" or "any AI
   assistant is fine" — both work, name one.
 - Name what to submit from the interaction. "Include your prompts and
   the AI's full response as an appendix" is the cleanest.

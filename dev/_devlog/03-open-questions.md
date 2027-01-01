@@ -509,6 +509,8 @@ cap (D-028).
 ---
 
 ## Q-030 — The class Gem could be a repository students clone and open with Claude Code
+**Resolved 2026-12-31 → D-058, D-060.** The students' repository with the AI Mentor is that; the Gem is gone.
+
 **Raised 2026-09-12 by Avin. Not Core — belongs with the Exports slice.**
 
 The Gem is currently a Google Gem: a bundle the `gem-builder` exports, which students use via Gemini
@@ -639,6 +641,8 @@ before writing* text changes.
 ---
 
 ## Q-038 — The class Gem as the default study path before any Gem exists
+**Resolved 2026-12-31 → D-060.** There is no Gem; the default path is `kind: mentor`.
+
 **Raised 2026-11-16, in the live run of steps 4–7.**
 
 Every session gets `paths: [{kind: gem, ref: "UNN"}]`, but the Gem is built only in Exports; a review

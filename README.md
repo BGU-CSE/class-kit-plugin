@@ -71,7 +71,7 @@ once end to end on a test course, not yet on a real one. **The Home Session Comp
 `/class-kit:build-companion`, a unit's student-facing page that teaches each guiding question — is
 built — the page checked on a test course; its server on Cloudflare and its publishing to GitHub
 Pages tested, not yet run by a teacher; its games come next. Not
-built: exams, the Gem builder, slides for the class hour, Moodle sync.
+built: exams, slides for the class hour, Moodle sync.
 
 `dev/ROADMAP.md` carries the implementation plan and a ledger which is **authoritative for what
 actually exists**; `CHANGELOG.md` says what each release changed.
@@ -133,7 +133,6 @@ wrong.
 | `lesson-planner` | The class meeting, built from activities on the week's guiding questions, opening with the entry quiz |
 | `topic-researcher` | Finding **real**, verified study resources |
 | `course-critic` | Adversarial review of what the validator can't see |
-| `gem-builder` | The class Gem bundle — *later phase* |
 | `homework-planner` | A homework's plan: which Guiding Questions each item tests, its class, format and minutes, and whether to reuse, adapt or write it fresh |
 | `homework-item-writer` | The homework's items — the question, and its answers kept apart (below) |
 | `item-critic` | An independent review of each homework item: clarity, alignment, fit to the class and the material |
@@ -142,8 +141,7 @@ wrong.
 Teacher-facing commands: `/class-kit:new-course`, `/class-kit:ingest`, `/class-kit:build-syllabus`,
 `/class-kit:review-syllabus`, `/class-kit:plan-unit N`, `/class-kit:build-unit N`,
 `/class-kit:review-unit N`, `/class-kit:write-items N`; for homework, `/class-kit:plan-homework U03 U04`,
-`/class-kit:build-homework N` and `/class-kit:new-item-class`. (`/class-kit:build-gem N` is a later
-phase.) They read plan, build, review.
+`/class-kit:build-homework N` and `/class-kit:new-item-class`. They read plan, build, review.
 
 Commands are **stepwise**: each announces a step, produces it, shows you the result and waits for
 your approval before the next. Nothing overwrites work you authored without asking you first — that

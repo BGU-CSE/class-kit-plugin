@@ -124,9 +124,9 @@ def test_a_first_publication_pushes_the_page_and_turns_on_pages(setup):
     root, remote = setup
     fake = GitHub(remote)
     done = publish(root, fake)
-    assert published(remote) == ["companion/U01/index.html", "companion/U01/media/race.mp4"]
+    assert published(remote) == ["AI-mentor/.class-kit.json", "companion/unit1/index.html", "companion/unit1/media/race.mp4"]
     assert done.committed and done.pages_turned_on and not done.created_repo
-    assert done.site_url == SITE and done.page_url == SITE + "companion/U01/"
+    assert done.site_url == SITE and done.page_url == SITE + "companion/unit1/"
     assert (root.parent / "exports" / "site" / ".git").is_dir()
     log = git("-C", str(remote), "log", "--format=%s", "main")
     assert log.strip() == "Publish the Home Session Companion of unit 1"
@@ -141,7 +141,7 @@ def test_publishing_again_mirrors_the_export(setup):
     assert any("nothing to push" in step for step in again.steps)
     (root.parent / "exports" / "companion" / "U01" / "media" / "race.mp4").unlink()
     third = publish(root, fake)
-    assert third.committed and published(remote) == ["companion/U01/index.html"]
+    assert third.committed and published(remote) == ["AI-mentor/.class-kit.json", "companion/unit1/index.html"]
 
 
 def test_a_missing_repository_is_created_only_when_asked(setup):
@@ -218,4 +218,50 @@ def test_the_command_prints_the_page_and_what_to_record(setup, monkeypatch, caps
     monkeypatch.setattr(companion_publish, "publish", lambda *a, **k: real(*a, **{**k, "runner": fake}))
     assert main(["publish-companion", "1", "--course", str(root)]) == 0
     out = capsys.readouterr().out
-    assert f"The page: {SITE}companion/U01/" in out and f"site_url: {SITE}" in out
+    assert f"The page: {SITE}companion/unit1/" in out and f"site_url: {SITE}" in out
+
+
+def test_a_page_the_plugin_did_not_write_is_not_replaced(setup):
+    root, remote = setup
+    fake = GitHub(remote)
+    publish(root, fake)
+    clone = root.parent / "exports" / "site"
+    (clone / "companion/unit1/index.html").write_text("edited on GitHub", encoding="utf-8")
+    (clone / "unit1").mkdir()
+    (clone / "unit1/slides.html").write_text("the teacher's", encoding="utf-8")
+    git("-C", str(clone), "add", "-A")
+    git("-C", str(clone), "commit", "-qm", "by hand")
+    git("-C", str(clone), "push", "-q", "origin", "HEAD:main")
+    with pytest.raises(companion_publish.PublishError, match="did not write"):
+        publish(root, fake)
+    assert git("-C", str(remote), "show", "main:companion/unit1/index.html") == "edited on GitHub"
+    assert "unit1/slides.html" in published(remote)
+
+
+def test_the_record_at_its_old_place_is_read_and_moved(setup):
+    root, remote = setup
+    fake = GitHub(remote)
+    publish(root, fake)
+    clone = root.parent / "exports" / "site"
+    (clone / "AI-mentor/.class-kit.json").rename(clone / ".class-kit.json")
+    git("-C", str(clone), "add", "-A")
+    git("-C", str(clone), "commit", "-qm", "the old place")
+    git("-C", str(clone), "push", "-q", "origin", "HEAD:main")
+    publish(root, fake)
+    assert "AI-mentor/.class-kit.json" in published(remote) and ".class-kit.json" not in published(remote)
+
+
+def test_the_page_leaves_its_old_place_in_the_units_folder(setup):
+    root, remote = setup
+    fake = GitHub(remote)
+    publish(root, fake)
+    clone = root.parent / "exports" / "site"
+    (clone / "unit1").mkdir(exist_ok=True)
+    (clone / "companion/unit1").rename(clone / "unit1/companion")
+    record = clone / "AI-mentor/.class-kit.json"
+    record.write_text(record.read_text(encoding="utf-8").replace("companion/unit1/", "unit1/companion/"), encoding="utf-8")
+    git("-C", str(clone), "add", "-A")
+    git("-C", str(clone), "commit", "-qm", "the old place")
+    git("-C", str(clone), "push", "-q", "origin", "HEAD:main")
+    publish(root, fake)
+    assert published(remote) == ["AI-mentor/.class-kit.json", "companion/unit1/index.html", "companion/unit1/media/race.mp4"]
