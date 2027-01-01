@@ -2005,6 +2005,8 @@ agent's logs.
 | `unitN/companion/` | `exports/companion/UNN/`, mirrored |
 | `unitN/homework/HWNN/…`, `unitN/<anything else>` | the same path under `exports/students/` |
 | `README.md`, `unitN/README.md` | indexes, generated between `<!-- class-kit:start -->` and `<!-- class-kit:end -->`; the rest is the teacher's, and what it already does (names `AGENTS.md`, links the units) is not done again. A unit's has its files, a teacher's own included, and its Guiding Questions with their IDs |
+| `index.html` | the site's home page (D-061), generated whole by `students_home.py` with the companion's style and theme; one without the plugin's `generator` mark is the teacher's, until `--replace index.html` |
+| the description in `README.md` and `index.html` | `course/students/about.md`, from `templates/students/about.md`: before `<!-- units -->`, and after it; missing or unfilled, what `course.yaml` knows |
 | `materials.md` | generated whole: what is published, for the mentor |
 | `.class-kit.json` | the paths the plugin wrote, each with its digest |
 

@@ -63,7 +63,7 @@ def show(remote: Path, path: str) -> str:
 
 
 MENTOR_FILES = {".gemini/settings.json", "AGENTS.md", "CLAUDE.md", "agents/mentor.md"}
-OURS = {".class-kit.json", "README.md", "materials.md"}
+OURS = {".class-kit.json", "README.md", "index.html", "materials.md"}
 
 
 def files_of(remote: Path) -> set[str]:
@@ -156,7 +156,7 @@ def test_only_what_changed_is_pushed_and_the_teachers_words_in_an_index_stay(cou
     (root.parent / "exports/students/unit1/home-sessions/home-session-2.pdf").write_bytes(b"%PDF \x00 two")
     plan = listing(root, fake)
     assert [i.id for i in plan.pending] == ["unit1/home-sessions/home-session-2.pdf"]
-    assert set(plan.generated) == {"README.md", "materials.md", "unit1/README.md"}
+    assert set(plan.generated) == {"README.md", "index.html", "materials.md", "unit1/README.md"}
     push(root, fake)
     text = show(remote, "README.md")
     assert text.startswith("# Welcome!") and "Office hours." in text and "Home session 2" in text
@@ -332,3 +332,70 @@ def test_the_command_prints_the_plan_and_what_to_record(course_dir, capsys, monk
     assert main(["students", "push", "--plan", number, "--course", str(root)]) == 0
     assert f"agent_repo_url: https://github.com/{REPO}" in capsys.readouterr().out
     assert main(["students", "push", "--plan", "0000", "--course", str(root)]) == 2
+
+
+ABOUT = ("TEST-1 · Spring 2027\n\nLecturer: Ada\n\nLearn to sort.\n\n<!-- units -->\n\n"
+         "## How each week works\n\n1. **At home:** read.\n\n## Textbook\n\nA *book*.\n")
+
+
+def describe(root: Path, text: str = ABOUT) -> None:
+    (root / "students").mkdir(exist_ok=True)
+    (root / "students" / "about.md").write_text(text, encoding="utf-8")
+
+
+def test_the_readme_and_the_home_page_say_what_the_course_is(course_dir):
+    root, remote = course_dir
+    describe(root)
+    push(root, GitHub(remote))
+    readme, home = show(remote, "README.md"), show(remote, "index.html")
+    order = ["Spring 2027", "Learn to sort.", "## Syllabus", "## Units", "## Start here", "## How each week works", "## Textbook"]
+    assert [readme.index(x) for x in order] == sorted(readme.index(x) for x in order)
+    assert "**The course's website:** https://bgu-cse.github.io/Data-structures-27-students-/" in readme
+    assert "Learn to sort." in home and "<h2>How each week works</h2>" in home and "<em>book</em>" in home
+    assert "unit1/companion/" in home and 'href="syllabus.pdf"' in home and "Start the Big-O AI Mentor" in home
+
+
+def test_the_home_page_has_the_companions_theme(course_dir):
+    root, remote = course_dir
+    config = root / "course.yaml"
+    text = config.read_text(encoding="utf-8")
+    config.write_text(text.replace("companion:\n", "companion:\n  theme: teal\n", 1), encoding="utf-8")
+    push(root, GitHub(remote))
+    home = show(remote, "index.html")
+    assert 'data-palette="teal"' in home
+    # A student's own colour goes with them from one page to the other.
+    script = (FRAMEWORK_ROOT / "src/classkit/companion_export.py").read_text(encoding="utf-8")
+    assert all(f'"{key}"' in home and f'"{key}"' in script for key in ("companion-theme", "companion-hue"))
+
+
+@pytest.mark.parametrize("text", [None, "{{facts: the code}}\n"])
+def test_without_a_description_what_course_yaml_knows_is_used(course_dir, text):
+    root, remote = course_dir
+    if text:
+        describe(root, text)
+    plan = listing(root, GitHub(remote))
+    assert any("about.md" in line for line in [*plan.notes, *plan.refused])
+    readme = plan.generated["README.md"].decode()
+    assert "Lecturer" in readme and "{{" not in readme
+
+
+def test_a_home_page_made_by_hand_is_replaced_only_on_the_teachers_word(course_dir):
+    root, remote = course_dir
+    fake = GitHub(remote)
+    push(root, fake, only=["mentor"])
+    by_hand(root, {"index.html": "<h1>mine</h1>"})
+    assert any("index.html is there" in n for n in listing(root, fake).notes)
+    push(root, fake)
+    assert show(remote, "index.html") == "<h1>mine</h1>"
+    push(root, fake, replace=["index.html"])
+    assert "Data Structures" in show(remote, "index.html") and not listing(root, fake).generated
+
+
+def test_the_readme_of_an_earlier_version_does_not_say_it_twice(course_dir):
+    root, _ = course_dir
+    c = course(root)
+    describe(root, ABOUT.replace("TEST-1", c.config["code"]))
+    block = f"{students_repo.START}\nold\n{students_repo.END}"
+    old = f"# {c.config['title']} ({c.config['code']})\n\n{students_repo.DEFAULT_LINE}\n\n{block}\n"
+    text = students_repo.readme(c, REPO, {"unit1/slides.pdf"}, old)
+    assert text.count(c.config["code"]) == 1 and students_repo.DEFAULT_LINE not in text

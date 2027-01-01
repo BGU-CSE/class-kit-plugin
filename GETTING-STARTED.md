@@ -349,6 +349,7 @@ student's AI assistant follows for this course: correct first, hints before answ
 homework. They are in `course/mentor/mentor.md`, yours to change. `/class-kit:update-mentor` puts what is ready into
 your students' public repository, arranged by unit: put a document in its place under `exports/students/`
 (`syllabus.pdf`, `unit2/home-sessions/`, `unit2/slides/`, `unit2/homework/HW01/`), see the list, and approve it.
+What the README and the site's home page say of the course is in `course/students/about.md`, yours to change.
 A repository you already have is fine: files the plugin did not write are not touched. To see it all first,
 on your computer only, ask for a preview (`classkit students preview`).
 

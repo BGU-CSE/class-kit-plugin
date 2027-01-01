@@ -2083,3 +2083,16 @@ teacher deletes them or starts again. A homework that covers several units is in
 load only if the model opens the file. No rule makes a model correct: the mentor and the reviewer can both be
 wrong, and the tests check what the files say, not how a model behaves. A document (a PDF) carries no record of
 its source: only the date says whether it is old.
+
+---
+
+## D-061 — The students' README and home page say what the course is
+**Status:** locked · 2027-01-01 · Refines D-060
+
+The repository's README opens with the course — code, semester, staff, what it is about, how a week works, the
+textbook — and the site has a home page, `index.html`, in the companion's own style and theme. Both are made from one
+file the teacher owns, `course/students/about.md`, filled from a template; while it is missing or unfilled, from what
+`course.yaml` knows. The README links the home page; the units come before the mentor's guide.
+
+**Costs, accepted.** One more file for the teacher to keep, which can drift from the syllabus. A home page made by hand
+stays until the teacher says to replace it.

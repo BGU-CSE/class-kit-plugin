@@ -1982,3 +1982,7 @@ unit with an index each, a record of what the plugin wrote, `classkit students p
 first line itself; the feedback section is smaller; a page older than its source is named. The critic reviews a
 companion's content. The Gem command, agent and settings are removed. Tested on a temporary course and repository;
 the mentor's behaviour, and the reviewer's on a real unit, not tried yet.
+
+**2027-01-01: the students' home page and the README's description (D-061).** `students_home.py` makes the site's home page
+with the companion's style; `course/students/about.md` describes the course for it and for the README. Looked at in a
+browser, wide, narrow and dark; not yet published from a real course.

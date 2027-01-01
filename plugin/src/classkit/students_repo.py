@@ -2,7 +2,8 @@
 
 One public GitHub repository per course (`course.yaml` `companion.repo`) holds what students use, by unit:
 
-    README.md              for students: the course's index; the part between the class-kit marks is generated
+    README.md              for students: what the course is, and its index; the part between the marks is generated
+    index.html             the same as a web page, in the companion's theme: the site's home page; generated
     AGENTS.md              where an AI tool starts: the rules it must not miss, and where the rest are; generated
     CLAUDE.md              one line, @AGENTS.md; .gemini/settings.json does the same for Gemini CLI
     agents/mentor.md       the AI Mentor's rules, from course/mentor/mentor.md
@@ -38,10 +39,14 @@ from .companion_publish import (LARGE_FILE, MAX_FILE, RECORD, NoRepository, Publ
                                 read_record, record_text, students_repo, turn_on_pages)
 from .companion_server import Runner, run
 from .model import Course
+from .students_home import MARK, UnitLinks, home_page
 
 MENTOR = Path("mentor") / "mentor.md"          # in course/
 OLD_MENTOR = Path("mentor") / "AGENTS.md"      # its name before D-060
 ENTRY = Path(__file__).resolve().parents[2] / "templates" / "mentor" / "entry.md"
+ABOUT = Path("students") / "about.md"          # in course/: the course in the teacher's words, for students
+UNITS_HERE = "<!-- units -->"                  # in it: where the units' table goes
+DEFAULT_LINE = "The course's materials for students."
 OUTBOX = Path("exports") / "students"          # beside course/
 PREVIEW = Path("exports") / "students-preview"
 START, END = "<!-- class-kit:start -->", "<!-- class-kit:end -->"
@@ -136,6 +141,13 @@ def collect(course: Course) -> tuple[list[Item], list[str], list[str]]:
     elif (course.root / OLD_MENTOR).is_file():
         refused.append(f"course/{OLD_MENTOR.as_posix()}: the mentor of an earlier version — /class-kit:build-mentor "
                        f"builds the new one, course/{MENTOR.as_posix()}")
+
+    described = course.root / ABOUT
+    if not described.is_file():
+        notes.append(f"course/{ABOUT.as_posix()} is not there: the README and the home page say only what course.yaml "
+                     "knows of the course")
+    elif "{{" in described.read_text(encoding="utf-8"):
+        refused.append(f"course/{ABOUT.as_posix()}: a {{{{placeholder}}}} is still in it; what course.yaml knows is used")
 
     companions = repo_root / "exports" / "companion"
     for folder in sorted(companions.iterdir()) if companions.is_dir() else []:
@@ -287,6 +299,42 @@ the unit's files to it, and ask it to follow the rules in agents/mentor.md.
 """.split("\n")
 
 
+def about(course: Course) -> tuple[str, str]:
+    """What the README and the home page say of the course: before its units, and after them. The teacher's
+    `course/students/about.md`; while it is missing or unfilled, what course.yaml knows."""
+    path = course.root / ABOUT
+    text = path.read_text(encoding="utf-8").replace("\r\n", "\n") if path.is_file() else ""
+    if text.strip() and "{{" not in text:
+        before, _, after = text.partition(UNITS_HERE)
+        return before.strip(), after.strip()
+    config = course.config
+    people = [str(p) for p in config.get("instructors") or [] if p]
+    books = [str(b["citation"]) for b in config.get("textbooks") or [] if isinstance(b, dict) and b.get("citation")]
+    facts = " · ".join(str(config[k]).strip() for k in ("code", "institution") if config.get(k))
+    before = [facts, f"Lecturer{'s' if len(people) > 1 else ''}: {', '.join(people)}" if people else "",
+              "This is the open material of the course. New material is added during the semester."]
+    return "\n\n".join(x for x in before if x), "## Textbook\n\n" + "\n\n".join(books) if books else ""
+
+
+def home(course: Course, repo: str, paths: set[str]) -> str:
+    units, syllabus = published(paths)
+    titles, (before, after) = _titles(course), about(course)
+    site = derived_site(repo)
+    summaries = {int(u["number"]): str(u.get("summary") or "") for u in
+                 ((course.syllabus.data.get("unit_map") or []) if course.syllabus else [])
+                 if isinstance(u, dict) and str(u.get("number") or "").isdigit()}
+    rule = (course.root / MENTOR).read_text(encoding="utf-8") if (course.root / MENTOR).is_file() else ""
+    return home_page(
+        title=str(course.config.get("title") or "The course").strip(), language=str(course.config.get("language") or "en"),
+        theme=str(course.companion_settings.get("theme") or ""), intro=before, after=after,
+        syllabus=_address(syllabus, "") if syllabus else "", repository=f"https://github.com/{repo}",
+        mentor=f"Start the {mentor_name(rule)}" if rule and "AGENTS.md" in paths else "",
+        units=[UnitLinks(number, titles.get(number, ""), summaries.get(number, ""),
+                         _address(have["companion"][0], site) if have.get("companion") else "",
+                         [(_label(p), _address(p, site)) for kind in KINDS if kind != "companion" for p in have.get(kind, [])])
+               for number, have in units.items()])
+
+
 def _questions(course: Course, number: int) -> list[str]:
     """The unit's guiding questions with their IDs — what `Home session U02-S04-G2` is looked up in."""
     unit = next((u for u in course.units if u.id == f"U{number:02d}"), None)
@@ -318,8 +366,11 @@ def readme_block(course: Course, repo: str, paths: set[str], guide: bool = True,
     units, syllabus = published(paths)
     site, titles = derived_site(repo), _titles(course)
     lines = [START, "<!-- Written by Class Kit at each update: edit outside these two marks. -->", ""]
-    if guide and "AGENTS.md" in paths:
-        lines += mentor_guide(course, repo)
+    before, after = about(course) if table else ("", "")
+    if before:
+        lines += [before, ""]
+    if "index.html" in paths:
+        lines += [f"**The course's website:** {site}", ""]
     if table and syllabus:
         lines += ["## Syllabus", "", f"- [Syllabus]({_address(syllabus, site)})", ""]
     if table and units:
@@ -334,6 +385,10 @@ def readme_block(course: Course, repo: str, paths: set[str], guide: bool = True,
     if not table and units:
         lines += ["Everything that is published, with the guiding questions of each unit: "
                   "[materials.md](materials.md).", ""]
+    if guide and "AGENTS.md" in paths:
+        lines += mentor_guide(course, repo)
+    if after:
+        lines += [after, ""]
     return "\n".join([*lines, END])
 
 
@@ -358,11 +413,15 @@ def _merge(current: str | None, title: str, block: str) -> str:
 
 def readme(course: Course, repo: str, paths: set[str], current: str | None) -> str:
     # What the teacher's own part already does — explain the mentor, list the units — is not done twice.
-    own = _outside(current or "")
-    block = readme_block(course, repo, paths, guide="AGENTS.md" not in own, table=not re.search(r"\bunit\d+/", own))
     code = str(course.config.get("code") or "").strip()
     title = str(course.config.get("title") or "The course").strip()
-    return _merge(current, f"# {title}{f' ({code})' if code else ''}\n\nThe course's materials for students.", block)
+    if current:         # the heading and the line an earlier version wrote: `about` says both now
+        current = current.replace("\r\n", "\n").replace(f"\n{DEFAULT_LINE}\n", "\n")
+        if current.startswith(f"# {title} ({code})\n") and code in about(course)[0]:
+            current = f"# {title}\n" + current.split("\n", 1)[1]
+    own = _outside(current or "")
+    block = readme_block(course, repo, paths, guide="AGENTS.md" not in own, table=not re.search(r"\bunit\d+/", own))
+    return _merge(current, f"# {title}", block)
 
 
 def unit_readme(course: Course, repo: str, number: int, have: dict[str, list[str]], current: str | None) -> str:
@@ -379,6 +438,7 @@ def materials(course: Course, repo: str, paths: set[str]) -> str:
              "Everything published for students. The AI Mentor reads this list to find the files: what is not "
              f"here is not published. {BY_CLASS_KIT}", "",
              f"Repository: https://github.com/{repo}", "",
+             *([f"Website: {site}", ""] if "index.html" in paths else []),
              f"Syllabus: {where(syllabus) if syllabus else 'not published yet'}", ""]
     if not units:
         lines += ["No unit is published yet.", ""]
@@ -400,7 +460,7 @@ def _plan(course: Course, repo: str, clone: Path | None, there: set[str], only: 
           replace: list[str] | None = None) -> Plan:
     items, refused, notes = collect(course)
     asked = set(only or []) | set(replace or [])
-    unknown = sorted(asked - {item.id for item in items})
+    unknown = sorted(asked - {item.id for item in items} - {"index.html"})
     if unknown:
         raise PublishError(f"not in the list: {', '.join(unknown)}. The list has: "
                            f"{', '.join(item.id for item in items) or 'nothing'}.")
@@ -434,7 +494,15 @@ def _plan(course: Course, repo: str, clone: Path | None, there: set[str], only: 
     def now(name: str) -> str | None:
         return (clone / name).read_text(encoding="utf-8") if clone and name in there else None
 
-    indexes = {"README.md": readme(course, repo, after, now("README.md")), "materials.md": materials(course, repo, after)}
+    homes = now("index.html")
+    if homes is not None and MARK not in homes and "index.html" not in (replace or []):
+        plan.notes.append("index.html is there and is not the plugin's: it is left as it is; to have the site's home page "
+                          "in the companion's theme, on the teacher's word: --replace index.html")
+        indexes = {}
+    else:
+        after.add("index.html")
+        indexes = {"index.html": home(course, repo, after)}
+    indexes |= {"README.md": readme(course, repo, after, now("README.md")), "materials.md": materials(course, repo, after)}
     for number, have in published(after)[0].items():
         name = f"unit{number}/README.md"
         indexes[name] = unit_readme(course, repo, number, have, now(name))
@@ -445,7 +513,7 @@ def _plan(course: Course, repo: str, clone: Path | None, there: set[str], only: 
                               "reads it instead of the plugin's list")
         elif current is None or not _same(text.encode(), current.encode()):
             plan.generated[name] = text.encode()
-            if name != "materials.md" and current is not None and START not in current:
+            if name not in ("materials.md", "index.html") and current is not None and START not in current:
                 plan.notes.append(f"{name} is the teacher's: a marked part is added at its end, and the rest stays")
     if not published(after)[1]:
         plan.notes.append("no syllabus is published: the mentor cannot look up the course's goals and rules — put "

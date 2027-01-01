@@ -119,6 +119,7 @@ plugin/                    everything a teacher receives (FRAMEWORK-SPEC §8.10)
     companion_server.py    `classkit server deploy | check`, `classkit feedback`: the companion's server — the plugin's on Cloudflare, or any (D-057)
     companion_publish.py   `classkit publish-companion`: the page into the students' repository, GitHub Pages (D-057)
     students_repo.py       `classkit students list | push | preview`: the AI Mentor and all that is for students, by unit, into their repository (D-058, D-060)
+    students_home.py       the students' site's home page, in the companion's theme (D-061)
     doctor.py              `classkit doctor`: this machine's copy — private files, .gitignore, deps (D-040)
     validate.py            schema layer + semantic rules; validate_homework.py, the homework rules
     cli.py                 argparse entry point

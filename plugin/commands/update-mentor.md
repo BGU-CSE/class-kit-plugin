@@ -21,6 +21,12 @@ the place it will have in the repository:
 - `exports/students/unit2/homework/HW01/` — a homework's student document and the files it needs, in the unit it
   is given with
 
+**What the course is, in the teacher's words: `course/students/about.md`** — the README and the site's home page both
+open with it. Not there yet: copy `${CLAUDE_PLUGIN_ROOT}/templates/students/about.md` and fill each `{{…}}` from the
+approved syllabus and `course.yaml`; what they do not say (the semester, the TA), ask, never guess; leave out what
+does not apply. Keep the line `<!-- units -->`: the units go there. Show it, and on the teacher's OK write it with
+`classkit write`. A change to the course's description is made there, not in the repository.
+
 No empty folders, and no `README.md` or `companion/` there: the plugin writes those.
 
 Look for student documents that are not there yet: elsewhere in `exports/`, and where the teacher saved
@@ -77,7 +83,9 @@ and do not open files in `exports/site/`: its `CLAUDE.md` is the mentor's, for s
 Not signed in to GitHub, or no repository: `/class-kit:build-mentor`, step 3.
 
 It writes, by itself:
-- **`README.md`** — how to start the mentor, and a table of the units with their links. Only the part between the
+- **`index.html`** — the site's home page, in the companion's colours: the course, its units, the links. One that was
+  made by hand is left until the teacher says `--replace index.html`.
+- **`README.md`** — what the course is, the site's address, a table of the units with their links, and how to start the mentor. Only the part between the
   two `class-kit` marks is written: the teacher's own words around it stay, and what they already do — a list of the
   units, a guide to the mentor — is not done twice.
 - **`unit2/README.md`** — the unit's files, and its guiding questions with their IDs, which the mentor looks up.

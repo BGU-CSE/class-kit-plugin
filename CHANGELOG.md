@@ -27,6 +27,9 @@ One entry per release: what changed for a teacher, and what they must do, if any
   `unit2/homework/HW01/`, with an index for the course and one for each unit. Put a document in its place under
   `exports/students/`: nothing else in `exports/` is ever looked at. A file you put in the repository yourself is
   not touched, and a conflict is shown first. `classkit students preview` shows the whole of it on your computer.
+- **A home page and a description of the course.** The repository's README and the site's home page open with what the
+  course is — from `course/students/about.md`, which Claude fills from your syllabus — and the home page has the same
+  colours as the companion.
 - **Short prompts for the mentor.** What a student copies from the page is the question's ID, the question, and what
   they want to do; they may edit it.
 - **A content reviewer for the companion** works out each claim again, sorts what it finds by severity, and says
